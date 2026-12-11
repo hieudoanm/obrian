@@ -1,0 +1,66 @@
+id: mtrenirs
+name: MtReNIRS
+description:
+  'MtReNIRS (fNIRS foundation model, braindecode port): any HbO/HbR pairs at 10
+  Hz, 10 s windows; canonical coordinates + chromophore passed per encode from
+  channel locs; 0.01-0.5 Hz band-pass + per-channel z-score..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/mtrenirs-pretrained
+architecture:
+  framework: pytorch
+  params: 1226368
+modalities:
+  - fnirs
+published_modalities:
+  - fnirs
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.mtrenirs.adapter
+  class: MtReNIRSAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/mtrenirs-pretrained
+    revision: 1854b66359ca4252d535807eef97a417d4d77b9e
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: MIT
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 10
+  channels:
+    count: null
+    requirement: any_pairs_needs_locs
+  window:
+    duration_seconds: 10
+preprocessing:
+  resampling: fft_to_10hz
+  bandpass_hz: [0.01, 0.5]
+  scaling: per_channel_zscore
+  note: concentration_channels_assumed_od_to_mBLL_already_applied_upstream_alignment_not_reproduced
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  fnirs:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

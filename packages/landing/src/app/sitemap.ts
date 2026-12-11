@@ -4,7 +4,7 @@ import { getDocSlugs } from '@/lib/docs';
 
 export const dynamic = 'force-static';
 
-const SITE_URL = 'https://hieudoanm.github.io/open.brain.runtime/';
+const SITE_URL = 'https://hieudoanm.github.io/obrian/';
 
 const sitemap = (): MetadataRoute.Sitemap => [
   { url: `${SITE_URL}`, changeFrequency: 'weekly', priority: 1 },

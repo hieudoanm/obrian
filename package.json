@@ -1,8 +1,8 @@
 {
-  "name": "@open.brain.runtime/workspace",
+  "name": "@obrian/workspace",
   "version": "0.0.1",
   "private": true,
-  "description": "open brain runtime - run brain foundation models locally",
+  "description": "OBrian - run brain foundation models locally",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",
@@ -14,11 +14,11 @@
     "node": "26.15.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @open.brain.runtime/landing dev",
-    "lint": "pnpm --filter @open.brain.runtime/landing lint",
-    "build": "pnpm --filter @open.brain.runtime/landing build",
-    "format": "pnpm --filter @open.brain.runtime/landing format",
-    "typecheck": "pnpm --filter @open.brain.runtime/landing typecheck",
+    "dev": "pnpm --filter @obrian/landing dev",
+    "lint": "pnpm --filter @obrian/landing lint",
+    "build": "pnpm --filter @obrian/landing build",
+    "format": "pnpm --filter @obrian/landing format",
+    "typecheck": "pnpm --filter @obrian/landing typecheck",
     "prepare": "husky || true"
   },
   "devDependencies": {
@@ -30,6 +30,11 @@
     "prettier-plugin-tailwindcss": "0.8.1"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,md,mdx,css,scss,html,yml,yaml}": "prettier --cache --write"
+    "packages/landing/**/*.{js,jsx,ts,tsx,mjs,cjs}": "pnpm --filter @obrian/landing exec eslint --fix",
+    "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,md,mdx,css,scss,html,yml,yaml}": "prettier --cache --write",
+    "*.py": [
+      "uv run --project packages/python --extra dev ruff check --fix",
+      "uv run --project packages/python --extra dev ruff format"
+    ]
   }
 }

@@ -6,7 +6,7 @@ import { readDoc } from '@/lib/docs';
 import type { TocItem } from './OnThisPage';
 
 // markdown emits raw <a href>; internal paths need the production basePath
-const BASE = process.env.NODE_ENV === 'production' ? '/open.brain.runtime' : '';
+const BASE = process.env.NODE_ENV === 'production' ? '/obrian' : '';
 const prefixInternalLinks = (html: string) =>
   html.replace(/href="\/(?!\/)/g, `href="${BASE}/`);
 
@@ -18,7 +18,10 @@ const decodeEntities = (s: string) =>
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&amp;/g, '&');
 
-const stripMd = (s: string) => decodeEntities(s).replace(/[`*_[\]()]/g, '').trim();
+const stripMd = (s: string) =>
+  decodeEntities(s)
+    .replace(/[`*_[\]()]/g, '')
+    .trim();
 
 const slugify = (text: string) =>
   stripMd(text)
@@ -29,9 +32,7 @@ const slugify = (text: string) =>
 
 const addHeadingIds = (html: string) =>
   html.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (_m, depth, inner) => {
-    const text = decodeEntities(
-      inner.replace(/<[^>]+>/g, ''),
-    );
+    const text = decodeEntities(inner.replace(/<[^>]+>/g, ''));
     return `<h${depth} id="${slugify(text)}">${inner}</h${depth}>`;
   });
 
@@ -39,11 +40,13 @@ const renderMarkdown = (src: string) =>
   prefixInternalLinks(addHeadingIds(marked.parse(src) as string));
 
 export const getDocToc = (slug: string): TocItem[] =>
-  (marked.lexer(readDoc(slug)) as {
-    type: string;
-    depth?: number;
-    text?: string;
-  }[])
+  (
+    marked.lexer(readDoc(slug)) as {
+      type: string;
+      depth?: number;
+      text?: string;
+    }[]
+  )
     .filter((t) => t.type === 'heading' && t.depth === 2 && t.text)
     .map((t) => ({ id: slugify(t.text!), label: stripMd(t.text!) }));
 
@@ -64,8 +67,11 @@ const Markdown: FC<MarkdownProps> = ({ slug, components = {} }) => {
             {components[part]}
           </div>
         ) : (
-          <div key={i} dangerouslySetInnerHTML={{ __html: renderMarkdown(part) }} />
-        ),
+          <div
+            key={i}
+            dangerouslySetInnerHTML={{ __html: renderMarkdown(part) }}
+          />
+        )
       )}
     </>
   );

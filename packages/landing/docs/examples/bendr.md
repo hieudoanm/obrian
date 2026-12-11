@@ -1,17 +1,14 @@
 # BENDR — EEG
 
-BENDR (Kostas, Aros & Christodoulou, ICLR 2021) is the classic
-self-supervised EEG encoder — a convolutional front-end over raw waveform.
-**20 channels, 250 Hz, 4 s windows**, MIT weights.
+BENDR (Kostas, Aros & Christodoulou, ICLR 2021) is the classic self-supervised EEG encoder — a convolutional front-end over raw waveform. **20 channels, 250 Hz, 4 s windows**, MIT weights.
 
-Checkpoint: `braindecode/braindecode-bendr` (~628 MB — the largest of the
-EEG family).
+Checkpoint: `braindecode/braindecode-bendr` (~628 MB — the largest of the EEG family).
 
 ## Install
 
 ```bash
-uv tool install 'open-brain-runtime[hf,models,braindecode] @ https://github.com/hieudoanm/open.brain.runtime/releases/download/latest/open_brain_runtime.tar.gz'
-obr pull bendr
+uv tool install 'obrian[hf,models,braindecode] @ https://github.com/hieudoanm/obrian/releases/download/latest/obrian.tar.gz'
+obrian pull bendr
 ```
 
 ## Input requirements
@@ -25,7 +22,7 @@ obr pull bendr
 ## Run
 
 ```bash
-obr run bendr -i task_eeg.fif -m eeg \
+obrian run bendr -i task_eeg.fif -m eeg \
   -c Fp1,Fp2,Fpz,F3,Fz,F4,F7,F8,C3,Cz,C4,P3,Pz,P4,O1,Oz,O2
 ```
 
@@ -42,11 +39,6 @@ encoded bendr with eeg
 
 ## Gotchas
 
-- The 628 MB checkpoint makes `obr pull bendr` noticeably slower than the
-  other EEG models.
-- Min-max scaling is sensitive to artefacts — a single huge spike compresses
-  the whole window. If embeddings look degenerate, check the recording for
-  flat/dead channels first.
-- Like all positional-channel models, `-c` selects names but the model
-  doesn't know 10-10 positions — order matters less than count here, but
-  keep a consistent order across recordings.
+- The 628 MB checkpoint makes `obrian pull bendr` noticeably slower than the other EEG models.
+- Min-max scaling is sensitive to artefacts — a single huge spike compresses the whole window. If embeddings look degenerate, check the recording for flat/dead channels first.
+- Like all positional-channel models, `-c` selects names but the model doesn't know 10-10 positions — order matters less than count here, but keep a consistent order across recordings.

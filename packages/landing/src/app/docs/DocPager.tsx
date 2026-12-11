@@ -9,7 +9,7 @@ import { DOCS_PAGES } from './nav';
 const DocPager: FC = () => {
   const pathname = usePathname();
   const idx = DOCS_PAGES.findIndex(
-    (p) => pathname === p.href || pathname === p.href.slice(0, -1),
+    (p) => pathname === p.href || pathname === p.href.slice(0, -1)
   );
   if (idx === -1) return null;
   const prev = DOCS_PAGES[idx - 1];

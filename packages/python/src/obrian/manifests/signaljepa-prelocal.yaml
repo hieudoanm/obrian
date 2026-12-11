@@ -1,0 +1,77 @@
+id: signaljepa-prelocal
+name: Signal-JEPA PreLocal
+description: >-
+  Signal-JEPA PreLocal variant: same 19-channel montage and preprocessing,
+  locally-pretrained weights.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/SignalJEPA-PreLocal-pretrained
+
+architecture:
+  framework: pytorch
+  params: 14_434
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.signaljepa.adapter
+  class: SignalJEPA_PreLocalAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/SignalJEPA-PreLocal-pretrained
+    revision: ab41141b17fb6ecb8a4c55ee759934167531fa9d
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: None
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    count: 19
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 2
+preprocessing:
+  resampling: fft_to_128hz
+  scaling: volts_to_microvolts
+  filters:
+    - bandpass_0.5_40hz
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

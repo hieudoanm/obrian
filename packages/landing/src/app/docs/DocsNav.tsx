@@ -19,7 +19,8 @@ const DocsNav: FC = () => {
           </h2>
           <ul className="m-0 list-none space-y-0.5 p-0">
             {g.items.map((i) => {
-              const active = pathname === i.href || pathname === i.href.slice(0, -1);
+              const active =
+                pathname === i.href || pathname === i.href.slice(0, -1);
               return (
                 <li key={i.href}>
                   <Link

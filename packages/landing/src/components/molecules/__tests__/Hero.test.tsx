@@ -34,4 +34,22 @@ describe('Hero', () => {
     expect(screen.getByText('terminal')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Docs' })).toBeInTheDocument();
   });
+
+  it('renders external and anchor CTAs', () => {
+    render(
+      <Hero
+        {...base}
+        primary={{ label: 'Ext', href: 'https://x.dev', external: true }}
+        secondary={{ label: 'Jump', href: '#demo' }}
+      />
+    );
+    const ext = screen.getByRole('link', { name: 'Ext' });
+    expect(ext.tagName).toBe('A');
+    expect(ext).toHaveAttribute('target', '_blank');
+    expect(ext).toHaveAttribute('rel', 'noreferrer');
+    expect(screen.getByRole('link', { name: 'Jump' })).toHaveAttribute(
+      'href',
+      '#demo'
+    );
+  });
 });

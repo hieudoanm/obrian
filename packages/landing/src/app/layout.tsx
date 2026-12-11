@@ -7,12 +7,10 @@ import './globals.css';
 
 const inter = Inter({ subsets: ['latin'] });
 
-const GITHUB = 'https://github.com/hieudoanm/open.brain.runtime';
-const BASE = process.env.NODE_ENV === 'production' ? '/open.brain.runtime' : '';
+const GITHUB = 'https://github.com/hieudoanm/obrian';
+const BASE = process.env.NODE_ENV === 'production' ? '/obrian' : '';
 const LOGO =
-  process.env.NODE_ENV === 'production'
-    ? '/open.brain.runtime/logo.svg'
-    : '/logo.svg';
+  process.env.NODE_ENV === 'production' ? '/obrian/logo.svg' : '/logo.svg';
 
 const NAV_LINKS = [
   { label: 'Downloads', href: '/downloads/' },
@@ -21,13 +19,13 @@ const NAV_LINKS = [
 ];
 
 const DESCRIPTION =
-  'Run multiple brain foundation models — the Ollama experience for EEG, MEG, iEEG, fMRI and fNIRS models. One CLI, one REST API, one SDK.';
+  'OBrian — the omni runtime for open brain foundation models. The Ollama experience for EEG, MEG, iEEG, fMRI and fNIRS. One CLI, one REST API, one SDK.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hieudoanm.github.io/open.brain.runtime/'),
+  metadataBase: new URL('https://hieudoanm.github.io/obrian/'),
   title: {
-    default: 'open brain runtime — multiple brain foundation models',
-    template: '%s — obr',
+    default: 'OBrian — the omni runtime for open brain foundation models',
+    template: '%s — OBrian',
   },
   description: DESCRIPTION,
   keywords: [
@@ -45,17 +43,17 @@ export const metadata: Metadata = {
   authors: [
     {
       name: 'hieudoan',
-      url: 'https://github.com/hieudoanm/open.brain.runtime',
+      url: 'https://github.com/hieudoanm/obrian',
     },
   ],
   category: 'science',
   formatDetection: { email: false, telephone: false, address: false },
   openGraph: {
-    siteName: 'open brain runtime',
+    siteName: 'OBrian',
     type: 'website',
-    title: 'open brain runtime — multiple brain foundation models',
+    title: 'OBrian — multiple brain foundation models',
     description: DESCRIPTION,
-    url: 'https://hieudoanm.github.io/open.brain.runtime/',
+    url: 'https://hieudoanm.github.io/obrian/',
     images: [`${BASE}/og.png`],
   },
   twitter: { card: 'summary_large_image', images: [`${BASE}/og.png`] },
@@ -72,16 +70,16 @@ const JSON_LD = {
   '@graph': [
     {
       '@type': 'WebSite',
-      name: 'open brain runtime',
-      url: 'https://hieudoanm.github.io/open.brain.runtime/',
+      name: 'OBrian',
+      url: 'https://hieudoanm.github.io/obrian/',
       description: DESCRIPTION,
     },
     {
       '@type': 'SoftwareApplication',
-      name: 'open brain runtime',
+      name: 'OBrian',
       applicationCategory: 'ScientificApplication',
       description: DESCRIPTION,
-      url: 'https://hieudoanm.github.io/open.brain.runtime/',
+      url: 'https://hieudoanm.github.io/obrian/',
       codeRepository: GITHUB,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
@@ -106,7 +104,7 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
       <Navbar logoSrc={LOGO} links={NAV_LINKS} githubUrl={GITHUB} />
       {children}
       <Footer
-        name="open.brain.runtime"
+        name="obrian"
         tagline="multiple brain foundation models"
         githubUrl={GITHUB}
       />

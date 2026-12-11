@@ -1,0 +1,1 @@
+"""JungMAE model adapter."""

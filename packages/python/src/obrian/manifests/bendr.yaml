@@ -1,0 +1,75 @@
+id: bendr
+name: BENDR
+description: >-
+  BENDR: Benchmark EEG trans-former for Self-Supervised learning (Kostas et al.
+  2021, arXiv:2105.11233), pretrained on the TUH EEG Corpus. EEG only: 20
+  channels, 250 Hz, 4 s windows.
+version: pretrained
+provider: braindecode
+
+source:
+  repository: https://github.com/ant-kost/bendr
+  model_hub: https://huggingface.co/braindecode/braindecode-bendr
+
+architecture:
+  framework: pytorch
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.bendr.adapter
+  class: BendrAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/braindecode-bendr
+    revision: c8065b74b372be3f3a941872010dc5178c951f51
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=1.3'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: BSD-3-Clause
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 250
+  channels:
+    count: 20
+    montage: model_specific_positional
+  window:
+    duration_seconds: 4
+preprocessing:
+  scaling: per_channel_minmax
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

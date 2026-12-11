@@ -18,7 +18,7 @@ const OnThisPage: FC<{ items: TocItem[] }> = ({ items }) => {
           if (e.isIntersecting) setActive(e.target.id);
         }
       },
-      { rootMargin: '-80px 0px -70% 0px' },
+      { rootMargin: '-80px 0px -70% 0px' }
     );
     for (const item of items) {
       const el = document.getElementById(item.id);

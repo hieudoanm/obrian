@@ -1,0 +1,69 @@
+id: bbl
+name: BBL
+description:
+  "BBL (Backbone for Brain Latents, MEG): fixed 306-channel Elekta Neuromag
+  montage in FIF order, 250 Hz, 0.5 s windows; 0.1-120 Hz + 50/100 Hz notches,
+  median/IQR clip, window demean per authors' pipeline.."
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/bbl-pretrained
+architecture:
+  framework: pytorch
+  params: 41351330
+modalities:
+  - meg
+published_modalities:
+  - meg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.bbl.adapter
+  class: BBLAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/bbl-pretrained
+    revision: 6d736b4abf4c07cf3f15706b37b3d0d254915802
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: MIT
+  weights: mit
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 250
+  channels:
+    count: 306
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 0.5
+preprocessing:
+  resampling: fft_to_250hz
+  scaling: median_iqr_clip_window_demean
+  filters:
+    - bandpass_0.1_120hz
+    - notch_50hz
+    - notch_100hz
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  meg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified:
+      - mps

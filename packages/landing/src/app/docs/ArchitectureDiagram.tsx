@@ -69,7 +69,7 @@ const ArchitectureDiagram: FC = () => (
     viewBox={`0 0 ${W} 720`}
     className="mx-auto my-8 w-full max-w-3xl"
     role="img"
-    aria-label="obr architecture: a recording file flows through load_recording into BrainRecording, then through the CLI, Python SDK or REST API into BrainRuntime, a manifest and adapter, and encode producing output plus provenance">
+    aria-label="obrian architecture: a recording file flows through load_recording into BrainRecording, then through the CLI, Python SDK or REST API into BrainRuntime, a manifest and adapter, and encode producing output plus provenance">
     <defs>
       <marker
         id="docs-arrow"
@@ -82,46 +82,165 @@ const ArchitectureDiagram: FC = () => (
       </marker>
     </defs>
 
-    <Box y={10} title="Recording file" sub=".fif · .edf · .bdf · .npy · .snirf …" />
+    <Box
+      y={10}
+      title="Recording file"
+      sub=".fif · .edf · .bdf · .npy · .snirf …"
+    />
     <Arrow y1={72} y2={100} />
-    <Box y={100} title="load_recording()" sub="format loaders — metadata only, no resampling" />
+    <Box
+      y={100}
+      title="load_recording()"
+      sub="format loaders — metadata only, no resampling"
+    />
     <Arrow y1={162} y2={190} />
-    <Box y={190} title="BrainRecording" sub="data · modality · channels · sampling rate" />
+    <Box
+      y={190}
+      title="BrainRecording"
+      sub="data · modality · channels · sampling rate"
+    />
     <Arrow y1={252} y2={280} />
     <Box
       y={280}
-      title="obr CLI · Python SDK · REST API"
-      sub="obr run / BrainRuntime / obr serve — one runtime, three surfaces"
+      title="obrian CLI · Python SDK · REST API"
+      sub="obrian run / BrainRuntime / obrian serve — one runtime, three surfaces"
     />
     <Arrow y1={342} y2={370} />
-    <Box y={370} title="BrainRuntime.load(model)" sub="device resolution: cuda → mps → cpu" accent />
+    <Box
+      y={370}
+      title="BrainRuntime.load(model)"
+      sub="device resolution: cuda → mps → cpu"
+      accent
+    />
     <Arrow y1={432} y2={470} />
 
     {/* manifest + adapter side by side */}
     <g>
-      <rect x={180} y={470} width={240} height={72} rx={10} fill="#FFFFFF" stroke="#D1D5DB" strokeWidth={1.5} />
-      <text x={300} y={500} textAnchor="middle" fontFamily="Inter, Arial, Helvetica, sans-serif" fontSize={14} fontWeight={600} fill="#111827">ModelManifest</text>
-      <text x={300} y={520} textAnchor="middle" fontFamily="Inter, Arial, Helvetica, sans-serif" fontSize={11} fill="#6B7280">YAML registry · capabilities</text>
+      <rect
+        x={180}
+        y={470}
+        width={240}
+        height={72}
+        rx={10}
+        fill="#FFFFFF"
+        stroke="#D1D5DB"
+        strokeWidth={1.5}
+      />
+      <text
+        x={300}
+        y={500}
+        textAnchor="middle"
+        fontFamily="Inter, Arial, Helvetica, sans-serif"
+        fontSize={14}
+        fontWeight={600}
+        fill="#111827">
+        ModelManifest
+      </text>
+      <text
+        x={300}
+        y={520}
+        textAnchor="middle"
+        fontFamily="Inter, Arial, Helvetica, sans-serif"
+        fontSize={11}
+        fill="#6B7280">
+        YAML registry · capabilities
+      </text>
 
-      <rect x={440} y={470} width={240} height={72} rx={10} fill="#FFFFFF" stroke="#D1D5DB" strokeWidth={1.5} />
-      <text x={560} y={500} textAnchor="middle" fontFamily="Inter, Arial, Helvetica, sans-serif" fontSize={14} fontWeight={600} fill="#111827">BaseModelAdapter</text>
-      <text x={560} y={520} textAnchor="middle" fontFamily="Inter, Arial, Helvetica, sans-serif" fontSize={11} fill="#6B7280">validate_input → encode → get_info</text>
+      <rect
+        x={440}
+        y={470}
+        width={240}
+        height={72}
+        rx={10}
+        fill="#FFFFFF"
+        stroke="#D1D5DB"
+        strokeWidth={1.5}
+      />
+      <text
+        x={560}
+        y={500}
+        textAnchor="middle"
+        fontFamily="Inter, Arial, Helvetica, sans-serif"
+        fontSize={14}
+        fontWeight={600}
+        fill="#111827">
+        BaseModelAdapter
+      </text>
+      <text
+        x={560}
+        y={520}
+        textAnchor="middle"
+        fontFamily="Inter, Arial, Helvetica, sans-serif"
+        fontSize={11}
+        fill="#6B7280">
+        validate_input → encode → get_info
+      </text>
 
-      <line x1={420} y1={506} x2={440} y2={506} stroke="#6B7280" strokeWidth={1.5} markerEnd="url(#docs-arrow)" />
+      <line
+        x1={420}
+        y1={506}
+        x2={440}
+        y2={506}
+        stroke="#6B7280"
+        strokeWidth={1.5}
+        markerEnd="url(#docs-arrow)"
+      />
     </g>
 
     {/* weights feed the adapter */}
     <g>
-      <rect x={706} y={486} width={140} height={56} rx={10} fill="#F9FAFB" stroke="#D1D5DB" strokeWidth={1.5} strokeDasharray="4 3" />
-      <text x={776} y={508} textAnchor="middle" fontFamily="Inter, Arial, Helvetica, sans-serif" fontSize={12} fontWeight={600} fill="#111827">model weights</text>
-      <text x={776} y={526} textAnchor="middle" fontFamily="Inter, Arial, Helvetica, sans-serif" fontSize={10} fill="#6B7280">~/.open-brain/models/&lt;id&gt;/</text>
-      <line x1={706} y1={514} x2={680} y2={514} stroke="#6B7280" strokeWidth={1.5} strokeDasharray="4 3" markerEnd="url(#docs-arrow)" />
+      <rect
+        x={706}
+        y={486}
+        width={140}
+        height={56}
+        rx={10}
+        fill="#F9FAFB"
+        stroke="#D1D5DB"
+        strokeWidth={1.5}
+        strokeDasharray="4 3"
+      />
+      <text
+        x={776}
+        y={508}
+        textAnchor="middle"
+        fontFamily="Inter, Arial, Helvetica, sans-serif"
+        fontSize={12}
+        fontWeight={600}
+        fill="#111827">
+        model weights
+      </text>
+      <text
+        x={776}
+        y={526}
+        textAnchor="middle"
+        fontFamily="Inter, Arial, Helvetica, sans-serif"
+        fontSize={10}
+        fill="#6B7280">
+        ~/.obrian/models/&lt;id&gt;/
+      </text>
+      <line
+        x1={706}
+        y1={514}
+        x2={680}
+        y2={514}
+        stroke="#6B7280"
+        strokeWidth={1.5}
+        strokeDasharray="4 3"
+        markerEnd="url(#docs-arrow)"
+      />
     </g>
 
     <Arrow y1={556} y2={584} x={430} />
     <Box y={584} title="encode()" sub="capability + modality validated first" />
     <Arrow y1={640} y2={662} />
-    <Box y={662} h={48} title="output + provenance" sub="embeddings/tokens · reproducibility record" accent />
+    <Box
+      y={662}
+      h={48}
+      title="output + provenance"
+      sub="embeddings/tokens · reproducibility record"
+      accent
+    />
   </svg>
 );
 

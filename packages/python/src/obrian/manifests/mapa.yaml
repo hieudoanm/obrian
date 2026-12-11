@@ -1,0 +1,75 @@
+id: mapa
+name: MAPA
+description: >-
+  MAPA (iEEG foundation model, Brain Treebank): 4 channels, 2048 Hz, 1 s
+  windows; spectrogram frontend z-scores internally, raw input unscaled.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/mapa-pretrained
+
+architecture:
+  framework: pytorch
+  params: 21_338_498
+
+modalities:
+  - ieeg
+
+published_modalities:
+  - ieeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.mapa.adapter
+  class: MAPAAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/mapa-pretrained
+    revision: 660208748daec801a7a539e3635981e03a214443
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: Apache-2.0
+  weights: None
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 2048
+  channels:
+    count: 4
+    requirement: fixed_count_any_names
+  window:
+    duration_seconds: 1
+preprocessing:
+  resampling: fft_to_2048hz
+  scaling: none_frontend_internal
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

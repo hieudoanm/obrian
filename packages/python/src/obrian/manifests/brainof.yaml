@@ -1,0 +1,89 @@
+id: brainof
+name: Brain-OF
+description: >-
+  Brain-OF (Guo et al., NeurIPS 2026): omnifunctional foundation model jointly
+  pretrained on fMRI, EEG and MEG (37 datasets, 5.87M samples). Any-resolution
+  ARNESS sampler — no fixed channel count. Base checkpoint: 47.5M params, 256-d
+  embeddings.
+version: base
+provider: han-ning
+
+source:
+  repository: https://github.com/HanningGuo/BrainOF
+  model_hub: https://huggingface.co/han-ning/Brain-OF-Base
+
+architecture:
+  framework: pytorch
+  params: 47_500_000
+
+modalities:
+  - eeg
+  - meg
+  - fmri
+
+published_modalities:
+  - eeg
+  - meg
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brainof.adapter
+  class: BrainOFAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: han-ning/Brain-OF-Base
+    revision: 4ad20e7259e80e01bb921a1d4bc3ed035fa17e5e
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - timm
+    - einops
+    - numpy
+
+license:
+  code: Apache-2.0
+  weights: CC-BY-NC-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    count: any
+    note: channels_or_ROIs x time_points; ARNESS sampler
+  window:
+    note: token budget channels*ceil(T/64) <= 2048
+preprocessing:
+  normalization: per_channel_zscore_datatransform
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]
+  meg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

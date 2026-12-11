@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import DocsPage from '../DocsPage';
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/docs/cli/',
+  usePathname: () => '/docs/interfaces/cli/',
 }));
 
 describe('DocsPage', () => {
@@ -11,8 +11,7 @@ describe('DocsPage', () => {
     render(
       <DocsPage
         title="CLI reference"
-        toc={[{ id: 'obr-ps', label: 'obr ps' }]}
-      >
+        toc={[{ id: 'obr-ps', label: 'obrian ps' }]}>
         <p>body copy</p>
       </DocsPage>
     );
@@ -21,7 +20,7 @@ describe('DocsPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('body copy')).toBeInTheDocument();
     expect(screen.getByText('On this page')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'obr ps' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'obrian ps' })).toHaveAttribute(
       'href',
       '#obr-ps'
     );

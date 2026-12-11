@@ -30,4 +30,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://hieudoanm.github.io/open.brain.runtime/sitemap.xml
+Sitemap: https://hieudoanm.github.io/obrian/sitemap.xml

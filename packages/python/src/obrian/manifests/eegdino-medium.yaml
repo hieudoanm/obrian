@@ -1,0 +1,76 @@
+id: eegdino-medium
+name: EEG-DINO Medium
+description: >-
+  EEG-DINO Medium (Wang et al. 2025, MICCAI): larger variant of the DINOv2-style
+  hierarchical self-distillation encoder pretrained on TUEG (>9,000 h, 19 common
+  10-20 channels, CBraMod preprocessing). EEG only, 200 Hz, 5 s windows, fixed
+  19-channel montage (Fp1..O2 matched by name).
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/eegdino-medium-pretrained
+
+architecture:
+  framework: pytorch
+  params: 34_445_250
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.eegdino.adapter
+  class: EEGDINOAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/eegdino-medium-pretrained
+    revision: 1e3f6f6f9022d26825717fd9c79de84891954d9d
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: BSD-3-Clause
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 19
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 5
+preprocessing:
+  scaling: volts_to_microvolts_div100
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

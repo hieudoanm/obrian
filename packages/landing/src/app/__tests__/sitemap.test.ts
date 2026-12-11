@@ -6,21 +6,15 @@ describe('sitemap', () => {
   it('returns the site root, top-level pages and docs pages', () => {
     const entries: MetadataRoute.Sitemap = sitemap();
     const urls = entries.map((e) => e.url);
-    expect(urls[0]).toBe('https://hieudoanm.github.io/open.brain.runtime/');
+    expect(urls[0]).toBe('https://hieudoanm.github.io/obrian/');
+    expect(urls).toContain('https://hieudoanm.github.io/obrian/downloads/');
+    expect(urls).toContain('https://hieudoanm.github.io/obrian/models/');
+    expect(urls).toContain('https://hieudoanm.github.io/obrian/docs/');
     expect(urls).toContain(
-      'https://hieudoanm.github.io/open.brain.runtime/downloads/'
+      'https://hieudoanm.github.io/obrian/docs/interfaces/cli/'
     );
     expect(urls).toContain(
-      'https://hieudoanm.github.io/open.brain.runtime/models/'
-    );
-    expect(urls).toContain(
-      'https://hieudoanm.github.io/open.brain.runtime/docs/'
-    );
-    expect(urls).toContain(
-      'https://hieudoanm.github.io/open.brain.runtime/docs/cli/'
-    );
-    expect(urls).toContain(
-      'https://hieudoanm.github.io/open.brain.runtime/docs/examples/bendr/'
+      'https://hieudoanm.github.io/obrian/docs/examples/bendr/'
     );
     expect(new Set(urls).size).toBe(urls.length);
   });

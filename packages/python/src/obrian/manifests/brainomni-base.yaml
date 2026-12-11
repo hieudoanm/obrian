@@ -1,0 +1,80 @@
+id: brainomni-base
+name: BrainOmni
+description: >-
+  Brain foundation model for unified EEG and MEG signals (Xiao et al. 2025,
+  NeurIPS, arXiv:2505.18185): frozen BrainTokenizer + criss-cross attention. EEG
+  only in v0.1 (MEG needs coil-orientation validation). 256 Hz, 2 s windows,
+  montage-adaptive via sensor positions.
+version: base
+provider: OpenTSLab
+
+source:
+  repository: https://github.com/OpenTSLab/BrainOmni
+  model_hub: https://huggingface.co/braindecode/brainomni-base-pretrained
+
+architecture:
+  framework: pytorch
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+  - meg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brainomni.adapter
+  class: BrainOmniAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/brainomni-base-pretrained
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=1.8.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 256
+  channels:
+    requirement: electrode_positions_required
+  window:
+    duration_seconds: 2
+preprocessing:
+  normalization: model_defined
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]
+  meg:
+    implemented: false
+    tested: false
+    inference_verified: false
+    hardware_verified: []

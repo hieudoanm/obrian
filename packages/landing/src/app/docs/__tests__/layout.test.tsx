@@ -15,9 +15,7 @@ describe('DocsLayout', () => {
     );
     expect(screen.getByText('doc body')).toBeInTheDocument();
     expect(screen.getAllByLabelText('Docs').length).toBeGreaterThan(0);
-    expect(
-      container.querySelector('script')?.innerHTML
-    ).toContain('obr-dark');
+    expect(container.querySelector('script')?.innerHTML).toContain('obr-dark');
   });
 
   it('renders the mobile docs-sections menu', () => {

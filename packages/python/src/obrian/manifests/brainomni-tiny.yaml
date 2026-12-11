@@ -1,0 +1,76 @@
+id: brainomni-tiny
+name: BrainOmni Tiny
+description: >-
+  BrainOmni Tiny (Xiao et al. 2025, NeurIPS): compact variant of the BrainOmni
+  EEG foundation model — frozen BrainTokenizer + criss-cross attention over a
+  canonical EEG layout. 256 Hz, 2 s windows, montage adapted from sensor
+  positions (requires an MNE-readable file with channel locations). Same adapter
+  and pipeline as brainomni-base; only the checkpoint differs.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/brainomni-tiny-pretrained
+
+architecture:
+  framework: pytorch
+  params: 15_417_832
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brainomni.adapter
+  class: BrainOmniAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/brainomni-tiny-pretrained
+    revision: 9b1b65ca01d39fd820ab55dd77ea213c32a4bc69
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 256
+  channels:
+    requirement: electrode_positions_required
+  window:
+    duration_seconds: 2
+preprocessing:
+  normalization: model_defined
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

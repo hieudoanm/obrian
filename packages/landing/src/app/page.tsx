@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import type { FC } from 'react';
 import Link from 'next/link';
 
-
 export const metadata: Metadata = {
   title: 'Home',
   description:
@@ -16,9 +15,9 @@ const Home: FC = () => (
       Run multiple brain foundation models.
     </h1>
     <p className="text-base-content/60 mt-6 max-w-2xl text-lg md:text-xl">
-      The Ollama experience for neuroscience — discover, pull and run open
-      brain models on your own EEG, MEG, iEEG, fMRI and fNIRS recordings. One
-      runtime behind a CLI, a Python SDK and a local REST API.
+      The Ollama experience for neuroscience — discover, pull and run open brain
+      models on your own EEG, MEG, iEEG, fMRI and fNIRS recordings. One runtime
+      behind a CLI, a Python SDK and a local REST API.
     </p>
     <div className="mt-8 flex flex-wrap justify-center gap-3">
       <Link href="/downloads/" className="btn btn-primary btn-lg">

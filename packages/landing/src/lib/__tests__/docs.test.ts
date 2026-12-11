@@ -6,15 +6,15 @@ describe('getDocSlugs', () => {
     const slugs = getDocSlugs();
     expect(slugs).toContain('');
     for (const slug of [
-      'quickstart',
-      'cli',
-      'sdk',
-      'api',
-      'models',
-      'formats',
-      'provenance',
-      'config',
-      'errors',
+      'guides/quickstart',
+      'interfaces/cli',
+      'interfaces/sdk',
+      'interfaces/api',
+      'reference/models',
+      'reference/formats',
+      'reference/provenance',
+      'reference/config',
+      'reference/errors',
       'examples/bendr',
       'examples/brainof',
     ]) {
@@ -50,5 +50,16 @@ describe('docText', () => {
 
   it('decodes HTML entities', () => {
     expect(docText('a &lt; b &amp; c')).toContain('a < b & c');
+  });
+
+  it('leaves unknown entities untouched', () => {
+    expect(docText('a &copy b &unknown;')).toContain('&unknown;');
+  });
+
+  it('strips script and style blocks', () => {
+    const text = docText('<script>alert(1)</script><style>x{}</style>hi');
+    expect(text).not.toContain('alert');
+    expect(text).not.toContain('x{}');
+    expect(text).toContain('hi');
   });
 });

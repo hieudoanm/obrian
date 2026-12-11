@@ -1,0 +1,75 @@
+id: biot-prest
+name: BIOT (PREST)
+description: >-
+  BIOT variant (Yang et al. 2023, arXiv:2305.10351) pretrained on the PREST
+  resting-state EEG dataset — 16 channels, 200 Hz, 5 s windows. Same
+  architecture and positional channel handling as the six-datasets BIOT
+  checkpoint; any 16 channels work.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/biot-pretrained-prest-16chs
+
+architecture:
+  framework: pytorch
+  params: 3_442_690
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.biot.adapter
+  class: BiotAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/biot-pretrained-prest-16chs
+    revision: 1f9c6b83daa71cc6a1e872d1b667f4156f8779bd
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=1.3'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: BSD-3-Clause
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 16
+  window:
+    duration_seconds: 5
+preprocessing:
+  scaling: per_channel_p95_absolute
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

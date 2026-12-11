@@ -62,12 +62,66 @@ describe('ModelsBrowser', () => {
   });
 
   it('sorts by name when the Name tab is active', () => {
-    const { container } = render(<ModelsBrowser models={[...MODELS].reverse()} />);
+    const { container } = render(
+      <ModelsBrowser models={[...MODELS].reverse()} />
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Name' }));
     const ids = [...container.querySelectorAll('article h2')].map(
       (h) => h.textContent
     );
     expect(ids).toEqual(['alpha-eeg', 'beta-fmri']);
+  });
+
+  it('links out to upstream weights', () => {
+    render(<ModelsBrowser models={MODELS} />);
+    const link = screen.getAllByRole('link', { name: /weights/ })[0];
+    expect(link).toHaveAttribute('href', 'https://example.com/alpha');
+    fireEvent.click(link);
+  });
+});
+
+describe('verification and license display', () => {
+  const RICH: ModelEntry = {
+    ...MODELS[0],
+    id: 'gamma',
+    status: 'stable',
+    publishedModalities: ['eeg', 'meg'],
+    license: { code: 'MIT', weights: 'CC-BY-4.0' },
+    params: 42,
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: true,
+        hardware_verified: ['mps'],
+      },
+      meg: {
+        implemented: true,
+        tested: false,
+        inference_verified: true,
+        hardware_verified: [],
+      },
+    },
+  };
+
+  it('renders verified modalities, published extras and license', () => {
+    render(<ModelsBrowser models={[RICH]} />);
+    expect(
+      screen.getByText(
+        /Inference-verified: eeg \(mps\), meg \(device unknown\)/
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Published upstream, not implemented: meg/)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Weights: CC-BY-4\.0/)).toBeInTheDocument();
+    expect(screen.getByText(/stable/)).toBeInTheDocument();
+  });
+
+  it('prefers the manifest params field over spec parsing', () => {
+    const { container } = render(<ModelsBrowser models={[RICH]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Params' }));
+    expect(container.querySelector('article h2')).toHaveTextContent('gamma');
   });
 });
 

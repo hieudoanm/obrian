@@ -46,47 +46,53 @@ export async function generateMetadata({
 
 const SECTIONS: { href: string; title: string; blurb: string }[] = [
   {
-    href: '/docs/quickstart/',
+    href: '/docs/guides/quickstart/',
     title: 'Quickstart',
-    blurb: 'Install obr, pull a model, run your first encoding in under a minute.',
+    blurb:
+      'Install obrian, pull a model, run your first encoding in under a minute.',
   },
   {
-    href: '/docs/cli/',
+    href: '/docs/interfaces/cli/',
     title: 'CLI reference',
-    blurb: 'Every obr command: search, pull, run, serve — flags, JSON output, exit codes.',
+    blurb:
+      'Every obrian command: search, pull, run, serve — flags, JSON output, exit codes.',
   },
   {
-    href: '/docs/sdk/',
+    href: '/docs/interfaces/sdk/',
     title: 'Python SDK',
-    blurb: 'BrainRuntime for in-process inference, BrainClient for the REST API.',
+    blurb:
+      'BrainRuntime for in-process inference, BrainClient for the REST API.',
   },
   {
-    href: '/docs/api/',
+    href: '/docs/interfaces/api/',
     title: 'REST API',
-    blurb: 'The local HTTP server: models, load/unload, encode — request and response schemas.',
+    blurb:
+      'The local HTTP server: models, load/unload, encode — request and response schemas.',
   },
   {
-    href: '/docs/models/',
+    href: '/docs/reference/models/',
     title: 'Models & adapters',
-    blurb: 'The YAML registry, manifest schema, adapter contract and the model catalog.',
+    blurb:
+      'The YAML registry, manifest schema, adapter contract and the model catalog.',
   },
   {
-    href: '/docs/formats/',
+    href: '/docs/reference/formats/',
     title: 'Recording formats',
-    blurb: 'Supported file formats, channel selection and what loaders extract.',
+    blurb:
+      'Supported file formats, channel selection and what loaders extract.',
   },
   {
-    href: '/docs/provenance/',
+    href: '/docs/reference/provenance/',
     title: 'Provenance',
     blurb: 'The reproducibility record attached to every encode.',
   },
   {
-    href: '/docs/config/',
+    href: '/docs/reference/config/',
     title: 'Configuration',
-    blurb: '~/.open-brain layout, environment variables and device selection.',
+    blurb: '~/.obrian layout, environment variables and device selection.',
   },
   {
-    href: '/docs/errors/',
+    href: '/docs/reference/errors/',
     title: 'Errors',
     blurb: 'Typed exceptions, HTTP status mapping and troubleshooting.',
   },

@@ -1,7 +1,7 @@
 /* TEAM */
-Project: open brain runtime — run brain foundation models locally
-Site: https://hieudoanm.github.io/open.brain.runtime/
-Source: https://github.com/hieudoanm/open.brain.runtime
+Project: OBrian — run brain foundation models locally
+Site: https://hieudoanm.github.io/obrian/
+Source: https://github.com/hieudoanm/obrian
 
 /* SITE */
 Last update: 2026/12/11

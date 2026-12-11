@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import Models, { metadata } from '../page';
 
@@ -10,12 +10,23 @@ describe('Models', () => {
 
   it('renders the registry through the browser', () => {
     const { container } = render(<Models />);
-    expect(
-      screen.getByRole('heading', { name: 'Models' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Models' })).toBeInTheDocument();
     expect(container.textContent).toMatch(/Found \d+ \/ \d+ models/);
-    expect(screen.getByText('universal-brain')).toBeInTheDocument();
+    expect(screen.getByText('universal-brain-base')).toBeInTheDocument();
     expect(screen.getByText('brainof')).toBeInTheDocument();
     expect(screen.getByText('brainlm')).toBeInTheDocument();
+  });
+
+  it('sorts generated models by params descending', () => {
+    const { container } = render(<Models />);
+    fireEvent.click(screen.getByRole('button', { name: 'Params' }));
+    const ids = [...container.querySelectorAll('article h2')].map(
+      (h) => h.textContent
+    );
+    // mvpformer-m-pretrained (1.24B) is the largest declared model;
+    // undeclared params sort last.
+    expect(ids[0]).toBe('mvpformer-m-pretrained');
+    expect(ids).toHaveLength(60);
+    expect(screen.getAllByText(/M params/).length).toBeGreaterThan(0);
   });
 });

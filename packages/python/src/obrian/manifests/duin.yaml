@@ -1,0 +1,76 @@
+id: duin
+name: DuIN
+description: >-
+  DuIN (sEEG speech decoding): 10 channels, 1000 Hz, 3 s windows, per-channel
+  z-score input. Weights are single-subject — arbitrary montages are
+  out-of-distribution.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/duin-pretrained
+
+architecture:
+  framework: pytorch
+  params: 104_584_000
+
+modalities:
+  - ieeg
+
+published_modalities:
+  - ieeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.duin.adapter
+  class: DuINAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/duin-pretrained
+    revision: 18241249ceb6a23fe048211a11f7daa8401861d4
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: None
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 1000
+  channels:
+    count: 10
+    requirement: fixed_count_any_names
+  window:
+    duration_seconds: 3
+preprocessing:
+  resampling: fft_to_1000hz
+  scaling: per_channel_zscore
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

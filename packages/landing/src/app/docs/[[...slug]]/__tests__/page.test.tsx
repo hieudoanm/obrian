@@ -33,17 +33,19 @@ describe('generateStaticParams', () => {
     const sets = generateStaticParams();
     expect(sets.length).toBeGreaterThan(0);
     expect(sets.some((s) => s.slug.length === 0)).toBe(true);
-    expect(sets.some((s) => s.slug.join('/') === 'cli')).toBe(true);
+    expect(sets.some((s) => s.slug.join('/') === 'interfaces/cli')).toBe(true);
     expect(sets.some((s) => s.slug.join('/') === 'examples/bendr')).toBe(true);
   });
 });
 
 describe('generateMetadata', () => {
   it('returns title, description and canonical for a known doc', async () => {
-    const meta = await generateMetadata({ params: params(['cli']) });
+    const meta = await generateMetadata({
+      params: params(['interfaces', 'cli']),
+    });
     expect(meta.title).toBe('CLI reference');
     expect(meta.description).toBeTruthy();
-    expect(meta.alternates?.canonical).toBe('/docs/cli/');
+    expect(meta.alternates?.canonical).toBe('/docs/interfaces/cli/');
   });
 
   it('handles the index slug', async () => {
@@ -73,7 +75,7 @@ describe('DocsCatchAll', () => {
   });
 
   it('renders a section page with title and content', async () => {
-    render(await DocsCatchAll({ params: params(['quickstart']) }));
+    render(await DocsCatchAll({ params: params(['guides', 'quickstart']) }));
     expect(
       screen.getByRole('heading', { name: 'Quickstart' })
     ).toBeInTheDocument();

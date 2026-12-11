@@ -1,0 +1,75 @@
+id: biot-six-datasets
+name: BIOT
+description: >-
+  Biosignal Transformer (Yang et al. 2023): channel-as-token linear Transformer
+  pretrained on six EEG datasets. EEG only, 200 Hz, 5 s windows, fixed channel
+  count per checkpoint.
+version: six-datasets-18chs
+provider: braindecode
+
+source:
+  repository: https://github.com/ycq091044/BIOT
+  model_hub: https://huggingface.co/braindecode/biot-pretrained-six-datasets-18chs
+
+architecture:
+  framework: pytorch
+  params: 3_440_000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.biot.adapter
+  class: BiotAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/biot-pretrained-six-datasets-18chs
+    revision: ea9660f7ff925c551c56142a0f469ed75eef861d
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=1.3'
+    - torch
+    - mne
+    - numpy
+
+license:
+  code: BSD-3-Clause
+  weights: BSD-3-Clause
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 18
+    montage: model_specific_positional
+  window:
+    duration_seconds: 5
+preprocessing:
+  scaling: per_channel_p95
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

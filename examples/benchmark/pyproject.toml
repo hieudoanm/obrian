@@ -1,0 +1,16 @@
+[project]
+name = "obrian-benchmark-examples"
+version = "0.0.1"
+description = "OBrian Benchmark Lab example notebooks — compare brain models on identical recordings."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "obrian[hf,models,bids,benchmark,braindecode,universal-brain,brainof,brainlm]",
+    "jupyterlab",
+    "nbclient",
+    "nbformat",
+    "ipykernel",
+]
+
+[tool.uv.sources]
+obrian = { path = "../../packages/python", editable = true }

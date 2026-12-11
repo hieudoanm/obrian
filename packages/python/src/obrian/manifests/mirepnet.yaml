@@ -1,0 +1,81 @@
+id: mirepnet
+name: MIRepNet
+description: >-
+  MIRepNet (Liu et al., motor-imagery EEG foundation model): CNN+Transformer
+  pretrained for motor-imagery decoding. EEG only, 250 Hz, 4 s windows, fixed
+  45-channel motor-area montage (F7..P8 matched by name). The released
+  checkpoint does not apply upstream preprocessing, so the adapter applies the
+  documented 8-30 Hz band-pass; Euclidean alignment (per-subject multi-trial
+  step) is not applied and is recorded as a deviation.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/mirepnet-pretrained
+
+architecture:
+  framework: pytorch
+  params: 5_143_299
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.mirepnet.adapter
+  class: MIRepNetAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/mirepnet-pretrained
+    revision: 34af751b8acb937f30771c38d44c853bb011db79
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 250
+  channels:
+    count: 45
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 4
+preprocessing:
+  resampling: fft_to_250hz
+  scaling: per_channel_p95_absolute
+  filters:
+    - bandpass_8_30hz
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

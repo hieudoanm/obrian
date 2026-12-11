@@ -2,7 +2,9 @@
 @plugin '@tailwindcss/typography';
 
 @plugin 'daisyui' {
-  themes: obr-light, obr-dark;
+  themes:
+    obr-light --default,
+    obr-dark;
 }
 
 @plugin 'daisyui/theme' {

@@ -3,7 +3,14 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { FC, MouseEventHandler } from 'react';
-import { PiGithubLogo } from 'react-icons/pi';
+import {
+  PiBookOpen,
+  PiBrain,
+  PiDownloadSimple,
+  PiGithubLogo,
+  PiLinkSimple,
+} from 'react-icons/pi';
+import type { IconType } from 'react-icons';
 
 export interface NavLink {
   label: string;
@@ -24,6 +31,12 @@ interface NavbarProps {
 
 const NAV_LINK =
   'text-base-content/60 hover:text-primary px-3 py-2 text-sm font-semibold transition-colors';
+
+const MOBILE_ICONS: Record<string, IconType> = {
+  Downloads: PiDownloadSimple,
+  Models: PiBrain,
+  Docs: PiBookOpen,
+};
 
 const NavItemLink: FC<{
   link: NavLink;
@@ -121,13 +134,44 @@ const Navbar: FC<NavbarProps> = ({
             <NavItemLink key={link.href} link={link} className={NAV_LINK} />
           ))}
         </nav>
-        <a
-          href={githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-ghost btn-sm gap-1.5 md:hidden">
-          <PiGithubLogo className="h-4 w-4" />
-        </a>
+        <nav
+          className="ml-auto flex items-center gap-0.5 md:hidden"
+          aria-label="Mobile">
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            title="GitHub"
+            className="btn btn-ghost btn-sm btn-square">
+            <PiGithubLogo className="h-4 w-4" aria-hidden="true" />
+          </a>
+          {links.map((link) => {
+            const Icon = MOBILE_ICONS[link.label] ?? PiLinkSimple;
+            const cls =
+              'btn btn-ghost btn-sm btn-square text-base-content/60 hover:text-primary';
+            const icon = <Icon className="h-4 w-4" aria-hidden="true" />;
+            return link.href.startsWith('/') ? (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-label={link.label}
+                title={link.label}
+                className={cls}>
+                {icon}
+              </Link>
+            ) : (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-label={link.label}
+                title={link.label}
+                className={cls}>
+                {icon}
+              </a>
+            );
+          })}
+        </nav>
       </div>
     </header>
   );

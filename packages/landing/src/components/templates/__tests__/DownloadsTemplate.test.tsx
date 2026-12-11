@@ -38,36 +38,34 @@ describe('DownloadsTemplate', () => {
   it('renders title, tagline and release link', () => {
     render(
       <DownloadsTemplate
-        title="Get obr"
+        title="Get obrian"
         tagline="one line install"
         releaseUrl="https://github.com/x/releases/latest"
         sections={[]}
       />
     );
     expect(
-      screen.getByRole('heading', { name: 'Get obr' })
+      screen.getByRole('heading', { name: 'Get obrian' })
     ).toBeInTheDocument();
     expect(screen.getByText('one line install')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'latest release' })).toHaveAttribute(
-      'href',
-      'https://github.com/x/releases/latest'
-    );
+    expect(
+      screen.getByRole('link', { name: 'latest release' })
+    ).toHaveAttribute('href', 'https://github.com/x/releases/latest');
   });
 
   it('renders sections, assets, commands and panels', () => {
     render(
       <DownloadsTemplate
-        title="Get obr"
+        title="Get obrian"
         sections={SECTIONS}
         panels={[
           {
             title: 'Extras',
             body: <p>extra body</p>,
-            command: 'pip install obr[serve]',
+            command: 'pip install obrian[serve]',
           },
           { title: 'Raw', content: <p>raw content</p> },
-        ]}
-      >
+        ]}>
         <p>children slot</p>
       </DownloadsTemplate>
     );
@@ -77,21 +75,20 @@ describe('DownloadsTemplate', () => {
       screen.getByRole('link', { name: /cli-macos-arm64/ })
     ).toHaveAttribute('href', 'https://x/macos');
     expect(screen.getByText(/install\.sh/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /how to install/i })).toHaveAttribute(
-      'href',
-      '/docs/install'
-    );
+    expect(
+      screen.getByRole('link', { name: /how to install/i })
+    ).toHaveAttribute('href', '/docs/install');
     expect(screen.getByText('note content')).toBeInTheDocument();
     expect(screen.getByText('children slot')).toBeInTheDocument();
     expect(screen.getByText('extra body')).toBeInTheDocument();
-    expect(screen.getByText('pip install obr[serve]')).toBeInTheDocument();
+    expect(screen.getByText('pip install obrian[serve]')).toBeInTheDocument();
     expect(screen.getByText('raw content')).toBeInTheDocument();
   });
 
   it('merges platform variants behind a dropdown', () => {
     render(
       <DownloadsTemplate
-        title="Get obr"
+        title="Get obrian"
         sections={[
           {
             title: 'CLI',
@@ -116,15 +113,62 @@ describe('DownloadsTemplate', () => {
     );
     expect(screen.getByText('macOS')).toBeInTheDocument();
     expect(screen.getByText('Download')).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: /macos-arm64/ })
-    ).toHaveAttribute('href', 'https://x/a');
+    expect(screen.getByRole('link', { name: /macos-arm64/ })).toHaveAttribute(
+      'href',
+      'https://x/a'
+    );
+  });
+
+  it('prefixes variant names when merged cells share asset labels', () => {
+    render(
+      <DownloadsTemplate
+        title="Get obrian"
+        sections={[
+          {
+            title: 'CLI',
+            dropdown: true,
+            cells: [
+              {
+                name: 'macOS (arm64)',
+                icon: PiTerminal,
+                desc: 'Apple Silicon',
+                assets: [{ label: 'cli', href: 'https://x/arm' }],
+              },
+              {
+                name: 'macOS (x64)',
+                icon: PiTerminal,
+                desc: 'Intel',
+                assets: [{ label: 'cli', href: 'https://x/x64' }],
+              },
+              {
+                name: 'macOS',
+                icon: PiTerminal,
+                desc: 'Universal',
+                assets: [{ label: 'cli', href: 'https://x/universal' }],
+              },
+            ],
+          },
+        ]}
+      />
+    );
+    expect(screen.getByRole('link', { name: 'arm64 cli' })).toHaveAttribute(
+      'href',
+      'https://x/arm'
+    );
+    expect(screen.getByRole('link', { name: 'x64 cli' })).toHaveAttribute(
+      'href',
+      'https://x/x64'
+    );
+    expect(screen.getByRole('link', { name: 'macOS cli' })).toHaveAttribute(
+      'href',
+      'https://x/universal'
+    );
   });
 
   it('skips sections whose cells have no assets', () => {
     render(
       <DownloadsTemplate
-        title="Get obr"
+        title="Get obrian"
         sections={[
           {
             title: 'Empty',

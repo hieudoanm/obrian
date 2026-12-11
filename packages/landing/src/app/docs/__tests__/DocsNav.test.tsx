@@ -18,7 +18,7 @@ describe('nav', () => {
 
 describe('DocsNav', () => {
   it('renders every group and highlights the active page', () => {
-    pathname = '/docs/cli/';
+    pathname = '/docs/interfaces/cli/';
     render(<DocsNav />);
     for (const g of DOCS_NAV) {
       expect(screen.getByText(g.group)).toBeInTheDocument();

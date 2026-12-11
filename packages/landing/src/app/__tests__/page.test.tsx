@@ -15,11 +15,13 @@ describe('Home', () => {
         name: /run multiple brain foundation models/i,
       })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Download' })
-    ).toHaveAttribute('href', '/downloads');
-    expect(
-      screen.getByRole('link', { name: 'Read docs' })
-    ).toHaveAttribute('href', '/docs');
+    expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute(
+      'href',
+      '/downloads'
+    );
+    expect(screen.getByRole('link', { name: 'Read docs' })).toHaveAttribute(
+      'href',
+      '/docs'
+    );
   });
 });

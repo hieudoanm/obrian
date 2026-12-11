@@ -1,0 +1,65 @@
+id: mvpformer-m-swec
+name: MVPFormer-M-SWEC
+description:
+  'MVPFormer-M (d_model 2048, 24 layers) generatively pretrained on SWEC iEEG:
+  32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale
+  adapter-chosen..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/mvpformer-m-swec
+architecture:
+  framework: pytorch
+  params: 1239089714
+modalities:
+  - ieeg
+published_modalities:
+  - ieeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.mvpformer.adapter
+  class: MVPFormerAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/mvpformer-m-swec
+    revision: 6adae9ec3d27750a85eb1702c6f8bcfd3fe5fa14
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: apache-2.0
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 512
+  channels:
+    count: 32
+    requirement: fixed_count_any_names
+  window:
+    duration_seconds: 20
+preprocessing:
+  resampling: fft_to_512hz
+  scaling: per_channel_p95_absolute
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified:
+      - mps

@@ -1,0 +1,65 @@
+id: signaljepa-postlocal
+name: Signal-JEPA PostLocal
+description:
+  'Signal-JEPA PostLocal downstream architecture (braindecode port): feature
+  encoder only, any channel count, 128 Hz, 2 s windows; 0.5-40 Hz band-pass +
+  volts->microvolts..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/SignalJEPA-PostLocal-pretrained
+architecture:
+  framework: pytorch
+  params: 14434
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.signaljepa.adapter
+  class: SignalJEPAPostLocalAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/SignalJEPA-PostLocal-pretrained
+    revision: a0bd100bef7149520ff76c345779bd4c236f12e7
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: MIT
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    count: null
+    requirement: any
+  window:
+    duration_seconds: 2
+preprocessing:
+  resampling: fft_to_128hz
+  bandpass_hz: [0.5, 40.0]
+  scaling: volts_to_microvolts
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

@@ -11,17 +11,17 @@ describe('Downloads', () => {
   it('renders install methods for uv and source', () => {
     render(<Downloads />);
     expect(
-      screen.getByRole('heading', { name: /download obr/i })
+      screen.getByRole('heading', { name: /download obrian/i })
     ).toBeInTheDocument();
     expect(screen.getAllByText(/uv tool install/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/open_brain_runtime/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/obrian/).length).toBeGreaterThan(0);
     expect(screen.getByText(/git clone/)).toBeInTheDocument();
   });
 
   it('renders the serve command and agent prompt', () => {
     render(<Downloads />);
-    expect(screen.getByText(/obr serve --port 11435/)).toBeInTheDocument();
-    expect(screen.getByText(/Set up obr/)).toBeInTheDocument();
+    expect(screen.getByText(/obrian serve --port 11435/)).toBeInTheDocument();
+    expect(screen.getByText(/Set up obrian/)).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /read the docs/i })
     ).toHaveAttribute('href', '/docs');

@@ -1,0 +1,66 @@
+id: zuna
+name: ZUNA
+description:
+  'ZUNA1.1 (EEG masked-autoencoder foundation model, braindecode port): fixed
+  19-channel montage, 256 Hz, 1.5 s windows; 0.5 Hz high-pass + per-window
+  average reference and per-channel z-score (upstream pipeline)..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/ZUNA
+architecture:
+  framework: pytorch
+  params: 172101664
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.zuna.adapter
+  class: ZUNAAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/ZUNA
+    revision: 5643b36d7c61b8b4284fe5332b405653242ac631
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: Apache-2.0
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 256
+  channels:
+    count: 19
+    requirement: fixed_montage
+  window:
+    duration_seconds: 1.5
+preprocessing:
+  resampling: fft_to_256hz
+  highpass_hz: 0.5
+  scaling: average_reference_then_per_channel_zscore_per_window
+  note: window_capped_at_1_5s_to_stay_under_model_max_seqlen
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

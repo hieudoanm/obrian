@@ -1,29 +1,21 @@
 # BrainLM — fMRI
 
-BrainLM (van Dijk lab) is a ViT-MAE foundation model for fMRI dynamics.
-**111M params, 768-d CLS tokens per window**, code MIT / weights
-CC-BY-NC-ND 4.0 (no derivatives — embeddings only, don't fine-tune the
-weights).
+BrainLM (van Dijk lab) is a ViT-MAE foundation model for fMRI dynamics. **111M params, 768-d CLS tokens per window**, code MIT / weights CC-BY-NC-ND 4.0 (no derivatives — embeddings only, don't fine-tune the weights).
 
-This is the most specialized adapter: input must be **A424-parcellated,
-per-parcel normalized BOLD** as a `(424, n_timepoints)` array — not raw
-4D volumes.
+This is the most specialized adapter: input must be **A424-parcellated, per-parcel normalized BOLD** as a `(424, n_timepoints)` array — not raw 4D volumes.
 
 Checkpoint: `vandijklab/brainlm` (~1.5 GB after pruning unused variants).
 
 ## Install
 
 ```bash
-uv tool install 'open-brain-runtime[hf,models,brainlm] @ https://github.com/hieudoanm/open.brain.runtime/releases/download/latest/open_brain_runtime.tar.gz'
-obr pull brainlm
+uv tool install 'obrian[hf,models,brainlm] @ https://github.com/hieudoanm/obrian/releases/download/latest/obrian.tar.gz'
+obrian pull brainlm
 ```
 
 ## Preparing the input
 
-You need a `(424, T)` float array — one row per A424 parcel, one column
-per TR. Parcel order does **not** matter: the adapter reorders parcels by
-the Y coordinate of `A424_Coordinates.dat` itself, matching the authors'
-tutorial.
+You need a `(424, T)` float array — one row per A424 parcel, one column per TR. Parcel order does **not** matter: the adapter reorders parcels by the Y coordinate of `A424_Coordinates.dat` itself, matching the authors' tutorial.
 
 ```python
 import numpy as np
@@ -32,9 +24,7 @@ import numpy as np
 np.save("bold_a424.npy", bold)
 ```
 
-To get there from a 4D NIfTI: parcellate with nilearn/brainspace using the
-A424 atlas, then normalize each parcel's timeseries. That preprocessing is
-your responsibility — the runtime validates shape only.
+To get there from a 4D NIfTI: parcellate with nilearn/brainspace using the A424 atlas, then normalize each parcel's timeseries. That preprocessing is your responsibility — the runtime validates shape only.
 
 ## Input requirements
 
@@ -46,14 +36,14 @@ your responsibility — the runtime validates shape only.
 ## Run
 
 ```bash
-obr run brainlm -i bold_a424.npy -m fmri
+obrian run brainlm -i bold_a424.npy -m fmri
 ```
 
 Python:
 
 ```python
-from open_brain_runtime import BrainRuntime
-from open_brain_runtime.data.formats import load_recording
+from obrian import BrainRuntime
+from obrian.data.formats import load_recording
 
 runtime = BrainRuntime()
 handle = runtime.load("brainlm", device="auto")   # needs [brainlm] extra
@@ -75,9 +65,6 @@ encoded brainlm with fmri
 
 ## Gotchas
 
-- **Garbage in, embeddings out** — the adapter can't validate that your
-  parcels are normalized or that rows correspond to A424. Wrong atlas or
-  unnormalized data produces plausible-looking but meaningless vectors.
-- The weights licence is CC-BY-NC-**ND**: use embeddings, don't redistribute
-  modified checkpoints.
+- **Garbage in, embeddings out** — the adapter can't validate that your parcels are normalized or that rows correspond to A424. Wrong atlas or unnormalized data produces plausible-looking but meaningless vectors.
+- The weights licence is CC-BY-NC-**ND**: use embeddings, don't redistribute modified checkpoints.
 - Requires ≥200 TRs (~7 min at TR=2 s); shorter scans produce zero windows.

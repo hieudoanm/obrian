@@ -13,9 +13,9 @@ const nextConfig: NextConfig = {
 
   output: 'export',
   trailingSlash: true,
-  // GitHub Pages project site lives under /open.brain.runtime/
-  basePath: NODE_ENV === 'production' ? '/open.brain.runtime' : '',
-  assetPrefix: NODE_ENV === 'production' ? '/open.brain.runtime' : '',
+  // GitHub Pages project site lives under /obrian/
+  basePath: NODE_ENV === 'production' ? '/obrian' : '',
+  assetPrefix: NODE_ENV === 'production' ? '/obrian' : '',
   images: { unoptimized: true },
 };
 

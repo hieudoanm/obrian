@@ -1,0 +1,1 @@
+"""EpiNT model adapter."""
