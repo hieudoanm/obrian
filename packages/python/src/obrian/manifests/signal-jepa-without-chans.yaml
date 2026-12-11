@@ -1,0 +1,67 @@
+id: signal-jepa-without-chans
+name: Signal-JEPA (channel-agnostic)
+description:
+  'Signal-JEPA without-chans variant: channel embedding re-initialized from a
+  fixed 19-channel colin27_1020 montage, 128 Hz, 2 s windows; 0.5-40 Hz
+  band-pass + V->uV per docs..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/signal-jepa_without-chans
+architecture:
+  framework: pytorch
+  params: 3454992
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.signaljepa.adapter
+  class: SignalJEPANoChansAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/signal-jepa_without-chans
+    revision: 45c52eae35da2e574a93d421bccd0647dc4985d6
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: MIT
+  weights: mit
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    count: 19
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 2
+preprocessing:
+  resampling: fft_to_128hz
+  scaling: volts_to_microvolts
+  filters:
+    - bandpass_0.5_40hz
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified:
+      - mps

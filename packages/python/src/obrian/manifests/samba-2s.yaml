@@ -1,0 +1,65 @@
+id: samba-2s
+name: SAMBA-2s
+description:
+  "SAMBA-2s (authors' retrained encoder, Mamba-2 + CDSE): fixed 94-channel
+  montage matched by name, 128 Hz, 2 s windows; per-channel p95 of each window
+  per docs.."
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/samba-2s-pretrained
+architecture:
+  framework: pytorch
+  params: 391987
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.samba.adapter
+  class: SAMBAAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/samba-2s-pretrained
+    revision: 8bec15ce19c3fab2089c966d175f2faef1b6f3b0
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: other
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    count: 94
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 2
+preprocessing:
+  resampling: fft_to_128hz
+  scaling: per_channel_p95_per_window
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified:
+      - mps

@@ -1,0 +1,65 @@
+id: geonirs-base
+name: GeoNIRS-Base
+description:
+  'GeoNIRS-Base (fNIRS foundation model): any even HbO/HbR channel pairs at 5
+  Hz, 30 s windows; geometry from channel locs; per-chromophore z-score
+  adapter-chosen..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/geonirs-base-pretrained
+architecture:
+  framework: pytorch
+  params: 4443456
+modalities:
+  - fnirs
+published_modalities:
+  - fnirs
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.geonirs.adapter
+  class: GeoNIRSAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/geonirs-base-pretrained
+    revision: 12dd709593b035f8510d90fdb4a19df6a1d5a9c8
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: other
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 5
+  channels:
+    count: null
+    requirement: any_pairs
+  window:
+    duration_seconds: 30
+preprocessing:
+  resampling: fft_to_5hz
+  scaling: per_chromophore_zscore
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  fnirs:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified:
+      - mps

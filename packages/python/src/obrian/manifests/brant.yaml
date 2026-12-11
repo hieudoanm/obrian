@@ -1,0 +1,76 @@
+id: brant
+name: Brant
+description: >-
+  Foundation model for intracranial neural signals (Zhang et al. 2023, NeurIPS):
+  temporal + spatial transformers over iEEG patches, pretrained on ~1 TB of
+  sEEG. iEEG only: 16 channels, 250 Hz, 90 s windows. ~508M params.
+version: pretrained
+provider: braindecode
+
+source:
+  repository: https://github.com/yzz673/Brant
+  model_hub: https://huggingface.co/braindecode/brant-pretrained
+
+architecture:
+  framework: pytorch
+  params: 508_000_000
+
+modalities:
+  - ieeg
+
+published_modalities:
+  - ieeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brant.adapter
+  class: BrantAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/brant-pretrained
+    revision: 35a60f42fd55e1f2982da16ab543a874c011943c
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=1.3'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: Apache-2.0
+  weights: Apache-2.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 250
+  channels:
+    count: 16
+    kind: ieeg
+  window:
+    duration_seconds: 90
+preprocessing:
+  scaling: per_channel_p95
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

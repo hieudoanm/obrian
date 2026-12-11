@@ -1,0 +1,1 @@
+"""Signal-JEPA model adapter."""

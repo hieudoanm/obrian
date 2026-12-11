@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from open_brain_runtime.sdk.client import BrainClient
+from obrian.sdk.client import BrainClient
 
 
 def make_client(handler) -> BrainClient:
@@ -28,12 +28,12 @@ def test_version_and_health():
 def test_models_endpoints():
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/api/models":
-            return httpx.Response(200, json=[{"id": "universal-brain"}])
-        return httpx.Response(200, json={"id": "universal-brain"})
+            return httpx.Response(200, json=[{"id": "universal-brain-base"}])
+        return httpx.Response(200, json={"id": "universal-brain-base"})
 
     c = make_client(handler)
-    assert c.list_models() == [{"id": "universal-brain"}]
-    assert c.get_model("universal-brain")["id"] == "universal-brain"
+    assert c.list_models() == [{"id": "universal-brain-base"}]
+    assert c.get_model("universal-brain-base")["id"] == "universal-brain-base"
     c.close()
 
 

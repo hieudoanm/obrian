@@ -2,21 +2,22 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import DocPager from '../DocPager';
 
-let pathname = '/docs/quickstart/';
+let pathname = '/docs/guides/quickstart/';
 vi.mock('next/navigation', () => ({
   usePathname: () => pathname,
 }));
 
 describe('DocPager', () => {
   it('renders previous and next links for a middle page', () => {
-    pathname = '/docs/quickstart/';
+    pathname = '/docs/guides/quickstart/';
     render(<DocPager />);
-    expect(
-      screen.getByRole('link', { name: /overview/i })
-    ).toHaveAttribute('href', '/docs');
+    expect(screen.getByRole('link', { name: /overview/i })).toHaveAttribute(
+      'href',
+      '/docs'
+    );
     expect(
       screen.getByRole('link', { name: /cli reference/i })
-    ).toHaveAttribute('href', '/docs/cli');
+    ).toHaveAttribute('href', '/docs/interfaces/cli');
   });
 
   it('renders only next on the first page', () => {
@@ -27,7 +28,7 @@ describe('DocPager', () => {
   });
 
   it('renders only previous on the last page', () => {
-    pathname = '/docs/examples/luna/';
+    pathname = '/docs/examples/zuna/';
     render(<DocPager />);
     expect(screen.getByText('← Previous')).toBeInTheDocument();
     expect(screen.queryByText('Next →')).not.toBeInTheDocument();

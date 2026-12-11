@@ -1,7 +1,7 @@
 import pytest
 
-from open_brain_runtime.core.device import detect_device
-from open_brain_runtime.core.exceptions import DeviceError
+from obrian.core.device import detect_device
+from obrian.core.exceptions import DeviceError
 
 
 def test_auto_resolves_to_available():

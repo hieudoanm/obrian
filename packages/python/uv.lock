@@ -3158,7 +3158,7 @@ wheels = [
 ]
 
 [[package]]
-name = "open-brain-runtime"
+name = "obrian"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
@@ -3166,12 +3166,23 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "rich" },
+    { name = "scipy" },
     { name = "typer" },
 ]
 
 [package.optional-dependencies]
+benchmark = [
+    { name = "matplotlib" },
+    { name = "pandas" },
+    { name = "scikit-learn" },
+]
+bids = [
+    { name = "mne" },
+    { name = "mne-bids" },
+]
 braindecode = [
     { name = "braindecode" },
+    { name = "safetensors" },
 ]
 brainlm = [
     { name = "numpy" },
@@ -3218,31 +3229,38 @@ dev = [
 requires-dist = [
     { name = "braindecode", marker = "extra == 'braindecode'", specifier = ">=1.3" },
     { name = "einops", marker = "extra == 'brainof'", specifier = ">=0.8" },
-    { name = "fastapi", marker = "extra == 'serve'", specifier = ">=0.110" },
+    { name = "fastapi", marker = "extra == 'serve'", specifier = ">=0.164" },
     { name = "httpx", marker = "extra == 'sdk'", specifier = ">=0.27" },
     { name = "huggingface-hub", marker = "extra == 'hf'", specifier = ">=0.26" },
+    { name = "matplotlib", marker = "extra == 'benchmark'", specifier = ">=3.8" },
+    { name = "mne", marker = "extra == 'bids'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'models'", specifier = ">=1.8" },
+    { name = "mne-bids", marker = "extra == 'bids'", specifier = ">=0.13" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.11" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'brainlm'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'brainof'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'models'", specifier = ">=1.26" },
+    { name = "pandas", marker = "extra == 'benchmark'", specifier = ">=2.0" },
     { name = "pydantic", specifier = ">=2" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
     { name = "pytest-mock", marker = "extra == 'dev'", specifier = ">=3" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "rich", specifier = ">=13" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
+    { name = "safetensors", marker = "extra == 'braindecode'", specifier = ">=0.4" },
+    { name = "scikit-learn", marker = "extra == 'benchmark'", specifier = ">=1.4" },
+    { name = "scipy", specifier = ">=1.11" },
     { name = "timm", marker = "extra == 'brainof'", specifier = ">=1.0" },
     { name = "torch", marker = "extra == 'brainlm'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'brainof'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'models'", specifier = ">=2.4" },
     { name = "transformers", marker = "extra == 'brainlm'", specifier = ">=4.40" },
     { name = "typer", specifier = ">=0.12" },
-    { name = "universal-brain", marker = "extra == 'universal-brain'", git = "https://github.com/facebookresearch/universal-brain?rev=v0.1.1" },
+    { name = "universal-brain", marker = "extra == 'universal-brain'", specifier = ">=0.1.1" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.29" },
 ]
-provides-extras = ["serve", "sdk", "models", "universal-brain", "braindecode", "brainlm", "brainof", "hf", "dev"]
+provides-extras = ["serve", "sdk", "models", "universal-brain", "braindecode", "brainlm", "brainof", "hf", "bids", "benchmark", "dev"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest-cov", specifier = ">=7.1.0" }]
@@ -5534,7 +5552,7 @@ wheels = [
 [[package]]
 name = "universal-brain"
 version = "0.1.1"
-source = { git = "https://github.com/facebookresearch/universal-brain?rev=v0.1.1#8c70c6383f466d627f1efa59ae22bc38068f78ad" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "exca" },
     { name = "neuralbench" },
@@ -5544,6 +5562,10 @@ dependencies = [
     { name = "nilearn" },
     { name = "pyyaml" },
     { name = "tqdm" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/44/7d/5f93453fdd9f76e3947a09f4ee01b346da637ae2d74109b744a570962ba8/universal_brain-0.1.1.tar.gz", hash = "sha256:846e1b4ea42bba511ab4e3cca6d6ebb3f55d0789a58dcf9a7200075668ac30a8", size = 94745, upload-time = "2026-12-09T11:05:02.502Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/42/0f/93d20b77c1b2f4afe3dd6d3f7daf2db1155a868fd531d4ed3d293bbeeaf1/universal_brain-0.1.1-py3-none-any.whl", hash = "sha256:0d54704ac0005ab93205ac6227c58a8f2dffcda38bd676086d31e3a1ac76003a", size = 103088, upload-time = "2026-12-09T11:05:01.041Z" },
 ]
 
 [[package]]

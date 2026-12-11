@@ -1,0 +1,65 @@
+id: signaljepa-contextual
+name: Signal-JEPA Contextual
+description:
+  'Signal-JEPA Contextual downstream architecture (braindecode port): fixed
+  19-channel montage, 128 Hz, 2 s windows; 0.5-40 Hz band-pass +
+  volts->microvolts..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/SignalJEPA-Contextual-pretrained
+architecture:
+  framework: pytorch
+  params: 3456156
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.signaljepa.adapter
+  class: SignalJEPAContextualAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/SignalJEPA-Contextual-pretrained
+    revision: b2e63b9894743dcd0939ef9c42b68697eadeb169
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: MIT
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    count: 19
+    requirement: fixed_montage
+  window:
+    duration_seconds: 2
+preprocessing:
+  resampling: fft_to_128hz
+  bandpass_hz: [0.5, 40.0]
+  scaling: volts_to_microvolts
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

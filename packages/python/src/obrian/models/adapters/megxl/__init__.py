@@ -1,0 +1,1 @@
+"""MEGXL model adapter."""

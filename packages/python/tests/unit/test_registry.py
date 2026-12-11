@@ -3,15 +3,15 @@ from pathlib import Path
 import pytest
 import yaml
 
-from open_brain_runtime.core.exceptions import ModelNotFoundError
-from open_brain_runtime.core.registry import Registry
-from open_brain_runtime.models.manifest import ModelManifest
+from obrian.core.exceptions import ModelNotFoundError
+from obrian.core.registry import Registry
+from obrian.models.manifest import ModelManifest
 
 
 def test_bundled_manifest_loads():
     reg = Registry()
-    m = reg.get("universal-brain")
-    assert m.id == "universal-brain"
+    m = reg.get("universal-brain-base")
+    assert m.id == "universal-brain-base"
     assert "eeg" in m.modalities
     assert m.license.weights == "CC-BY-NC-4.0"
 
@@ -23,8 +23,13 @@ def test_unknown_model_raises():
 
 def test_search_filters():
     reg = Registry()
-    assert [m.id for m in reg.search("universal")] == ["universal-brain"]
-    assert reg.search("fmri")  # universal-brain supports fmri
+    assert [m.id for m in reg.search("universal")] == [
+        "universal-brain-base",
+        "universal-brain-small",
+        "universal-brain-tiny",
+        "universal-brain-xtiny",
+    ]
+    assert reg.search("fmri")  # universal-brain-base supports fmri
     assert reg.search("nonexistent-modality") == []
 
 

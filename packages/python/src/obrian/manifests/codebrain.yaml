@@ -1,0 +1,78 @@
+id: codebrain
+name: CodeBrain
+description: >-
+  CodeBrain (Ma et al. 2026, ICLR 2026): two-stage EEG foundation model —
+  TFDual-Tokenizer decoupled time/frequency tokenization plus an EEGSSM backbone
+  with multi-scale convolutions and sliding-window attention, pretrained on TUEG
+  (~9,246 h). EEG only, 200 Hz, 30 s windows, fixed 19-channel 10-10 montage
+  (C3..T6 matched by name).
+version: pretrained
+provider: braindecode
+
+source:
+  repository: https://github.com/jingyingma01/CodeBrain
+  model_hub: https://huggingface.co/braindecode/codebrain-pretrained
+
+architecture:
+  framework: pytorch
+  params: 106_557_802
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.codebrain.adapter
+  class: CodeBrainAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/codebrain-pretrained
+    revision: 61d42ea51ddc9a7e3c6e1044070aa58e650e8f75
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: BSD-3-Clause
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 19
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 30
+preprocessing:
+  scaling: volts_to_microvolts_div100
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

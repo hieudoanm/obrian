@@ -1,0 +1,162 @@
+name: Workers
+
+# Manual-only notebook execution. Runs the Benchmark Lab notebooks and the
+# per-model SDK notebooks end-to-end on real checkpoints (CPU), then uploads
+# the executed notebooks (and benchmark bundles/figures) as artifacts.
+#
+# Trigger from the CLI:  ./scripts/work.sh [eeg|meg|all]
+
+concurrency:
+  group: workers
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Which benchmark notebooks to execute
+        type: choice
+        options: [all, eeg, meg, ieeg, fnirs, fmri]
+        default: all
+
+jobs:
+  benchmark:
+    name: Execute benchmark notebooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: examples/benchmark
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install notebook environment
+        run: uv sync --frozen
+
+      - name: Pull model checkpoints
+        run: |
+          set -e
+          EEG_MODELS="cbramod eegdino-small eegdino-medium neurorvq pratibha2 labram brainof codebrain biot-prest biot-shhs biot-six-datasets signaljepa-pretrained signaljepa-prelocal signaljepa-contextual signaljepa-postlocal signal-jepa-without-chans signal-jepa steegformer-base steegformer-large steegformer-largev2 steegformer-small sleepfm sleepfmstager samba-2s samba-100s bendr mirepnet eegpt zuna braintokenizer epint reve universal-brain-base universal-brain-small universal-brain-tiny universal-brain-xtiny brainomni-base brainomni-tiny luna"
+          IEEG_MODELS="brainbert brant duin mapa mvpformer-m-pretrained mvpformer-m-swec mvpformer-s-fnusa mvpformer-s-mayo mvpformer-s-swec mvpformer-s corteg-small corteg-stanford-pooled diver-01s-tiny diver-1s-small"
+          FNIRS_MODELS="geonirs-base geonirs-large jungmae mtrenirs"
+          FMRI_MODELS="brainlm"
+          case "${{ inputs.suite }}" in
+            eeg)   MODELS="$EEG_MODELS" ;;
+            meg)   MODELS="megxl bbl" ;;
+            ieeg)  MODELS="$IEEG_MODELS" ;;
+            fnirs) MODELS="$FNIRS_MODELS" ;;
+            fmri)  MODELS="$FMRI_MODELS" ;;
+            *)     MODELS="$EEG_MODELS $IEEG_MODELS $FNIRS_MODELS $FMRI_MODELS megxl bbl" ;;
+          esac
+          echo "pulling: $MODELS"
+          # Tolerate individual pull failures — the matching notebook section
+          # will report the error itself instead of aborting the whole job.
+          for m in $MODELS; do
+            uv run obrian pull "$m" || echo "::warning::pull failed for $m"
+          done
+
+      - name: Execute notebooks
+        run: |
+          set -e
+          case "${{ inputs.suite }}" in
+            eeg)   NBS="compare_models_eeg.ipynb" ;;
+            meg)   NBS="compare_models_meg.ipynb" ;;
+            ieeg)  NBS="compare_models_ieeg.ipynb" ;;
+            fnirs) NBS="compare_models_fnirs.ipynb" ;;
+            fmri)  NBS="compare_models_fmri.ipynb" ;;
+            *)     NBS="compare_models_eeg.ipynb compare_models_meg.ipynb compare_models_ieeg.ipynb compare_models_fnirs.ipynb compare_models_fmri.ipynb" ;;
+          esac
+          # Run each notebook independently so one failure doesn't block the
+          # others; report every failure at the end.
+          fail=0
+          for nb in $NBS; do
+            uv run jupyter nbconvert --to notebook --execute --inplace "$nb" \
+              || { echo "::error::notebook failed: $nb"; fail=1; }
+          done
+          exit $fail
+
+      - name: Upload notebook outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-notebooks-${{ inputs.suite }}
+          path: |
+            examples/benchmark/compare_models_*.ipynb
+            examples/benchmark/results/
+            examples/benchmark/figures/
+          if-no-files-found: warn
+          retention-days: 30
+          overwrite: true
+
+  models:
+    name: Execute model notebooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    defaults:
+      run:
+        working-directory: examples/models
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install notebook environment
+        run: uv sync --frozen
+
+      - name: Register notebook kernel
+        run:
+          uv run python -m ipykernel install --user --name obr-examples
+          --display-name "OBrian Examples"
+
+      - name: Pull all model checkpoints
+        run: |
+          set -e
+          MODELS=$(uv run python -c \
+            "from obrian.core.registry import Registry; print(' '.join(m.id for m in Registry().list()))")
+          echo "pulling: $MODELS"
+          # Tolerate individual pull failures — the matching notebook will
+          # report the error itself instead of aborting the whole job here.
+          for m in $MODELS; do
+            uv run obrian pull "$m" || echo "::warning::pull failed for $m"
+          done
+
+      - name: Execute notebooks
+        run: |
+          set -e
+          # Run each notebook independently so one failure doesn't block the
+          # other 60+; report every failure at the end.
+          fail=0
+          for nb in all.ipynb sdk-tour.ipynb single/*.ipynb; do
+            uv run jupyter nbconvert --to notebook --execute --inplace "$nb" \
+              || { echo "::error::notebook failed: $nb"; fail=1; }
+          done
+          exit $fail
+
+      - name: Upload notebook outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: model-notebooks-all
+          path: |
+            examples/models/all.ipynb
+            examples/models/sdk-tour.ipynb
+            examples/models/single/*.ipynb
+          if-no-files-found: warn
+          retention-days: 30
+          overwrite: true

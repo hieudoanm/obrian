@@ -1,0 +1,76 @@
+id: sleepfmstager
+name: SleepFM Stager
+description: >-
+  SleepFMStager: SleepFM encoder + trained 5-class sleep-staging head (outputs
+  logits, not features). EEG path, 128 Hz, 30 s windows, 4 channels; CC BY-NC
+  weights.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/SleepFMStager
+
+architecture:
+  framework: pytorch
+  params: 6_590_891
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.sleepfmstager.adapter
+  class: SleepFMStagerAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/SleepFMStager
+    revision: e75a1832d4b01131cf4b72e66b82d686f939a08e
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: CC-BY-NC-4.0
+  weights: None
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    count: 4
+    requirement: fixed_count_any_names
+  window:
+    duration_seconds: 30
+preprocessing:
+  resampling: fft_to_128hz
+  scaling: per_channel_p95_absolute
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

@@ -1,0 +1,75 @@
+id: cbramod
+name: CBraMod
+description: >-
+  Criss-Cross Brain Foundation Model for EEG decoding (Wang et al. 2024,
+  arXiv:2412.07236), pretrained on TUEG (>9,000 h). EEG only: 19 channels, 200
+  Hz, 30 s windows.
+version: pretrained
+provider: braindecode
+
+source:
+  repository: https://github.com/wjq-learning/CBraMod
+  model_hub: https://huggingface.co/braindecode/cbramod-pretrained
+
+architecture:
+  framework: pytorch
+  params: 4_920_000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.cbramod.adapter
+  class: CBraModAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/cbramod-pretrained
+    revision: f97752d786867c45e8da6a18c22d2ed542592b6e
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=1.3'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: BSD-3-Clause
+  weights: BSD-3-Clause
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 19
+  window:
+    duration_seconds: 30
+preprocessing:
+  scaling: microvolts_div100
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

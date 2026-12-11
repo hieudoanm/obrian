@@ -28,7 +28,7 @@ export const getDocSlugs = (): string[] => {
 export const readDoc = (slug: string): string =>
   readFileSync(
     path.join(DOCS_DIR, slug === '' ? 'README.md' : `${slug}.md`),
-    'utf8',
+    'utf8'
   );
 
 const ENTITIES: Record<string, string> = {

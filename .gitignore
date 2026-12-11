@@ -17,3 +17,9 @@ dist/
 .DS_Store
 
 node_modules
+.coverage
+coverage.xml
+htmlcov/
+
+# Benchmark example scratch data (real recordings / generated .fif)
+examples/benchmark/data/

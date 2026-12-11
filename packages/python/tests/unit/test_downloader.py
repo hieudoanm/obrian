@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from open_brain_runtime.core.downloader import download_artifact, download_model
-from open_brain_runtime.core.exceptions import DownloadError, ModelDependencyError
-from open_brain_runtime.models.manifest import Artifact, ModelManifest
+from obrian.core.downloader import download_artifact, download_model
+from obrian.core.exceptions import DownloadError, ModelDependencyError
+from obrian.models.manifest import Artifact, ModelManifest
 
 
 def test_non_huggingface_source_rejected(tmp_path):
@@ -41,7 +41,9 @@ def test_download_artifact_writes_snapshot_and_meta(tmp_path, monkeypatch):
     assert (out / "weights.bin").is_file()
     meta = json.loads((tmp_path / "ckpt" / "ckpt.artifact.json").read_text())
     assert meta["repository"] == "org/repo"
-    assert "weights.bin" in meta["files"]
+    names = {f["name"] for f in meta["files"]}
+    assert "weights.bin" in names
+    assert all(f["size_bytes"] > 0 for f in meta["files"])
 
 
 def test_download_model_downloads_each_artifact(tmp_path, monkeypatch):

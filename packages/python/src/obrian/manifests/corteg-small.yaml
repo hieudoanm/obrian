@@ -1,0 +1,65 @@
+id: corteg-small
+name: CORTEG-Small
+description:
+  'CORTEG-Small (intracranial EEG foundation model, braindecode port): 8
+  channels, 128 Hz, 1 s windows; electrode positions from channel locs;
+  per-channel z-score..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/corteg-small-pretrained
+architecture:
+  framework: pytorch
+  params: 25315328
+modalities:
+  - ieeg
+published_modalities:
+  - ieeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.corteg.adapter
+  class: CORTEGAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/corteg-small-pretrained
+    revision: cb9e988fb8745c333e34724b6bb31db54cea16a3
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: MIT
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    count: 8
+    requirement: fixed_count_needs_locs
+  window:
+    duration_seconds: 1
+preprocessing:
+  resampling: fft_to_128hz
+  scaling: per_channel_zscore
+  note: low_frequency_stream_only_high_gamma_stream_not_reproducible_after_resample
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

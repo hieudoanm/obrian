@@ -1,36 +1,38 @@
-# open brain runtime (obr)
+# OBrian (obrian)
 
-> Run multiple brain foundation models locally — the Ollama experience for EEG, MEG, iEEG, fMRI and fNIRS. One CLI, one Python SDK, one local REST API.
+> OBrian — the omni runtime for open brain foundation models. The Ollama experience for EEG, MEG, iEEG, fMRI and fNIRS. One CLI, one Python SDK, one local REST API.
 
-- Repository: https://github.com/hieudoanm/open.brain.runtime
-- Site: https://hieudoanm.github.io/open.brain.runtime/
-- Package: `open-brain-runtime` on PyPI (Python ≥ 3.12)
+- Repository: https://github.com/hieudoanm/obrian
+- Site: https://hieudoanm.github.io/obrian/
+- Package: `obrian` (Python ≥ 3.12); legacy `open_brain_runtime` import and `obr` CLI remain as compatibility aliases
 
 ## Install
 
-- `uv tool install 'open-brain-runtime[hf,models,braindecode]'` — recommended
-- `pip install 'open-brain-runtime[hf,models,braindecode]'`
+- `uv tool install 'obrian[hf,models,braindecode]' @ https://github.com/hieudoanm/obrian/releases/download/latest/obrian.tar.gz` — recommended
+- `pip install 'obrian[hf,models,braindecode]'` (once published to PyPI)
 - Optional extras: `hf`, `models`, `braindecode`, `universal-brain`, `brainof`, `brainlm`, `serve`, `sdk`, `dev`
+- Checkpoints install under `~/.obrian/models/` (legacy `~/.open-brain` is still read)
 
 ## CLI commands
 
-- `obr search [query]` — search the model registry (`--json`)
-- `obr pull <id>` — download weights to `~/.open-brain/models/`
-- `obr list` / `obr show <id>` / `obr inspect <id>` — installed models, manifests, adapter info
-- `obr run <id> -i <file> -m <modality>` — encode a recording (`-c` channels, `-d` device, `--json`)
-- `obr ps` / `obr rm <id>` — loaded models, delete installed model
-- `obr serve` — local REST API on `127.0.0.1:11435` (`[serve]` extra)
+- `obrian search [query]` — search the model registry (`--json`)
+- `obrian pull <id>` — download weights (`~/.obrian/models/`)
+- `obrian list` / `obrian show <id>` / `obrian inspect <id>` — installed models, manifests, metadata-only inspection (`--runtime` for live diagnostics)
+- `obrian run <id> -i <file> -m <modality>` — encode a recording (`-c` channels, `-d` device, `--json`)
+- `obrian ps` / `obrian rm <id>` — loaded models, delete installed model
+- `obrian serve` — local REST API on `127.0.0.1:11435` (`[serve]` extra)
+- `obrian version` / `obrian --version` — version
 
 ## Models
 
-Ten foundation models: universal-brain (eeg/meg/ieeg/fnirs/fmri), brainof (eeg/meg/fmri), labram, brainomni, cbramod, biot, bendr (eeg), brainbert, brant (ieeg), brainlm (fmri). All support the `encode` capability. See `/models/` for the catalog.
+Twelve foundation models: universal-brain (eeg/meg/ieeg/fnirs/fmri), brainof (eeg/meg/fmri), brainomni-base, labram, cbramod, biot-six-datasets, bendr, reve, luna (eeg), brainbert, brant (ieeg), brainlm (fmri-parcellated). All support the `encode` capability. Per-modality verification status (implemented / tested / inference-verified / hardware-verified) is reported by `obrian inspect <id>`. See `/models/` for the catalog.
 
 ## Docs
 
-- `/docs/quickstart/` — install and first run
-- `/docs/cli/` — full CLI reference
-- `/docs/sdk/` — Python SDK (`BrainRuntime`, `BrainClient`)
-- `/docs/api/` — REST API endpoints
-- `/docs/models/` — manifests, adapters, adding models
-- `/docs/formats/` — supported recording formats
-- `/docs/provenance/` — reproducibility records
+- `/docs/guides/quickstart/` — install and first run
+- `/docs/interfaces/cli/` — full CLI reference
+- `/docs/interfaces/sdk/` — Python SDK (`BrainRuntime`, `BrainClient`)
+- `/docs/interfaces/api/` — REST API endpoints
+- `/docs/reference/models/` — manifests, adapters, adding models
+- `/docs/reference/formats/` — supported recording formats
+- `/docs/reference/provenance/` — reproducibility records

@@ -2,7 +2,7 @@
 
 ```bash
 uv sync
-obr search
-obr pull universal-brain
-obr list
+obrian search
+obrian pull universal-brain-base
+obrian list
 ```

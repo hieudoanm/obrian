@@ -1,0 +1,90 @@
+`obrian` is the primary interface. Commands print human tables by default; registry-facing commands accept `--json` for machine-readable output.
+
+## Conventions
+
+- Runtime errors print `error: …` to stderr and exit **1**; usage errors exit **2**.
+- `--json` output goes to stdout as JSON — safe to pipe.
+- All state lives under `~/.obrian/` — see [configuration](/docs/reference/config/).
+
+## `obrian version`
+
+Print the package version.
+
+```bash
+$ obrian version
+obrian 0.0.1
+```
+
+## `obrian search [query]`
+
+| Flag          | Default | Description                    |
+| ------------- | ------- | ------------------------------ |
+| `query` (arg) | —       | Filter by name, id or modality |
+| `--json`      | false   | Machine-readable manifest list |
+
+Prints a table of NAME / VERSION / MODALITIES / CAPABILITIES / STATUS / LICENSE. `--json` emits the full manifest objects.
+
+```bash
+$ obrian search eeg
+NAME            VERSION  MODALITIES  CAPABILITIES  STATUS        LICENSE
+biot-six-datasets            …        eeg         encode        experimental  …
+```
+
+## `obrian pull <id>`
+
+Download a model's artifacts into `~/.obrian/models/<id>/checkpoints/` and write `manifest.yaml` + `metadata.json` (licence + checkpoint SHA-256 hashes). Fails with `AlreadyInstalledError` if the model is already installed — `obrian rm` first.
+
+```bash
+$ obrian pull universal-brain-base
+pulled universal-brain-base (340.2 MB) -> ~/.obrian/models/universal-brain-base
+```
+
+## `obrian list`
+
+Installed models only (NAME / VERSION / SIZE / STATUS). `--json` emits `{id, version, size_bytes}` entries.
+
+## `obrian show <id>`
+
+Manifest metadata from the registry: name, version, provider, modalities, capabilities, status, licence (code + weights), supported devices, an installed flag, and the description. `--json` dumps the full [manifest schema](/docs/reference/models/#manifest-schema).
+
+## `obrian inspect <id>`
+
+Metadata-only by default: reads the manifest, pull-time integrity metadata and the adapter's unloaded `get_info()`. It does **not** download weights, create a runtime or load a checkpoint, so it works before `obrian pull` and without the model's optional dependencies installed. Adapter problems are reported as structured `{status, error: {stage, category, type, message}}` evidence; see [errors](/docs/reference/errors/#obrian-inspect-errors).
+
+`--json` emits the full description, including the per-modality `verification` block and the `published_modalities` vs `modalities` distinction. `--runtime` is the explicit opt-in path: it loads weights, prints live diagnostics, then unloads; a load or `get_info()` failure exits non-zero and still attempts to unload.
+
+## `obrian run <id>`
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-i, --input` | required | Recording file (.fif, .edf, .npy, …) |
+| `-m, --modality` | auto | Override the recording's modality |
+| `-t, --task` | `encode` | Only `encode` exists in v0.1 |
+| `-d, --device` | `auto` | `cpu` \| `mps` \| `cuda` \| `auto` |
+| `-c, --channels` | — | Comma-separated channel names to select (explicit, never automatic) |
+| `--json` | false | Emit `{model, task, metadata}` with shape/dtype |
+
+```bash
+$ obrian run biot-six-datasets -i rec.fif -m eeg -c Fp1,Fp2,Fpz -d mps
+encoded biot-six-datasets with eeg
+  device: mps
+  shape:  [1, 3, 160]
+  dtype:  float32
+```
+
+## `obrian ps`
+
+Models currently loaded in this process (NAME / DEVICE). `--json` emits the raw state entries. Shares state with the REST server via `runtime-state.json`.
+
+## `obrian rm <id>`
+
+Delete an installed model and its checkpoints. Prompts for confirmation unless `-y/--yes` is passed.
+
+## `obrian serve`
+
+| Flag           | Default     | Description                  |
+| -------------- | ----------- | ---------------------------- |
+| `--host`       | `127.0.0.1` | Bind address — keep it local |
+| `--port`, `-p` | `11435`     | Port                         |
+
+Starts the FastAPI server (requires the `[serve]` extra). See [REST API](/docs/interfaces/api/) for endpoints.

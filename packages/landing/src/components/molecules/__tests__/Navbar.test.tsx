@@ -12,7 +12,7 @@ const groups = [
     label: 'Guides',
     items: [
       { label: 'Install', href: '/docs/install/' },
-      { label: 'Formats', href: '/docs/formats/' },
+      { label: 'Formats', href: '/docs/reference/formats/' },
     ],
   },
 ];
@@ -20,20 +20,50 @@ const groups = [
 describe('Navbar', () => {
   it('renders the logo, links and GitHub link', () => {
     render(
-      <Navbar logoSrc="/logo.svg" links={links} githubUrl="https://github.com/x" />
+      <Navbar
+        logoSrc="/logo.svg"
+        links={links}
+        githubUrl="https://github.com/x"
+      />
     );
     expect(document.querySelector('img')).toHaveAttribute('src', '/logo.svg');
-    expect(screen.getByRole('link', { name: 'Downloads' })).toHaveAttribute(
-      'href',
-      '/downloads'
-    );
-    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute(
+    // desktop text nav + mobile icon nav both render in jsdom
+    expect(
+      screen.getAllByRole('link', { name: 'Downloads' })[0]
+    ).toHaveAttribute('href', '/downloads');
+    expect(screen.getAllByRole('link', { name: 'Docs' })[0]).toHaveAttribute(
       'href',
       'https://example.com/docs'
     );
+    expect(screen.getAllByRole('link', { name: 'GitHub' })[0]).toHaveAttribute(
+      'href',
+      'https://github.com/x'
+    );
+  });
+
+  it('renders icon-only links with labels in the mobile nav', () => {
+    render(<Navbar links={links} githubUrl="https://github.com/x" />);
+    const mobile = screen.getByRole('navigation', { name: 'Mobile' });
+    const iconLinks = mobile.querySelectorAll('a');
+    expect(iconLinks.length).toBe(3); // GitHub + 2 links
     expect(
-      screen.getAllByRole('link', { name: 'GitHub' })[0]
-    ).toHaveAttribute('href', 'https://github.com/x');
+      mobile.querySelector('a[aria-label="Downloads"]')
+    ).toBeInTheDocument();
+    expect(mobile.querySelector('a[aria-label="Docs"]')).toHaveAttribute(
+      'title',
+      'Docs'
+    );
+  });
+
+  it('falls back to a generic icon for unmapped mobile labels', () => {
+    render(
+      <Navbar
+        links={[{ label: 'Custom', href: '/custom' }]}
+        githubUrl="https://github.com/x"
+      />
+    );
+    const mobile = screen.getByRole('navigation', { name: 'Mobile' });
+    expect(mobile.querySelector('a[aria-label="Custom"]')).toBeInTheDocument();
   });
 
   it('renders without a logo', () => {

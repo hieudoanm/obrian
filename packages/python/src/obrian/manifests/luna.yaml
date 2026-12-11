@@ -1,0 +1,77 @@
+id: luna
+name: LUNA
+description: >-
+  Latent Unified Network Architecture (Döner et al., NeurIPS 2025,
+  arXiv:2510.22257): topology-agnostic EEG model — learned queries cross-attend
+  channel-wise patch features into a fixed latent, so compute scales linearly
+  with channel count. Pretrained on >21,000 h of TUEG + Siena. EEG only, 256 Hz.
+  Base checkpoint ~7M params.
+version: base
+provider: pulp-bio
+
+source:
+  repository: https://github.com/pulp-bio/biofoundation
+  model_hub: https://huggingface.co/PulpBio/LUNA
+
+architecture:
+  framework: pytorch
+  params: 7_000_000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.luna.adapter
+  class: LunaAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: PulpBio/LUNA
+    revision: 999c1af0fd6fbfb43ed47169c61fe9faa49cfe9f
+    filename: LUNA_base.safetensors
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: Apache-2.0
+  weights: CC-BY-ND-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    requirement: electrode_positions_required
+  window:
+    note: patch-based; whole recording per forward
+preprocessing:
+  normalization: per_channel_zscore
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

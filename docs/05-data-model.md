@@ -4,35 +4,28 @@
 
 Pydantic model — the single input type every adapter consumes:
 
-| Field            | Type              | Notes                                        |
-| ---------------- | ----------------- | -------------------------------------------- |
-| `data`           | `Any`             | opaque payload: file path or ndarray         |
-| `modality`       | `str`             | `eeg`, `meg`, `ieeg`, `fmri`, `fnirs`, …     |
-| `sampling_rate`  | `float \| None`   | Hz                                            |
-| `channel_names`  | `list[str]`       |                                               |
-| `channel_types`  | `list[str]`       |                                               |
-| `units`          | `str \| None`     |                                               |
-| `source_path`    | `Path \| None`    | original file                                 |
-| `source_format`  | `str \| None`     | `numpy`, `mne`, …                             |
-| `metadata`       | `dict`            | shape/dtype for numpy; MNE picks for mne      |
+| Field           | Type            | Notes                                    |
+| --------------- | --------------- | ---------------------------------------- |
+| `data`          | `Any`           | opaque payload: file path or ndarray     |
+| `modality`      | `str`           | `eeg`, `meg`, `ieeg`, `fmri`, `fnirs`, … |
+| `sampling_rate` | `float \| None` | Hz                                       |
+| `channel_names` | `list[str]`     |                                          |
+| `channel_types` | `list[str]`     |                                          |
+| `units`         | `str \| None`   |                                          |
+| `source_path`   | `Path \| None`  | original file                            |
+| `source_format` | `str \| None`   | `numpy`, `mne`, …                        |
+| `metadata`      | `dict`          | shape/dtype for numpy; MNE picks for mne |
 
-`load_recording` supports `.npy`/`.npz` (numpy) and `.fif/.edf/.bdf/.vhdr/
-.snirf/.nir/.hdr` (MNE auto-detect). Format loaders never modify data.
+`load_recording` supports `.npy`/`.npz` (numpy) and `.fif/.edf/.bdf/.vhdr/ .snirf/.nir/.hdr` (MNE auto-detect). Format loaders never modify data.
 
 ## ModelManifest (`models/manifest.py`)
 
-YAML → pydantic. Fields: `id`, `name`, `version`, `provider`, `description`,
-`source`, `architecture`, `modalities[]`, `capabilities[]` (only `encode`
-in v0.1), `adapter.{module,class}`, `artifacts[]` (`name`, `source`
-[`huggingface|url|local`], `repository`, `revision`, `filename`),
-`requirements.{python,dependencies[]}`, `license.{code,weights}`,
-`supported_devices[]` (default cpu/mps/cuda), `status`
-(`stable|experimental|deprecated`).
+YAML → pydantic. Fields: `id`, `name`, `version`, `provider`, `description`, `source`, `architecture`, `modalities[]`, `capabilities[]` (only `encode` today), `adapter.{module,class}`, `artifacts[]` (`name`, `source` [`huggingface|url|local`], `repository`, `revision`, `filename`), `requirements.{python,dependencies[]}`, `license.{code,weights}`, `supported_devices[]` (default cpu/mps/cuda), `status` (`stable|experimental|deprecated`).
 
-## Filesystem state (`~/.open-brain/`, `OPEN_BRAIN_HOME` override)
+## Filesystem state (`~/.obrian/`, `OBRIAN_HOME` override)
 
 ```text
-~/.open-brain/
+~/.obrian/
 ├── config.yaml            # reserved; Config currently env/arg only
 ├── models/<id>/
 │   ├── manifest.yaml      # snapshot written at pull time
@@ -43,8 +36,7 @@ in v0.1), `adapter.{module,class}`, `artifacts[]` (`name`, `source`
 └── runtime-state.json     # {"loaded": [{"model": id, "device": dev}]}
 ```
 
-`checkpoint_hashes()` SHA-256s weight files (`.safetensors .bin .pt .pth
-.ckpt .h5`, skipping `.cache`) under `checkpoints/` once at pull time.
+`checkpoint_hashes()` SHA-256s weight files (`.safetensors .bin .pt .pth .ckpt .h5`, skipping `.cache`) under `checkpoints/` once at pull time.
 
 ## Encode result
 

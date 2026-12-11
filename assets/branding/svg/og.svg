@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#FFFFFF"/>
 
-  <!-- Brain mark: same RiBrain4Line glyph, dark on white -->
-  <g transform="translate(250 135) scale(15)" fill="#0A0A0A">
+  <!-- Brain mark: same RiBrain4Line glyph, dark on white, left column -->
+  <g transform="translate(110 135) scale(15)" fill="#0A0A0A">
     <path d="M19.5 4.7832V7.6709L22 9.11426V14.8867L19.499 16.3311L19.5 19.2178L14.5 22.1045L12 20.6611L9.5 22.1045L4.5 19.2178V16.3311L2 14.8877L2.00098 9.11328L4.5 7.66992V4.78418L9.5 1.89746L11.999 3.34082L14.501 1.89648L19.5 4.7832ZM13 5.07227L12.999 8.42285L15.9639 10.1338L14.9639 11.8662L11 9.57715V5.07324L9.5 4.20703L6.49902 5.93848V8.8252L4 10.2676V13.7334L6.5 15.1768V18.0635L9.5 19.7959L11 18.9287V17H13V18.9297L14.5 19.7959L17.5 18.0625V15.1768L20 13.7324V10.2695L17.499 8.8252L17.5 5.9375L14.501 4.20605L13 5.07227Z"/>
   </g>
 
+  <!-- Wordmark + tagline: right column, clear of the glyph (glyph ends x=440) -->
   <g font-family="Inter, Arial, Helvetica, sans-serif" fill="#0A0A0A">
-    <text x="250" y="480" font-size="76" font-weight="700" letter-spacing="-1">OpenBrainRuntime</text>
-    <text x="252" y="535" font-size="30" fill="#6B7280">Run brain foundation models locally.</text>
+    <text x="540" y="350" font-size="110" font-weight="700" letter-spacing="-2">OBrian</text>
+    <text x="542" y="415" font-size="30" fill="#6B7280">Run brain foundation models locally.</text>
   </g>
 
-  <text x="1150" y="600" text-anchor="end" font-size="20" fill="#9CA3AF" font-family="Inter, Arial, Helvetica, sans-serif">obr · EEG MEG iEEG fMRI fNIRS</text>
+  <text x="1150" y="600" text-anchor="end" font-size="20" fill="#9CA3AF" font-family="Inter, Arial, Helvetica, sans-serif">obrian · EEG MEG iEEG fMRI fNIRS</text>
 </svg>

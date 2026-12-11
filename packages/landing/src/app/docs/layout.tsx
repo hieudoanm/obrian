@@ -7,7 +7,7 @@ import DocsTheme from './DocsTheme';
 export const metadata: Metadata = {
   title: 'Docs',
   description:
-    'obr documentation — install, CLI, Python SDK, REST API, model registry, provenance and configuration.',
+    'obrian documentation — install, CLI, Python SDK, REST API, model registry, provenance and configuration.',
 };
 
 const DocsLayout: FC<{ children: ReactNode }> = ({ children }) => (
@@ -26,7 +26,7 @@ const DocsLayout: FC<{ children: ReactNode }> = ({ children }) => (
           </div>
         </aside>
         <div className="min-w-0 flex-1">
-          <details className="border-base-300 lg:hidden mb-6 rounded-lg border px-4 py-3">
+          <details className="border-base-300 mb-6 rounded-lg border px-4 py-3 lg:hidden">
             <summary className="text-base-content cursor-pointer text-sm font-semibold select-none">
               Docs sections
             </summary>

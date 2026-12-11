@@ -1,0 +1,3048 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">AI Foundation Models for Functional MRI: A Systematic Review of Model Design, Training Strategies, and Clinical Applications</title>
+				<funder>
+					<orgName type="full">Lyda Hill Foundation</orgName>
+				</funder>
+				<funder ref="#_zDN2xeA #_R8NGWGm">
+					<orgName type="full">NIH-NIA</orgName>
+				</funder>
+				<funder ref="#_43pfCRq">
+					<orgName type="full">NIH-NIGMS</orgName>
+				</funder>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability  status="unknown">
+					<licence/>
+				</availability>
+				<date type="published" when="2025-11-07">07 Nov 2025</date>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct status="extracted">
+					<analytic>
+						<author>
+							<persName><forename type="first">Katayoun</forename><forename type="middle">Niki</forename><surname>Maleki</surname></persName>
+							<affiliation key="aff2">
+								<orgName type="institution">NeuroGenis Inc</orgName>
+								<address>
+									<settlement>Toronto</settlement>
+									<region>ON</region>
+									<country key="CA">Canada</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Marzieh</forename><surname>Zare</surname></persName>
+							<affiliation key="aff1">
+								<orgName type="department">School of Psychology</orgName>
+								<orgName type="institution">Université Laval</orgName>
+								<address>
+									<settlement>Quebec City</settlement>
+									<region>QC</region>
+									<country key="CA">Canada</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Aref</forename><surname>Pariz</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="institution">University of Texas Southwestern Medical Center</orgName>
+								<address>
+									<settlement>Dallas</settlement>
+									<region>TX</region>
+									<country key="US">USA</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Krishnendu</forename><surname>Vyas</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="institution">University of Texas Southwestern Medical Center</orgName>
+								<address>
+									<settlement>Dallas</settlement>
+									<region>TX</region>
+									<country key="US">USA</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Anujit</forename><surname>Saha</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="institution">University of Texas Southwestern Medical Center</orgName>
+								<address>
+									<settlement>Dallas</settlement>
+									<region>TX</region>
+									<country key="US">USA</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Connor</forename><surname>Dalby</surname></persName>
+							<affiliation key="aff3">
+								<orgName type="institution">University of Glasgow</orgName>
+								<address>
+									<settlement>Glasgow</settlement>
+									<country key="GB">UK</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Austin</forename><surname>Dibble</surname></persName>
+							<affiliation key="aff3">
+								<orgName type="institution">University of Glasgow</orgName>
+								<address>
+									<settlement>Glasgow</settlement>
+									<country key="GB">UK</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Arkajyoti</forename><surname>Mitra</surname></persName>
+							<affiliation key="aff2">
+								<orgName type="institution">NeuroGenis Inc</orgName>
+								<address>
+									<settlement>Toronto</settlement>
+									<region>ON</region>
+									<country key="CA">Canada</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Md</forename><forename type="middle">Imtiaz</forename><surname>Hossain</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="institution">University of Texas Southwestern Medical Center</orgName>
+								<address>
+									<settlement>Dallas</settlement>
+									<region>TX</region>
+									<country key="US">USA</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Michele</forename><surname>Svanera</surname></persName>
+							<affiliation key="aff3">
+								<orgName type="institution">University of Glasgow</orgName>
+								<address>
+									<settlement>Glasgow</settlement>
+									<country key="GB">UK</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Binu</forename><forename type="middle">P</forename><surname>Thomas</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="institution">University of Texas Southwestern Medical Center</orgName>
+								<address>
+									<settlement>Dallas</settlement>
+									<region>TX</region>
+									<country key="US">USA</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Albert</forename><surname>Montillo</surname></persName>
+							<email>albert.montillo@utsouthwestern.edu</email>
+							<affiliation key="aff0">
+								<orgName type="institution">University of Texas Southwestern Medical Center</orgName>
+								<address>
+									<settlement>Dallas</settlement>
+									<region>TX</region>
+									<country key="US">USA</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Hamed</forename><surname>Ekhtiari</surname></persName>
+							<email>hamed.ekhtiari@utsouthwestern.edu</email>
+							<affiliation key="aff2">
+								<orgName type="institution">NeuroGenis Inc</orgName>
+								<address>
+									<settlement>Toronto</settlement>
+									<region>ON</region>
+									<country key="CA">Canada</country>
+								</address>
+							</affiliation>
+						</author>
+						<title level="a" type="main">AI Foundation Models for Functional MRI: A Systematic Review of Model Design, Training Strategies, and Clinical Applications</title>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date type="published" when="2025-11-07">07 Nov 2025</date>
+						</imprint>
+					</monogr>
+					<idno type="MD5">7F27E3772B37F80EF43413C171E24459</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.9.1" ident="GROBID" when="2026-12-12T09:35+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision"></label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=false, includeRawCitations=false, includeRawCopyrights=false, generateTeiIds=false, generateTeiCoordinates=[], flavor=null, debugLabelingCollector=disabled</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<textClass>
+				<keywords>
+					<term>Foundation models</term>
+					<term>artificial intelligence (AI)</term>
+					<term>Functional magnetic resonance imaging (fMRI)</term>
+					<term>Deep learning</term>
+					<term>Biomarker</term>
+				</keywords>
+			</textClass>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>Objective: Foundation models are designed to learn generalizable representations from large-scale data for downstream applications using artificial intelligence (AI) tools. Models using functional magnetic resonance imaging (fMRI) during pretraining vary widely in architecture, pretraining data, evaluation and application, which makes comparison difficult. This review systematically identifies and characterizes fMRI foundation models, synthesizes their pretraining characteristics, design choices, adaptation methods and downstream applications, and examines gaps in reported evaluations of generalization and sample-efficient transfer, as well as limitations in comparisons across models.</p><p>Approach: We searched PubMed, arXiv, bioRxiv, OpenReview and Google Scholar through 30 June <ref type="formula">2026</ref>for reports introducing a model the authors explicitly termed a foundation model and that used fMRI data during pretraining. We extracted pretraining data, architecture, learning paradigm and objective, adaptation, zero-shot and few-shot evaluation, and downstream applications, grouped into three non-clinical and five clinical categories.</p><p>Main results: Thirty-seven models were included. Resting-state fMRI alone was used in 19 models (51.4%), resting-state with task fMRI in 17 (45.9%) and task fMRI alone in one (2.7%). fMRI was the only neuroimaging modality in 30 models (81.1%); seven combined fMRI with other neuroimaging modalities. Transformer components were reported in 29 models (78.4%) and self-supervised learning was the primary paradigm in 28 (75.7%); masked autoencoding was the most frequently retained objective label, in nine (24.3%). Finetuning was reported for 30 models (81.1%); zero-shot evaluation for 14 (37.8%) and few-shot for seven (18.9%), with neither explicitly reported for 19 (51.4%). Non-clinical applications were reported for 31 models (83.8%) and clinical applications for 27 (73.0%), with 21 (56.8%) in both, giving 73 model-to-category assignments. The most frequently reported downstream application categories were brainbehavior/demographics associations (25), disease/disorder diagnosis (24) and brain activity and state decoding (13). Code repositories were identified for 24 models (64.9%).</p><p>Significance: The proliferation of fMRI foundation models has outpaced evaluation of the capabilities that make foundation models useful, particularly generalization and sample-efficient transfer. Pretraining is concentrated in a few dataset families, zero-and few-shot evaluations remain limited, and downstream applications focus primarily on two categories: "brain-behavior/demographics associations" and "diagnostic biomarker" tasks. Reported coverage is broad and does not establish generalization or clinical utility, and reporting variation limits direct comparison. Comparisons against strong task-specific baselines on held-out datasets and clinical populations, using standardized splits and varying amounts of labeled data, would establish whether these models deliver generalizable benefits.</p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="1.">Introduction</head><p>Functional magnetic resonance imaging (fMRI) measures blood-oxygen-level-dependent (BOLD) signals, an indirect marker of neural activity, across cognitive and behavioral states <ref type="bibr" target="#b0">(1,</ref><ref type="bibr" target="#b1">2)</ref>. Resting-state fMRI characterizes spontaneous activity and functional connectivity in the absence of an explicit task <ref type="bibr" target="#b2">(3)</ref>.</p><p>Its high dimensionality, interdependent spatial and temporal structure, and noise make analysis challenging <ref type="bibr" target="#b3">(4)</ref>. Task-specific models may not generalize across datasets, populations, and applications, motivating reusable representations that transfer across experimental settings <ref type="bibr" target="#b4">(5)</ref>.</p><p>Deep learning learns multilevel representations directly from data through successive nonlinear transformations, rather than relying solely on engineered features <ref type="bibr" target="#b5">(6,</ref><ref type="bibr" target="#b6">7)</ref>. In neuroimaging, these representations can capture complex nonlinear relationships and task-relevant patterns <ref type="bibr" target="#b7">(8)</ref>.</p><p>Foundation models extend this approach through broad pretraining followed by adaptation to diverse downstream tasks <ref type="bibr" target="#b5">(6)</ref>. BrainLM is an early fMRI example <ref type="bibr" target="#b8">(9)</ref>; subsequent models use fMRI alone or with structural MRI (sMRI), diffusion MRI (dMRI), electroencephalography (EEG), or magnetoencephalography (MEG) <ref type="bibr" target="#b9">(10)</ref><ref type="bibr" target="#b10">(11)</ref><ref type="bibr" target="#b11">(12)</ref><ref type="bibr" target="#b12">(13)</ref><ref type="bibr" target="#b13">(14)</ref>. Figure <ref type="figure" target="#fig_0">1</ref> contrasts this reusable-pretraining paradigm with task-specific modeling.</p><p>We systematically review models that used fMRI during pretraining, including multimodal models, with each distinct model entry as the unit of analysis. We synthesize pretraining data, architecture, learning paradigms and objectives, adaptation, code availability, zero-and few-shot evaluation, and downstream applications.</p><p>Previous reviews addressed foundation models across brain imaging modalities <ref type="bibr" target="#b14">(15)</ref>, large-scale AI in neuroscience <ref type="bibr" target="#b15">(16)</ref>, non-invasive brain decoding <ref type="bibr" target="#b17">(17)</ref>, and Transformers for fMRI <ref type="bibr" target="#b18">(18)</ref>. To our knowledge, this is the first systematic review dedicated to fMRI foundation models. It adds an explicit per-model classification of non-clinical and clinical applications, informed where applicable by the FDA-NIH BEST framework <ref type="bibr" target="#b19">(19)</ref>, and preserves source units and derivations for pretraining scale. Unique participants are reported when available; percentages are used to derive pretraining counts only when the source provides the necessary allocation. Otherwise, the source total and its unit are retained. We examine reporting of generalization and sample-efficient transfer, as well as the balance between resting-state and task fMRI. ), typically with objectives that differ from the downstream tasks, to learn reusable representations that can be adapted to new participants, datasets, and applications. The schematic is conceptual and shows fMRI as a pretraining input, sometimes alongside other modalities; models that predict fMRI from stimulus representations are discussed separately.</p><p>The review covers models identified through June 30, 2026, and aims to clarify reporting and evaluation needs rather than rank performance.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.">Methods</head><p>This systematic review characterized models that used fMRI during pretraining. We extracted model dates, pretraining data and modalities, architectures, learning paradigms and objectives, fine-tuning, zero-and few-shot evaluation, and downstream applications.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.1.">Protocol and registration</head><p>The review was registered in PROSPERO (CRD420261493337; <ref type="url" target="https://www.crd.york.ac.uk/prospero/view/CRD420261493337">https://www.crd.york.ac.uk/prospero/view/CRD420261493337</ref>), with the final search on 30 June 2026.</p><p>Two aspects differed from the registration: Google Scholar screening stopped after 309 results without a prespecified stopping rule, and distinct model entries, rather than models not previously reported, formed the unit of inclusion, with reports and versions linked to one entry.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.2.">Search Strategy</head><p>Following PRISMA 2020 (20), we searched PubMed, arXiv, bioRxiv, OpenReview, and Google Scholar on June 30, 2026, without date restrictions, using foundation-model terms ("foundation model(s)"</p><p>and "foundational model(s)") and fMRI terms ("fMRI," "functional MRI," and "functional magnetic resonance imaging"). Supplementary Table <ref type="table">S2</ref> gives platform-specific syntax. Preprint platforms were included because some models were unavailable in journals. We screened the first 309 Google Scholar results in returned order, stopping when results were judged no longer relevant. After deduplication, 11 further reports or versions of included models identified during screening were also counted as duplicates. Two authors (KNM and MZ) screened titles and abstracts, then reviewed potentially eligible or uncertain records in full text. Each exclusion received one primary reason, even when several applied.</p><p>SCMA was excluded because only its abstract was accessible. Figure <ref type="figure" target="#fig_1">2</ref> summarizes selection.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.3.">Eligibility criteria</head><p>Inclusion criteria: Reports introduced a distinct model explicitly described by its authors as a "foundation model" and used fMRI during pretraining. Both fMRI-only and multimodal neuroimaging models were eligible, including models using fMRI as an input or training target. Preprints were eligible.</p><p>Multiple reports or versions of one underlying model were linked and counted once. Papers merely proposing that a model could become a foundation model were excluded.</p><p>Exclusion criteria: We excluded models not explicitly identified as foundation models; models using fMRI only for evaluation, validation, or downstream tasks rather than pretraining; and reports without an accessible full-text English version.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.4.">Data Extraction</head><p>Authors extracted data into predefined model-level fields. Data extraction was performed independently by two reviewers (KNM and MZ). Discrepancies and conflicts were discussed and resolved by a third reviewer (HE). Extraction used the article version linked in Supplementary Table <ref type="table">S5</ref> and its tables, figures, captions, appendices, supplements, and official repository when available; alternative manuscript versions were not used. Unidentified information was recorded as "Not reported," which denotes unavailable reporting rather than demonstrated absence.</p><p>Reports of one underlying model were linked to a single entry. Temporal analysis used the earliest modelrelated date identified: preprint submission date or, for journal articles, received date when available.</p><p>These heterogeneous events do not establish a common date of public availability.</p><p>A secondary extraction (Supplementary Table <ref type="table">S4</ref>) recorded input representation, atlas, repetition time (TR), sites or cohorts, preprocessing, harmonization, pretraining loss, adaptation, and downstream metrics. Values and source locations were extracted. Preprints replaced linked versions for BrainMass, fMRI-LM, NeuroSTORM, and MV-BrainFM; seven models could be read only from abstracts or repositories.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.5.">Model characteristic categorization</head><p>Architectures were grouped as Transformer-based, Graph Neural Network (GNN)-based, Mambabased, Convolutional Neural Network (CNN)-based, or Other. Transformers had seven subgroups: Standard/Sequence, Vision, Graph, Diffusion, Mixture-of-Experts, Distance-Biased, and Multicomponent Transformer/LLM. Families were not mutually exclusive, except Graph Transformers were counted only as Transformers; GNNs required graph or hypergraph convolution without a Transformer backbone. One primary learning paradigm was assigned per model. Source objective terminology was retained and only identical labels combined, so counts do not represent distinct underlying objective families. Fine-tuning recorded whether any downstream evaluation updated pretrained parameters, not the proportion using it. Zero-and few-shot labels preserved source terminology for evaluation with no or limited task-specific training data. Missing information was "Not reported"; explicit adaptation without finetuning was distinguished from missing reporting. 2.6. Downstream task categorization Downstream tasks retained source terminology before grouping by purpose into three non-clinical and five clinical categories: brain-data generation, reconstruction, and forecasting (C1); brain activity and state decoding (C2); brain-behavior/demographics associations (C3); and diagnostic (C4), severity (C5), susceptibility/risk (C6), prognostic (C7), and predictive (C8) biomarkers. Clinical definitions used FDA-NIH BEST where applicable (19). Each model was counted once per category regardless of task count. The non-clinical categories were defined as follows: I. Brain data generation, reconstruction, and forecasting (C1): The output was brain-derived data, including generated or forecast fMRI/BOLD signals, reconstructed functional connectivity or connectomes, and generated or enhanced brain images. Such operations counted as downstream tasks only when evaluated on held-out data or targets, not when used solely as pretraining objectives. II. Brain activity and state decoding (C2): Tasks decoded stimulus-related information or cognitive, task, mental, or emotional states from brain activity. Labels varying within a participant across time or condition belonged here; participant-level characteristics constant within a session belonged to C3.</p><p>III. Brain-behavior/demographics associations (C3): Tasks examined or predicted demographic, biological, cognitive, or behavioral phenotypes, or subject identity. Tasks with a stated clinical role were assigned only to the relevant clinical category.</p><p>Clinical categories described the task's intended role rather than generic labels such as "classification"</p><p>or "prediction." Diagnostic (C4), susceptibility/risk (C6), prognostic (C7), and predictive (C8) definitions followed FDA-NIH BEST <ref type="bibr" target="#b19">(19)</ref>; severity (C5) separately covered current symptom burden, which BEST does not define as a distinct category. Assignment considered baseline condition, whether the endpoint was current or future, and whether response to a specified intervention was involved. Each task received one category, although a model could contribute to several. Classification of purpose does not establish a validated clinical biomarker.</p><p>IV. Diagnostic biomarker (C4): Tasks detected or confirmed a condition present at assessment, including case-control classification, differential diagnosis, and current subtype classification, even when termed "prediction." Current symptom burden without determining disease presence was C5; future onset or course was C6 or C7 according to baseline status.</p><p>V. Severity biomarker (C5): Tasks estimated current severity, stage, or symptom burden, including continuous scores, ordinal levels, and clinically defined grades measured near imaging.</p><p>Discretized severity remained C5; disease presence was C4 and subsequent change was C7.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>VI.</head><p>Susceptibility/risk biomarker (C6): Tasks estimated future onset of a condition not clinically apparent at baseline. Assignment required a future endpoint and baseline clinical status; "risk" or "prediction" alone was insufficient. Progression of established disease was C7.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>VII.</head><p>Prognostic biomarker (C7): Tasks estimated progression, recurrence, deterioration, remission, or recovery in established disease. Conversion to Alzheimer's disease from mild cognitive impairment was prognostic; contemporaneous diagnosis or amyloid status was diagnostic. Unlike C8, prognosis did not concern selection among treatments.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>VIII.</head><p>Predictive biomarker (C8): Tasks identified likely benefit, non-response, or harm from a specified treatment. Treatment-response stratification had to be the stated purpose; outcome forecasting in a treated cohort alone was insufficient. A treatment-by-marker interaction is stronger evidence of effect modification but was not required because coding reflected the reported intended role.</p><p>Thus, C8 assignment does not establish validated treatment-effect prediction.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.">Results</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1.">Study selection</head><p>The search identified 415 records: 50 arXiv, five bioRxiv, 16 PubMed, 35 OpenReview, and 309</p><p>Google Scholar. Removing 108 duplicates (97 before screening and 11 linked reports or versions found during screening) left 307 records. Title/abstract screening excluded 264 (R1 94, R2 21, R3 89, R4 60), and full-text assessment excluded six (R1 4, R2 1, R5 1), leaving 37 distinct models (Figure <ref type="figure" target="#fig_1">2</ref>). Reason codes were R1, not described as a foundation model; R2, fMRI not used during pretraining; R3, no fMRI data; R4, not a primary model report; and R5, full text unavailable.    Callouts mark selected design characteristics; "first" means the earliest instance among the included studies, not a claim of priority across the literature.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.3.">Pretraining data scale and composition</head><p>Pretraining scale varied in both recorded size and number of sources (Figure <ref type="figure" target="#fig_4">4</ref>). Sources counted participants, acquisitions, recordings, sequences, or modality-specific cohorts, and some totals were derived from dataset-level values. Multimodal totals do not establish the number contributing fMRI.</p><p>Values therefore retain their source units and qualifications rather than representing harmonized unique fMRI participants. </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.4.">Pretraining datasets</head><p>Pretraining repeatedly used a small set of dataset families (Figure <ref type="figure" target="#fig_5">5</ref>). HCP (51), UK Biobank (52), ABCD (53), and ABIDE (54) each appeared in approximately 30% or more of models. Disease-and condition-focused collections included ABIDE, ADNI (55), and PPMI (56); most other families appeared in fewer models.</p><p>Nineteen models (51.4%) used resting-state fMRI alone, 17 (45.9%) used resting-state and task fMRI, and one (2.7%) used task fMRI alone; thus 36 were assigned to categories containing resting-state data.</p><p>For FM-APP (10), MV-BrainFM (47), GTBFM (29), and MLGSL (32), acquisition context followed dataset descriptions because the reports described pretraining data only as fMRI. An unspecified acquisition category does not establish absence of resting-state data.  <ref type="table" target="#tab_0">S1</ref>). The inset shows resting-state, mixed resting-state/task, and task-only models.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.5.">Input types and preprocessing</head><p>Supplementary Table <ref type="table">S4</ref> records input representation, acquisition, and preprocessing. Twenty-one models used an atlas or parcellation, one an ICA network template (GTBFM (29)), six voxel-level or volumetric input, three cortical-surface or flattened maps, and six did not report representation. Five models used the 400-region Schaefer atlas with 50 Tian subcortical regions <ref type="bibr" target="#b11">(12,</ref><ref type="bibr" target="#b28">26,</ref><ref type="bibr" target="#b30">28,</ref><ref type="bibr" target="#b37">35,</ref><ref type="bibr" target="#b44">42)</ref>. MV-BrainFM and BrainGFM used six and eight parcellations, respectively <ref type="bibr" target="#b33">(31,</ref><ref type="bibr" target="#b49">47)</ref>. Voxel-level models were SLIM-Brain, NeuroSTORM, Omni-fMRI, NeuroMamba, SwiFT V2, and GenBrain <ref type="bibr" target="#b4">(5,</ref><ref type="bibr" target="#b35">33,</ref><ref type="bibr" target="#b40">38,</ref><ref type="bibr" target="#b46">(44)</ref><ref type="bibr" target="#b47">(45)</ref><ref type="bibr" target="#b48">(46)</ref>.</p><p>Pretraining TR was reported for 14 models and not for 23; native values ranged from 0.46 to 3.0 s in Brain-OF <ref type="bibr" target="#b13">(14)</ref>. Seven models resampled to a common TR: 0.72 s in SLIM-Brain, Omni-fMRI, and Brain-DiT (45,46,49), 0.8 s in NeuroSTORM (5), 1 s in CortexMAE and TRIBE v2 (39,50), and 2 s in fMRI-LM <ref type="bibr" target="#b44">(42)</ref>. Brain-Semantoks downsampled to 2 s (43), whereas Brain Harmony handled TR heterogeneity within the model <ref type="bibr" target="#b12">(13)</ref>.</p><p>Harmonization was rarely addressed: fMRI-LM applied site-wise variance normalization (42), six models explicitly applied none (14,28,36,43,48,50), and 30 did not report it. PI-FC withheld ComBat to avoid leakage <ref type="bibr" target="#b38">(36)</ref>. Uneven reporting of acquisition, preprocessing, and harmonization prevents direct comparison on these properties.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.6.">Pretraining objectives</head><p>Masked autoencoding reconstructs hidden time points, regions, or patches (57). Contrastive learning aligns views of the same sample while separating different samples <ref type="bibr" target="#b61">(58)</ref>. Joint-embedding predictive architectures (JEPA) predict hidden latent representations from visible context <ref type="bibr" target="#b62">(59)</ref>. Autoregressive and forecasting objectives predict later time points or tokens from earlier ones.</p><p>Self-supervised learning (60) was the primary paradigm for 28 models (75.7%), hybrid learning for five (13.5%), and supervised and unsupervised learning for two each (5.4%) (Figure <ref type="figure" target="#fig_6">6</ref>). Thus 33 used selfsupervision primarily or within a hybrid approach. Masked autoencoding was the most frequent retained objective label (nine models; 24.3%), but related objectives may carry different labels. Requiring unlabeled data during pretraining, alone or with labeled data, would exclude the exclusively supervised Large Connectome Model <ref type="bibr" target="#b42">(40)</ref> and TRIBE v2 (50), reducing the inventory from 37 to 35 models.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.7.">Models grouped by pretraining objective family</head><p>Grouping the retained objective labels by the learning target they name gives overlapping families, because several models combine objectives (Supplementary Table <ref type="table">S3</ref>). Masked modeling was named in 16 models, nine of them under the label masked autoencoding: BrainLM (9), BDO <ref type="bibr" target="#b30">(28)</ref>, NeuroSTORM </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.8.">Model architecture</head><p>Transformers model token dependencies through self-attention (61); Mamba uses selective statespace layers with linear sequence-length scaling (62); CNNs apply locally shared filters across space or time <ref type="bibr" target="#b6">(7)</ref>.</p><p>Twenty-nine models incorporated a Transformer as the main backbone or major component (Figure <ref type="figure" target="#fig_8">7</ref>), four used GNNs, and two used Mamba. CNNs appeared as the primary backbone in one model and within BrainSymphony's multi-backbone design (12). MnemoDyn's wavelet-parameterized operator formed the separate Other category <ref type="bibr" target="#b37">(35)</ref>. Families were not mutually exclusive. Architectures encoded spatiotemporal structure in different ways: hierarchical windowed attention in SwiFT V2 (33), Shifted Window Mamba and Mamba2 in NeuroSTORM and NeuroMamba (5,38), anatomical-distance-biased attention in MV-BrainFM (47), and graph-Transformer modeling with atlas handling in BrainGFM (31).</p><p>Graph-based models encoded regional relationships through spatiotemporal graph convolution (MeTSK Training frameworks included state-invariant contrastive learning in PI-FC <ref type="bibr" target="#b38">(36)</ref>, task-associated experts in BrainMoE <ref type="bibr" target="#b36">(34)</ref>, shared and routed multimodal experts in Brain-OF (14), state-space modeling with stochastic optimal control in BDO <ref type="bibr" target="#b30">(28)</ref>, and patient-specific adaptation in FVB <ref type="bibr" target="#b50">(48)</ref>.</p><p>Similar backbones served different roles. GenBrain modeled multimodal three-dimensional images with a Diffusion Transformer, whereas Brain-DiT modeled ROI time series using metadata-conditioned diffusion <ref type="bibr" target="#b46">(44,</ref><ref type="bibr" target="#b51">49)</ref>. TRIBE v2 mapped audiovisual and language stimuli to BOLD responses, making fMRI the training target rather than the Transformer input (50).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.9.">Adaptation strategies</head><p>Fine-tuning updates some or all pretrained parameters using task-specific data (6) and was reported for 30 models (81.1%). Six did not fine-tune: five used frozen encoders with probes or decoders <ref type="bibr" target="#b23">(21)</ref><ref type="bibr" target="#b24">(22)</ref><ref type="bibr" target="#b25">(23)</ref><ref type="bibr" target="#b37">35,</ref><ref type="bibr" target="#b41">39)</ref>, and FM-APP generated regressor parameters instead <ref type="bibr" target="#b9">(10)</ref>. Fine-tuning information was not recorded for BFM <ref type="bibr" target="#b10">(11)</ref>.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.10.">Fine-tuning approaches</head><p>Adaptation protocols varied (Supplementary Table <ref type="table">S4</ref>). Eight models compared full fine-tuning with frozen-encoder probing <ref type="bibr" target="#b11">(12,</ref><ref type="bibr" target="#b12">13,</ref><ref type="bibr" target="#b28">26,</ref><ref type="bibr" target="#b30">28,</ref><ref type="bibr" target="#b40">38,</ref><ref type="bibr" target="#b45">43,</ref><ref type="bibr" target="#b47">45,</ref><ref type="bibr" target="#b48">46)</ref>, and five reported full fine-tuning only <ref type="bibr" target="#b39">(37,</ref><ref type="bibr" target="#b42">40,</ref><ref type="bibr" target="#b49">47,</ref><ref type="bibr" target="#b50">48,</ref><ref type="bibr" target="#b52">50)</ref>. Parameter-efficient approaches included prompt tuning in NeuroSTORM (5), router/adapter training in BrainMoE <ref type="bibr" target="#b36">(34)</ref>, graph prompt tuning in BrainGFM <ref type="bibr" target="#b33">(31)</ref>, and LoRA alongside full fine-tuning in Brain-OF and fMRI-LM <ref type="bibr" target="#b13">(14,</ref><ref type="bibr" target="#b44">42)</ref>. Seven did not state which parameters were updated, and five were abstract-level reports. Only studies reporting both fine-tuning and probing permit within-study comparison of adaptation requirements.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.11.">Zero-shot and few-shot evaluation</head><p>Zero-shot evaluation uses no task-specific training examples, whereas few-shot evaluation uses a limited number (6). Few-shot evaluation may involve fine-tuning or parameter-free adaptation and is therefore distinct from fine-tuning itself.</p><p>Source-defined zero-shot evaluation was reported for 14 models (37.8%) and few-shot evaluation for seven (18.9%), with three reporting both (Figure <ref type="figure" target="#fig_10">8</ref>). Neither was explicitly reported for 19 models (51.4%).</p><p>These labels summarize reporting, not identical protocols or demonstrated capability. Thus, zero-and few-shot evaluations were less frequently reported than fine-tuning; "Neither" means no explicit report in the extracted sources, not inability to perform under those settings.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.12.">Evaluation metrics</head><p>Pretraining losses included masked-input reconstruction (mean squared, L1, or Smooth-L1), contrastive terms, latent prediction, diffusion noise prediction, autoregressive prediction, link prediction, and supervised cross-entropy or regression, often in combination (Supplementary Tables <ref type="table">S3</ref> and <ref type="table">S4</ref>).</p><p>Among 32 models reporting downstream metrics, accuracy appeared in 28, regression error in 19, correlation or R² in 18, F1 in 13, and area under the receiver operating characteristic curve in 11.</p><p>Generation and encoding studies also used Pearson correlation, SSIM, and PSNR <ref type="bibr" target="#b23">(21,</ref><ref type="bibr" target="#b46">44,</ref><ref type="bibr" target="#b52">50)</ref>.</p><p>Differences in metrics, atlases, and splits preclude pooled performance estimates or ranking.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.13.">Downstream tasks and clinical/non-clinical application categories</head><p>The eight-category framework produced 73 model-category assignments across the 37 models, with each model counted once per applicable category (Figures <ref type="figure">9</ref> and <ref type="figure" target="#fig_0">10</ref>). Assignments summarize category coverage, not individual task counts. </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.">Discussion</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.1.">Summary of findings</head><p>The 37 models varied substantially in pretraining data, representations, architectures, and applications.</p><p>The concentration of recorded dates in 2025 indicates rapid expansion of the eligible inventory, although mixed date definitions preclude a precise growth estimate. These findings describe design choices and evaluation coverage, not improvements in performance or clinical usefulness.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.2.">Pretraining data and scale</head><p>Pretraining scale requires complementary measures. Unique participants describe cohort size and dataset counts describe source breadth; neither establishes population diversity or generalization.</p><p>Datasets may overlap or sample similar populations, while a large cohort may share one acquisition setting. Demographics and acquisition characteristics are therefore essential context.</p><p>Concentration in HCP and UK Biobank makes cohort composition especially important. Dataset-use frequencies do not describe demographic or clinical composition. Claims of clinical transfer require model-level comparison of pretraining and evaluation cohorts, including participant overlap, age, clinical characteristics, sites, scanners, and acquisition protocols.</p><p>Thirty-six models were assigned to acquisition categories containing resting-state fMRI, including 17 with task data. These categories do not quantify the balance or sampling weights of data types in mixed corpora, which should be reported to clarify what functional information models learn.</p><p>Participants, sessions, runs, scans, and recording duration are not interchangeable. Reporting standards should distinguish unique participants from repeated measurements, provide modality-specific totals, address duplication across releases, and identify quantities unavailable from source reports.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.3.">Learning objectives and architectures</head><p>Self-supervision was primary in 28 models and included in five hybrids. It allows pretraining on imaging data without labels, an advantage when annotations are limited, but its prevalence does not demonstrate superior transfer compared with other paradigms.</p><p>Pretraining objectives were less consistent: masked autoencoding appeared in nine models, and only identical source labels were combined. Differently named objectives may share targets or losses.</p><p>Concept-based grouping alongside original labels and explicit descriptions of combined losses would support comparison.</p><p>Transformers appeared in 29 models, but backbone prevalence does not identify the best design. Models within a family differed in backbone modifications, input representation, tokenization, positional encoding, and learning strategy; these choices may be as consequential as the backbone itself.</p><p>Voxel-level data, regional time series, connectivity matrices, and cortical surfaces retain different signal properties and computational demands. Evaluation should distinguish effects of representation, preprocessing, pretraining data, and adaptation from backbone effects.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.4.">Evaluation and benchmarking evidence</head><p>Some comparative evidence exists. NeuroSTORM evaluated its Mamba model across several downstream tasks (5). CortexMAE's Brainmarks benchmark applied consistent probes: no model led overall in trait prediction, models did not reliably outperform a simple functional-connectivity baseline, and CortexMAE performed substantially better in cognitive-state decoding <ref type="bibr" target="#b41">(39)</ref>. These results are protocol-specific. Complete-system comparisons should be distinguished from controlled tests of individual components.</p><p>Structural MRI offers a useful benchmarking example. Encin et al. <ref type="bibr" target="#b66">(63)</ref> evaluated four foundation models with common frozen-feature probes across PPMI, HBN, and NKI, using FreeSurfer morphometry as a domain baseline and excluding models pretrained on PPMI from its evaluation. Performance varied by model, task, and dataset. Although outside our fMRI-pretraining eligibility, this study illustrates common probes, competitive baselines, overlap checks, preprocessing sensitivity analyses, and open evaluation infrastructure.</p><p>Acquisition effects also require direct testing. Tao et al. <ref type="bibr" target="#b68">(64)</ref> found that site-related variability in BrainLM and SwiFT embeddings often dominated diagnosis-related information across multisite datasets, indicating that learned site differences could affect cross-site performance. Clinical readiness additionally requires evidence of clinical value, workflow integration, and responsible AI, as outlined by REAL-FM <ref type="bibr" target="#b69">(65)</ref>.</p><p>The secondary extraction reinforces these gaps: harmonization was applied in one model and omitted in six, TR was unreported for 23, and only eight compared full fine-tuning with frozen-encoder probing.</p><p>Routine reporting of TR, parcellation, preprocessing, harmonization, and adaptation would improve comparability.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.5.">Adaptation and transfer</head><p>Fine-tuning was reported in 30 models, indicating at least one downstream evaluation involving parameter updates. Task-level reporting remains necessary to compare adaptation protocols and labeling requirements.</p><p>Adaptation can be viewed as a continuum from full fine-tuning through few-shot learning to zero-shot evaluation. Fourteen models reported zero-shot and seven few-shot evaluation, with three reporting both and 19 reporting neither. These are evaluation coverage counts, not evidence that untested models lack such capabilities.</p><p>Assessing sample-efficient transfer requires absolute training-set sizes, class balance, updated parameters, and model-selection data. Learning curves across sample sizes, with training-from-scratch and simple-feature baselines, would separate benefits of pretraining from those of adaptation.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.6.">Clinical relevance</head><p>Application counts also depend on the counting unit. Brain-behavior/demographics associations, diagnosis, and brain activity/state decoding accounted for 62 of 73 model-category assignments (84.9%).</p><p>Multiple tasks within one category do not necessarily demonstrate broad transfer, and category frequencies do not capture evaluation difficulty or quality.</p><p>Clinical evaluation was concentrated on diagnosis. Among 27 clinically applied models, 24 addressed diagnostic tasks; severity, susceptibility/risk, prognostic, and predictive tasks together contributed five assignments from five models: BrainLM and GenBrain for severity <ref type="bibr" target="#b8">(9,</ref><ref type="bibr" target="#b46">44)</ref>, MeTSK for susceptibility/risk <ref type="bibr" target="#b24">(22)</ref>, Brain-JEPA for prognosis <ref type="bibr" target="#b28">(26)</ref>, and FVB for treatment response <ref type="bibr" target="#b50">(48)</ref>. Brain-data generation and forecasting appeared in six models. Diagnostic accuracy alone does not establish clinical utility; broader clinical tasks and decision-relevant validation are needed.</p><p>FVB extends beyond cohort-level prediction by fine-tuning on an individual's pretreatment resting-state fMRI and combining simulation-derived features with baseline severity to predict response to temporalinterference or deep-brain stimulation <ref type="bibr" target="#b50">(48)</ref>. However, all participants received stimulation, without a nostimulation or alternative-treatment comparison group. Its C8 assignment therefore reflects the stated treatment-response purpose, not demonstrated treatment-effect modification.</p><p>Application coverage is not clinical reliability. This review cannot rank readiness because it did not consistently synthesize calibration, uncertainty, clinical comparators, external validation, or performance in populations unlike the pretraining data. Those elements, together with site-effect checks (64), are necessary before clinical use (Table <ref type="table">2</ref>).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Domain</head><p>Minimum information to report What it helps distinguish Pretraining data Dataset and release; unique participants; repeated measurements; modality-specific totals; overlap checks Data volume from participant and population breadth Representation Whether fMRI is an input or target; modality compatibility; preprocessing and sensitivity checks; voxel, atlas, connectivity or surface representation; tokenization Representation effects from backbone effects Adaptation Probe or learner and hyperparameters; parameters updated; absolute labeled sample size; random seeds; tuning and model-selection data Benefits of pretraining from the adaptation procedure Evaluation independence Participant, site, scanner and temporal separation; pretraining overlap; external or cross-dataset cohorts; batch-effect checks Within-dataset prediction from transfer Clinical task Population; endpoint; time horizon; intended decision; comparator Diagnostic, risk, prognostic and treatment-response purposes Table 2. Minimum reporting elements for comparable evaluation of fMRI foundation models. The table summarizes information needed to distinguish reported application coverage from evidence of transfer or clinical utility.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.7.">Practical implications</head><p>For model selection, application category is only a starting point. Suitability depends on input representation, permitted adaptation, and evaluation in a population and decision setting matched to the intended use (Table <ref type="table">2</ref>).</p><p>Code repositories were identified for 24 models (64.9%); independent evaluation of the other 13 depends on published reports. Clinicians should interpret diagnostic benchmarks as research-task evidence and require external validation, calibration, and comparison with current clinical pathways before considering use in care.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.8.">Directions for future work</head><p>Priorities are to ( <ref type="formula">1</ref> </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.">Limitations</head><p>Eligibility required authors to identify their model as a foundation model using fMRI during pretraining.</p><p>The inventory therefore excludes related models using different terminology, and inclusion does not independently establish scale, broad transfer, or clinical validity. BrainSF was retained despite subsequent author withdrawal because it met eligibility when identified <ref type="bibr" target="#b27">(25)</ref>.</p><p>The narrow query, selected sources, and stopping after 309 Google Scholar results may have missed relevant reports; indexing and ranking also limit reproducibility. The English full-text requirement and availability at the search date further constrain coverage and claims of completeness or historical priority.</p><p>The synthesis does not provide a harmonized assessment of study quality, clinical validation, or comparative performance; counts cannot establish strength of evidence or clinical benefit. Treatmentresponse prediction does not itself demonstrate causal treatment-specific benefit. Differences in reporting units, source versions, objective terminology, and category assignment also constrain comparison.</p><p>Supplementary Table <ref type="table">S4</ref> involved single-pass, AI-assisted extraction. FM-APP, BFM, BrainSN, MLGSL, HGFM, SSTFM, and BrainSF could be read only at abstract or repository level; "Not reported" for these models does not establish absence. Input, harmonization, and adaptation classifications should be interpreted descriptively.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="6.">Conclusion</head><p>The 37 included models demonstrate diverse approaches to fMRI pretraining and downstream application, but application breadth has outpaced evidence of generalization and sample-efficient transfer. Pretraining was concentrated in a few dataset families, zero-and few-shot evaluations were reported for a minority, and applications focused mainly on brain-behavior/demographics associations and diagnosis. Meaningful comparison requires transparent data provenance, input and target definitions, adaptation protocols, and evaluation design. Shared benchmarks, standardized splits, varying labeled-sample sizes, strong task-specific baselines, and validation in held-out datasets and clinical populations are needed to establish practical value.</p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_0"><head>Figure 1 .</head><label>1</label><figDesc>Figure 1. Schematic overview of an fMRI foundation model. Models are pretrained on large corpora of brain data (structural MRI [sMRI], fMRI, diffusion MRI [dMRI], electroencephalography [EEG], and magnetoencephalography [MEG]), typically with objectives that differ from the downstream tasks, to learn reusable representations that can be adapted to new participants, datasets, and applications. The schematic is conceptual and shows fMRI as a pretraining input, sometimes alongside other modalities; models that predict fMRI from stimulus representations are discussed separately.</figDesc><graphic coords="5,54.00,54.00,506.94,243.50" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_1"><head>Figure 2 .</head><label>2</label><figDesc>Figure 2. Simplified study-selection flow, adapted from PRISMA 2020 (20). Of 307 records screened, 264 were excluded at title and abstract and six at full text; 37 distinct model entries were retained. Reasons are given in the Results.</figDesc><graphic coords="9,56.95,115.92,498.10,513.18" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_2"><head>Foundation</head><figDesc>Virtual Brain (FVB)<ref type="bibr" target="#b50">(48)</ref> illustrates individualized adaptation: population-level pretraining was followed by patient-specific fine-tuning on pretreatment resting-state fMRI to predict responses to temporal-interference and deep-brain stimulation in Parkinson's disease.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_3"><head>Figure 3 .</head><label>3</label><figDesc>Figure 3. Timeline using the model dates recorded in the review. Annual counts are three in 2023, seven in 2024, 21 in 2025, and six through June 30, 2026 (cumulative 3, 10, 31, and 37). Dates mix submission, receipt, and publication events.</figDesc><graphic coords="13,34.75,138.37,527.35,339.40" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_4"><head>Figure 4 .</head><label>4</label><figDesc>Figure 4. Recorded pretraining-size and dataset counts for the 37 fMRI foundation models. Bubble size increases with the recorded number of pretraining participants. Daggers mark counts that are not unique-participant totals (MnemoDyn, BrainLM, and Brain-Semantoks; details are in the figure footnote). TRIBE v2 lies on the x-axis because its cohort is 25 subjects. The inset enlarges models with up to 8,300 participants. Brain-OF is plotted at 37 datasets and 32,278 unique participants across fMRI, EEG, and MEG (14). Counts are not harmonized across studies, and dataset count alone does not establish population diversity.</figDesc><graphic coords="14,54.00,88.80,504.00,428.25" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_5"><head>Figure 5 .</head><label>5</label><figDesc>Figure 5. Dataset families represented in pretraining across the 37 included models. Sizes beside dataset names are approximate cohort or release sizes, not necessarily the participants used for pretraining (Supplementary TableS1). The inset shows resting-state, mixed resting-state/task, and task-only models.</figDesc><graphic coords="15,43.50,206.60,514.50,321.85" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_6"><head>Figure 6 .</head><label>6</label><figDesc>Figure 6. Learning paradigms and pretraining objectives in fMRI foundation models. Numbers beside model names are reference numbers, and numbers beside objectives are model counts. Source objective terminology was retained, with identical terms combined, so counts describe retained labels, not distinct objective families.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_7"><head>( 5 )</head><label>5</label><figDesc>, SSTFM<ref type="bibr" target="#b32">(30)</ref>, MnemoDyn<ref type="bibr" target="#b37">(35)</ref>, Brain Harmony (13), CortexMAE<ref type="bibr" target="#b41">(39)</ref>, SLIM-Brain<ref type="bibr" target="#b47">(45)</ref> and Omni-fMRI<ref type="bibr" target="#b48">(46)</ref>. The other seven used variants such as masked ROI modeling, masked edge reconstruction or masked-regressor reconstruction: BrainMass (23), FM-APP (10), BrainGFM (31), BrainSymphony (12), SwiFT V2 (33), BrainMoE<ref type="bibr" target="#b36">(34)</ref> and Brain-OF<ref type="bibr" target="#b13">(14)</ref>. Contrastive objectives were named in six models: MeTSK (22), FM-APP (10), BrainGFM (31), PI-FC (36), BrainCSD (41) and fMRI-LM<ref type="bibr" target="#b44">(42)</ref>. JEPA-type objectives were named in three: Brain-JEPA (26), Brain Harmony (13) and SLIM-Brain<ref type="bibr" target="#b47">(45)</ref>.Autoregressive or forecasting objectives were named in six: BrainSF (25), BFM (11), BrainSN<ref type="bibr" target="#b29">(27)</ref>, NeuroMamba<ref type="bibr" target="#b40">(38)</ref>, fMRI-LM (42) and Foundation Virtual Brain (48), and diffusion-based generative modeling in two: GenBrain (44) and Brain-DiT (49). Nine models named none of these targets and used objectives such as link prediction, graph autoencoding, self-distillation or supervised regression: fMRI-PTE (21), HGFM<ref type="bibr" target="#b26">(24)</ref>, GTBFM (29), MLGSL (32), STPTF (37), Large Connectome Model (40), Brain-Semantoks (43), MV-BrainFM (47) and TRIBE v2<ref type="bibr" target="#b52">(50)</ref>. These groups follow the labels as reported and are not a mutually exclusive taxonomy.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_8"><head>Figure 7 .</head><label>7</label><figDesc>Figure 7. Architecture classification of the 37 fMRI foundation models. Models were grouped into Transformerbased (29 models, 78.4%), GNN-based (four, 10.8%), Mamba-based (two, 5.4%) and CNN-based (two, 5.4%) families, plus an Other category (MnemoDyn, 2.7%), which uses a wavelet-parameterized operator without attention. Transformer-based models were further grouped into seven subgroups: Standard/Sequence, Vision, Graph, Diffusion (DiT), Mixture-of-Experts, Distance-Biased, and Multi-component Transformer/LLM. Families were not mutually exclusive: BrainSymphony combines Transformer and CNN components, so family counts sum to 38 and percentages use 37 as the denominator.</figDesc><graphic coords="19,54.00,54.00,510.27,219.70" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_9"><head>( 22 )</head><label>22</label><figDesc>), hypergraphs (HGFM<ref type="bibr" target="#b26">(24)</ref>), individual-and population-level relationships (MLGSL (32)), or static and dynamic functional representations (STPTF (37)).Other designs adapted the input representation: cortical flat maps in CortexMAE<ref type="bibr" target="#b41">(39)</ref>, adaptive patches in Omni-fMRI<ref type="bibr" target="#b48">(46)</ref>, cortical alignment and temporal patching in Brain Harmony (13), gradient positioning and spatiotemporal masking in Brain-JEPA<ref type="bibr" target="#b28">(26)</ref>, and semantic tokens in Brain-Semantoks<ref type="bibr" target="#b45">(43)</ref>.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_10"><head>Figure 8 .</head><label>8</label><figDesc>Figure8. Zero-shot and few-shot evaluation in fMRI foundation models. Of the 37 models, 11 reported zeroshot evaluation only, four few-shot only, three both, and 19 (51.4%) neither.</figDesc><graphic coords="21,54.00,54.00,506.79,265.55" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_11"><head>Figure 10 . 9 .</head><label>109</label><figDesc>Figure 10. Distribution of the 73 model-category assignments in Figure 9. Categories run clockwise from the top in order C1 to C8, with codes and colors matching Figure 9; the bold line separates non-clinical (C1-C3) from clinical (C4-C8) categories. C3 accounts for 25 assignments (34.2%), C4 for 24 (32.9%) and C2 for 13 (17.8%), together 62 of 73 (84.9%). Percentages use assignments, not the 37 models, as the denominator and may not sum to 100% because of rounding.</figDesc><graphic coords="23,169.45,54.00,273.10,359.99" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_12"><figDesc>) evaluate severity, susceptibility/risk, prognostic, and predictive tasks; (2) use shared benchmarks with common probes and training-from-scratch and simple-connectivity baselines (39); (3) test site and acquisition effects and report pretraining-evaluation overlap<ref type="bibr" target="#b66">(63,</ref><ref type="bibr" target="#b68">64)</ref>; (4) report unique participants, modality-specific totals, and absolute labeled sample sizes; and (5) group objectives by learning target while preserving original labels.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_0"><head>Table 1 . Foundation models using fMRI during training and identified through June 30, 2026.</head><label>1</label><figDesc>Rows follow the recorded dates (submission, release, or publication, which are not equivalent events); dates do not identify the version used for every extracted characteristic. Numbered citations identify model reports, and links give access to reports and code. Neuroimaging data are distinguished from other inputs such as language and audiovisual stimuli. Abbreviations: UfMRI, unimodal fMRI (neuroimaging measurements; non-imaging information such as text or demographics is not excluded); sMRI, structural MRI;</figDesc><table><row><cell>dMRI, diffusion MRI; EEG, electroencephalography; MEG, magnetoencephalography; FC, functional connectivity; BOLD, blood-</cell></row><row><cell>oxygen-level-dependent.</cell></row></table></figure>
+		</body>
+		<back>
+
+			<div type="acknowledgement">
+<div><p>Acknowledgements Claude Opus 5 and Codex Sol 6 (OpenAI), and <rs type="person">Kimi Code</rs> (Moonshot AI) were used under author direction. The electronic database searches, screening decisions and primary data extraction were performed by the authors. Generative AI was used to identify candidate background and dataset sources outside the systematic search; assemble and verify reference entries against publisher, DOI, arXiv and PubMed records; edit language and restructure the manuscript; check consistency across text, tables and captions; and assist code-based figure revision. Figures were drawn from extracted data rather than generated as synthetic scientific imagery. AI systems are not authors; the human authors retain responsibility for all data, analyses, conclusions, and the final manuscript.</p></div>
+			</div>
+			<div type="funding">
+<div><head>Funding</head><p>This systematic review received no dedicated project funding. Individual authors' contributions may have been supported by their respective institutional and research funding sources, as acknowledged below. <rs type="person">Albert Montillo</rs>'s contribution was supported in part by the <rs type="funder">NIH-NIGMS</rs> [<rs type="grantNumber">R01GM144486</rs>], the <rs type="funder">NIH-NIA</rs> [<rs type="grantNumber">P30AG092752</rs>], the <rs type="funder">NIH-NIA</rs> [<rs type="grantNumber">R01AG085279</rs>], and the <rs type="funder">Lyda Hill Foundation</rs>.</p></div>
+			</div>
+			<listOrg type="funding">
+				<org type="funding" xml:id="_43pfCRq">
+					<idno type="grant-number">R01GM144486</idno>
+				</org>
+				<org type="funding" xml:id="_zDN2xeA">
+					<idno type="grant-number">P30AG092752</idno>
+				</org>
+				<org type="funding" xml:id="_R8NGWGm">
+					<idno type="grant-number">R01AG085279</idno>
+				</org>
+			</listOrg>
+
+			<div type="availability">
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>NeuroGenis product or model is evaluated in this review. The remaining authors declare no competing interests.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Data availability statement</head><p>This review used information reported in the articles and preprints listed in Table <ref type="table">1</ref> and the references.</p><p>No new participant-level data were generated or analyzed. All review-derived extraction data are supplied in Supplementary Tables <ref type="table">S1-S5</ref>. Supplementary File S3 reproduces the OpenReview search, and the screening log documents study selection.</p></div>
+			</div>
+
+
+			<div type="conflict">
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Competing interests</head><p>M.Z. is the founder of NeuroGenis Inc., Toronto, Canada, a company working on building brain foundation models. K.N.M. is affiliated with NeuroGenis Inc. NeuroGenis Inc. had no role in the design of the review, the search strategy, screening, data extraction, analysis, or the decision to submit for publication, and no</p></div>
+			</div>
+
+
+			<div type="contribution">
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Author contributions</head><p>Author contributions are described using the CRediT taxonomy. Author initials are KNM, Katayoun Niki Maleki; MZ, Marzieh Zare; KV, Krishnendu Vyas; AS, Anujit Saha; AP, Aref Pariz; BPT, Binu P. Thomas; CD, Connor Dalby; AD, Austin Dibble; MS, Michele Svanera; ARM, Arkajyoti Mitra; MIH, Md Imtiaz Hossain; AM, Albert Montillo; and HE, Hamed Ekhtiari. Conceptualization: all authors. Methodology, covering the protocol, eligibility criteria and search strategy: HE, KNM, MZ, AM. Investigation, covering searching, screening and full-text assessment: KNM, MZ. Data curation, covering extraction, coding and adjudication of disagreements: HE, KNM, MZ. Formal analysis, covering category assignment and counting: HE, KNM, MZ, AM. Visualization: HE, KNM, MZ. Writing, original draft: HE, KNM, MZ, AM.</p><p>Writing, review and editing: all authors. Supervision: HE, AM, BPT. Project administration: HE, KNM, MZ. HE, KNM, MZ and AM are the guarantors, have access to all data, and accept full responsibility for the work and the decision to publish. All named authors have approved the final manuscript and agree to be accountable for its content.</p></div>
+			</div>
+
+			<div type="annex">
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Model and reference</head><p>Recorded date Neuroimaging data and training role Article and code links fMRI-LM (42) 24 Nov 2025 UfMRI <ref type="url" target="https://openaccess.thecvf.com/content/CVPR2026/html/Wei_fMRI-LM_Towards_a_Universal_Foundation_Model_for_Language-Aligned_fMRI_Understanding_CVPR_2026_paper.html">Primary report</ref>  <ref type="url" target="https://arxiv.org/abs/2511.21760">Earlier/source record</ref>  <ref type="url" target="https://github.com/yuxiangwei0808/fMRI-LM">Code</ref> Brain-Semantoks (43) 12 Dec 2025 UfMRI <ref type="url" target="https://arxiv.org/abs/2512.11582v2">Primary report</ref>  <ref type="url" target="https://arxiv.org/abs/2512.11582">Earlier/source record</ref>  <ref type="url" target="https://github.com/SamGijsen/Brain-Semantoks">Code</ref> GenBrain (44) 20 Dec 2025 Multimodal: fMRI, MRI, dMRI <ref type="url" target="https://www.medrxiv.org/content/10.64898/2025.12.19.25342614v1">Primary report</ref>  <ref type="url" target="https://github.com/real-JohnYoung/GenBrain-A-Generative-Foundation-Model-of-Multimodal-Brain-Imaging">Code</ref> SLIM-Brain (45) 26 Dec 2025 UfMRI <ref type="url" target="https://arxiv.org/abs/2512.21881v3">Primary report</ref>  <ref type="url" target="https://arxiv.org/abs/2512.21881">Earlier/source record</ref>  <ref type="url" target="https://github.com/OneMore1/SLIM-Brain2026">Code</ref> Omni-fMRI (46) 30 Jan 2026 UfMRI <ref type="url" target="https://arxiv.org/abs/2601.23090v1">Primary report</ref>  <ref type="url" target="https://arxiv.org/abs/2601.23090GitHub:">Earlier/source record</ref>  <ref type="url" target="https://github.com/OneMore1/Omni-fMRI">Code</ref> Brain-OF (14) 26 Feb 2026 Multimodal: fMRI, EEG, MEG <ref type="url" target="https://arxiv.org/abs/2602.23410v3">Primary report</ref>  <ref type="url" target="https://arxiv.org/abs/2602.23410">Earlier/source record</ref> MV-BrainFM (47) 20 Mar 2026 UfMRI <ref type="url" target="https://arxiv.org/abs/2603.20348v1">Primary report</ref>  <ref type="url" target="https://arxiv.org/abs/2603.20348">Earlier/source record</ref>  <ref type="url" target="https://github.com/AngusMonroe/MV-BrainFM">Code</ref> Foundation Virtual Brain (FVB) (48) 31 Mar 2026 UfMRI <ref type="url" target="https://arxiv.org/abs/2603.29176v1">Primary report</ref>  <ref type="url" target="https://arxiv.org/abs/2603.29176">Earlier/source record</ref> Brain-DiT (49) 14 Apr 2026 UfMRI <ref type="url" target="https://arxiv.org/abs/2604.12683v2">Primary report</ref>  <ref type="url" target="https://arxiv.org/abs/2604.12683">Earlier/source record</ref>  <ref type="url" target="https://github.com/REDMAO4869/Brain-DiT">Code</ref> TRIBE v2 (50) 05 May 2026 fMRI targets; audiovisual and language inputs <ref type="url" target="https://arxiv.org/abs/2605.04326v1">Primary report</ref>  <ref type="url" target="https://arxiv.org/abs/2605.04326">Earlier/source record</ref>  <ref type="url" target="https://github.com/facebookresearch/tribev2">Code</ref> </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2.">Development of fMRI foundation models</head><p>Recorded model dates ranged from BrainLM in September 2023 <ref type="bibr" target="#b8">(9)</ref> through May 2026 (Table <ref type="table">1</ref>;</p><p>Figure <ref type="figure">3</ref>). Three models were recorded in 2023, seven in 2024, 21 in 2025, and six through June 30, 2026, giving cumulative totals of 3, 10, 31, and 37. These dates mix submission, receipt, and publication events and therefore do not measure publication growth directly.</p><p>Multimodal approaches included FM-APP's fMRI-to-sMRI knowledge transfer (10), BFM's EEG and resting-state fMRI (11), BrainSymphony's fMRI and dMRI-derived structural connectivity (12), and Brain-OF's fMRI, EEG, and MEG <ref type="bibr" target="#b13">(14)</ref>. Functional acquisition also varied; BrainSF used both resting-state and stimulus-related fMRI <ref type="bibr" target="#b27">(25)</ref>.</p><p>Non-clinical applications were reported for 31 models (83.8%) and clinical applications for 27 (73.0%); 21 (56.8%) contributed to both. These frequencies describe application coverage, not comparative performance or validation strength. </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Ethical statement</head><p>This review analyzed published articles and preprints. No new participants were recruited and no individuallevel participant data were collected or analyzed.</p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_13"><head>Figure 9 .</head><label>9</label><figDesc>Downstream application categories reported across the 37 included models. Each dot is one model-category assignment, counted once per model and category; the right column gives categories per model and the bottom row gives models per category (73 assignments across eight categories). C1-C3 are non-clinical and C4-C8 clinical, with colors matching Figure10. Blank cells mean no assignment was recorded, not inability to perform a task. Coverage does not measure performance or establish clinical utility.</figDesc></figure>
+			</div>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct status="extracted" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Functional neuroimaging as a catalyst for integrated neuroscience</title>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">S</forename><surname>Finn</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">A</forename><surname>Poldrack</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">M</forename><surname>Shine</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/s41586-023-06670-9</idno>
+		<idno type="PMID">37938706</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Nature</title>
+		<imprint>
+			<biblScope unit="volume">623</biblScope>
+			<biblScope unit="issue">7986</biblScope>
+			<biblScope unit="page" from="263" to="273" />
+			<date type="published" when="2023-11">2023 Nov</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b1">
+	<analytic>
+		<title level="a" type="main">Brain magnetic resonance imaging with contrast dependent on blood oxygenation</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Ogawa</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><forename type="middle">M</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">R</forename><surname>Kay</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">W</forename><surname>Tank</surname></persName>
+		</author>
+		<idno type="DOI">10.1073/pnas.87.24.9868</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Proc Natl Acad Sci U S A</title>
+		<imprint>
+			<biblScope unit="volume">87</biblScope>
+			<biblScope unit="issue">24</biblScope>
+			<biblScope unit="page" from="9868" to="9872" />
+			<date type="published" when="1990">1990</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b2">
+	<analytic>
+		<title level="a" type="main">Functional connectivity in the motor cortex of resting human brain using echo-planar MRI</title>
+		<author>
+			<persName><forename type="first">B</forename><surname>Biswal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><forename type="middle">Z</forename><surname>Yetkin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><forename type="middle">M</forename><surname>Haughton</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">S</forename><surname>Hyde</surname></persName>
+		</author>
+		<idno type="DOI">10.1002/mrm.1910340409</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Magn Reson Med</title>
+		<imprint>
+			<biblScope unit="volume">34</biblScope>
+			<biblScope unit="issue">4</biblScope>
+			<biblScope unit="page" from="537" to="541" />
+			<date type="published" when="1995">1995</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b3">
+	<analytic>
+		<title level="a" type="main">3D masked autoencoder with spatiotemporal transformer for modeling of 4D fMRI data</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Gao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Ge</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Qiang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Zhao</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.media.2025.103861</idno>
+		<idno type="PMID">41197226</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Med Image Anal</title>
+		<imprint>
+			<biblScope unit="volume">107</biblScope>
+			<biblScope unit="page">103861</biblScope>
+			<date type="published" when="2026-01">2026 Jan</date>
+		</imprint>
+	</monogr>
+	<note>Pt B</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">Towards a general-purpose foundation model for functional MRI analysis</title>
+		<author>
+			<persName><forename type="first">C</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Jiang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Peng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">B</forename><surname>Bang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Zhao</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/s41551-026-01666-y</idno>
+		<ptr target="https://www.nature.com/articles/s41551-026-01666-y" />
+	</analytic>
+	<monogr>
+		<title level="j">Nat Biomed Eng</title>
+		<imprint>
+			<date type="published" when="2026-04-23">2026 Apr 23. 2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b5">
+	<monogr>
+		<title level="m" type="main">On the Opportunities and Risks of Foundation Models</title>
+		<author>
+			<persName><forename type="first">R</forename><surname>Bommasani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">A</forename><surname>Hudson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Adeli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Altman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Arora</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Arx S Von</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2108.07258</idno>
+		<ptr target="http://arxiv.org/abs/2108.07258" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b6">
+	<analytic>
+		<title level="a" type="main">Deep learning</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Lecun</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Bengio</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Hinton</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/nature14539</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Nature</title>
+		<imprint>
+			<biblScope unit="volume">521</biblScope>
+			<biblScope unit="issue">7553</biblScope>
+			<biblScope unit="page" from="436" to="444" />
+			<date type="published" when="2015-05">2015 May</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b7">
+	<analytic>
+		<title level="a" type="main">Deep learning encodes robust discriminative neuroimaging representations to outperform standard machine learning</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Abrol</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Fu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Salman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Silva</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Du</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Plis</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/s41467-020-20655-6</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Nat Commun</title>
+		<imprint>
+			<biblScope unit="volume">12</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page">353</biblScope>
+			<date type="published" when="2021-01-13">2021 Jan 13</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b8">
+	<analytic>
+		<title level="a" type="main">BrainLM: A foundation model for brain activity recordings</title>
+		<author>
+			<persName><forename type="first">Ortega</forename><surname>Caro</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>De Oliveira Fonseca</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">H</forename><surname>Rizvi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Rosati</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Averill</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Cross</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename></persName>
+		</author>
+		<ptr target="https://proceedings.iclr.cc/paper_files/paper/2024/hash/029" />
+	</analytic>
+	<monogr>
+		<title level="m">International Conference on Learning Representations</title>
+		<imprint>
+			<date type="published" when="2024">2024. 2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet ce70401321de3808b3ac39e1ab167-Abstract-Conference.html</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b9">
+	<analytic>
+		<title level="a" type="main">FM-APP: Foundation Model for Any Phenotype Prediction via fMRI to sMRI Knowledge Transfer</title>
+		<author>
+			<persName><forename type="first">Z</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Han</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Zhang</surname></persName>
+		</author>
+		<idno type="DOI">10.1109/TMI.2024.3506734</idno>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Transactions on Medical Imaging</title>
+		<imprint>
+			<biblScope unit="volume">44</biblScope>
+			<biblScope unit="issue">10</biblScope>
+			<biblScope unit="page" from="4010" to="4022" />
+			<date type="published" when="2025-10">2025 Oct</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b10">
+	<analytic>
+		<title level="a" type="main">General-Purpose Brain Foundation Models for Time-Series Neuroimaging Data</title>
+		<author>
+			<persName><forename type="first">Mjd</forename><surname>Bayazi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Ghonia</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Riachi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Aristimunha</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Khorasani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">R</forename><surname>Arefin</surname></persName>
+		</author>
+		<ptr target="https://openreview.net/forum?id=HwDQH0r37I" />
+	</analytic>
+	<monogr>
+		<title level="m">NeurIPS 2024 Workshop on Time Series in the Age of Large Models (TSALM)</title>
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b11">
+	<monogr>
+		<title level="m" type="main">A parameter-efficient multimodal foundation model for brain dynamics with limited data</title>
+		<author>
+			<persName><forename type="first">M</forename><surname>Khajehnejad</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Habibollahi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Stoliker</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Razi</forename><forename type="middle">A</forename><surname>Brainsymphony</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2506.18314</idno>
+		<ptr target="http://arxiv.org/abs/2506" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21. 18314</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b12">
+	<monogr>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Dong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jsx</forename><surname>Chong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Dehestani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Teng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Lin</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2509.24693</idno>
+		<ptr target="http://arxiv.org/abs/2509.24693" />
+		<title level="m">A Multimodal Foundation Model Unifying Morphology and Function into 1D Tokens</title>
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b13">
+	<monogr>
+		<title level="m" type="main">Brain-OF: An Omnifunctional Foundation Model for fMRI, EEG and MEG</title>
+		<author>
+			<persName><forename type="first">H</forename><surname>Guo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Bi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Abdellatif</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Galbenus</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">N</forename><surname>Shah</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Morrison</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2602.23410</idno>
+		<ptr target="http://arxiv.org/abs/2602.23410" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b14">
+	<analytic>
+		<title level="a" type="main">Foundation models for brain imaging: A systematic review</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Ghamizi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Kanli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Deng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><surname>Palissot</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Perquin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">O</forename><surname>Keunen</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.neuroimage.2026.121877</idno>
+	</analytic>
+	<monogr>
+		<title level="j">NeuroImage</title>
+		<imprint>
+			<date type="published" when="2026">2026</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b15">
+	<analytic>
+		<title level="a" type="main">Large-scale AI and foundation models for neuroscience: A comprehensive review</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Huang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Bernardo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">E</forename><surname>Ding</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Michael</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Wang</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Meta-Radiology</title>
+		<imprint>
+			<biblScope unit="volume">4</biblScope>
+			<biblScope unit="page">100224</biblScope>
+			<date type="published" when="2026-09">2026 Sep. 2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b16">
+	<monogr>
+		<title/>
+		<idno type="DOI">10.1016/j.metrad.2026.100224</idno>
+		<ptr target="https://www.sciencedirect.com/science/article/pii/S2950162826000202" />
+		<imprint/>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b17">
+	<monogr>
+		<title level="m" type="main">Representation, Alignment, and Generation: A Comprehensive Survey of Foundation Models for Non-Invasive Brain Decoding. bioRxiv [Internet]. 2026 [cited</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Cai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Ford</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Cui</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Zhang</surname></persName>
+		</author>
+		<idno type="DOI">10.64898/2025.11.30.691403v2</idno>
+		<idno>doi:10.64898/2025.11.30.691403</idno>
+		<ptr target="https://www.biorxiv.org/content/10.64898/2025.11.30.691403v2" />
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b18">
+	<monogr>
+		<title level="m" type="main">Transformers for fMRI analysis: from spatiotemporal modeling to brain foundation models. Front Neuroinform</title>
+		<author>
+			<persName><forename type="first">X</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Wang</surname></persName>
+		</author>
+		<idno type="DOI">10.3389/fninf.2026.1869687</idno>
+		<imprint>
+			<date type="published" when="1920">2026 Oct 7;20</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b19">
+	<analytic>
+		<title/>
+		<author>
+			<persName><forename type="first">Fda-Nih</forename><surname>Biomarker</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Working</forename><surname>Group</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Glossary</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">BEST (Biomarkers, EndpointS, and other Tools) Resource</title>
+		<imprint/>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b20">
+	<monogr>
+		<title level="m">Silver Spring (MD): Food and Drug Administration</title>
+		<imprint/>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b21">
+	<monogr>
+		<title/>
+		<author>
+			<persName><forename type="first">(</forename><surname>Bethesda</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Md)</surname></persName>
+		</author>
+		<ptr target="https://www.ncbi.nlm.nih.gov/books/NBK338448/" />
+		<imprint>
+			<date type="published" when="2016">2016. 2021 Nov 29. 2026 Nov 24</date>
+			<publisher>National Institutes of Health</publisher>
+		</imprint>
+	</monogr>
+	<note>updated</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b22">
+	<analytic>
+		<title level="a" type="main">The PRISMA 2020 statement: an updated guideline for reporting systematic reviews</title>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">J</forename><surname>Page</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">E</forename><surname>Mckenzie</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><forename type="middle">M</forename><surname>Bossuyt</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Boutron</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><forename type="middle">C</forename><surname>Hoffmann</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">D</forename><surname>Mulrow</surname></persName>
+		</author>
+		<idno type="DOI">10.1136/bmj.n71</idno>
+	</analytic>
+	<monogr>
+		<title level="j">BMJ</title>
+		<imprint>
+			<biblScope unit="volume">372</biblScope>
+			<biblScope unit="page">71</biblScope>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b23">
+	<monogr>
+		<title level="m" type="main">A Large-scale fMRI Pretrained Transformer Encoder for Multi-Subject Brain Activity Decoding</title>
+		<author>
+			<persName><forename type="first">X</forename><surname>Qian</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Huo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Feng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Fu</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Fmri-Pte</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2311.00342</idno>
+		<ptr target="http://arxiv.org/abs/2311.00342" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b24">
+	<monogr>
+		<title level="m" type="main">Meta Transfer of Self-Supervised Knowledge: Foundation Model in Action for Post-Traumatic Epilepsy Prediction</title>
+		<author>
+			<persName><forename type="first">W</forename><surname>Cui</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Akrami</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Zhao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">A</forename><surname>Joshi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">M</forename><surname>Leahy</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2312.14204</idno>
+		<ptr target="http://arxiv.org/abs/2312.14204" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b25">
+	<analytic>
+		<title level="a" type="main">Advancing Brain Network Analysis for Diagnosis With Large-Scale Self-Supervised Learning</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Ye</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Su</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Chang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Chen</surname></persName>
+		</author>
+		<idno type="DOI">10.1109/TMI.2024.3414476</idno>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Transactions on Medical Imaging</title>
+		<imprint>
+			<biblScope unit="volume">43</biblScope>
+			<biblScope unit="issue">11</biblScope>
+			<biblScope unit="page" from="4004" to="4016" />
+			<date type="published" when="2024-11">2024 Nov</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b26">
+	<analytic>
+		<title level="a" type="main">Hypergraph Foundation Model for Brain Disease Diagnosis</title>
+		<author>
+			<persName><forename type="first">X</forename><surname>Han</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Xue</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Feng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Feng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Du</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Shi</surname></persName>
+		</author>
+		<idno type="DOI">10.1109/TNNLS.2025.3554755PubMed</idno>
+		<idno type="PMID">40244841</idno>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Trans Neural Netw Learn Syst</title>
+		<imprint>
+			<biblScope unit="volume">36</biblScope>
+			<biblScope unit="issue">10</biblScope>
+			<biblScope unit="page" from="17702" to="17716" />
+			<date type="published" when="2025-10">2025 Oct</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b27">
+	<monogr>
+		<author>
+			<persName><forename type="first">L</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Jiang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Hu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Brainsf</surname></persName>
+		</author>
+		<ptr target="https://openreview.net/forum?id=SDG0EBoqpp" />
+		<title level="m">A Foundation Model for Whole Brain Functional Signals Forecasting</title>
+		<imprint>
+			<date type="published" when="2024-10-04">2024 Oct 4. 2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b28">
+	<monogr>
+		<title level="m" type="main">Brain-JEPA: Brain Dynamics Foundation Model with Gradient Positioning and Spatiotemporal Masking</title>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Dong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><forename type="middle">T</forename><surname>Nguyen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Jsx</forename><surname>Chong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Ji</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2409.19407</idno>
+		<ptr target="http://arxiv.org/abs/2409" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21. 19407</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b29">
+	<analytic>
+		<title level="a" type="main">A Foundational fMRI Model for Representing Continuous Brain States</title>
+		<author>
+			<persName><forename type="first">L</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Guo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Yuan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Han</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Hu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Zhang</surname></persName>
+		</author>
+		<idno type="DOI">10.1109/JBHI.2025.3569627</idno>
+	</analytic>
+	<monogr>
+		<title level="j">IEEE Journal of Biomedical and Health Informatics</title>
+		<imprint>
+			<biblScope unit="volume">29</biblScope>
+			<biblScope unit="issue">11</biblScope>
+			<biblScope unit="page" from="8361" to="8373" />
+			<date type="published" when="2025-11">2025 Nov</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b30">
+	<monogr>
+		<title level="m" type="main">A Foundational Brain Dynamics Model via Stochastic Optimal Control</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Park</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Park</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">B</forename><surname>Bang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Choi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Chung</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><forename type="middle">H</forename><surname>Kim</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2502.04892</idno>
+		<ptr target="http://arxiv.org/abs/2502.04892" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b31">
+	<analytic>
+		<title level="a" type="main">A graph transformer-based foundation model for brain functional connectivity network</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><forename type="middle">D</forename><surname>Calhoun</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><forename type="middle">D</forename><surname>Pearlson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Kochunov</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Tgm</forename><surname>Van Erp</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Du</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.patcog.2025.111988</idno>
+		<idno type="PMID">40688537</idno>
+		<idno type="PMCID">PMC12273859</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Pattern Recognit</title>
+		<imprint>
+			<biblScope unit="volume">169</biblScope>
+			<biblScope unit="page">111988</biblScope>
+			<date type="published" when="2026-01">2026 Jan</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b32">
+	<analytic>
+		<title level="a" type="main">Self-Supervised Transformer-Based Foundation Model for functional Magnetic resonance Imaging</title>
+		<author>
+			<persName><forename type="first">M</forename><surname>Ferrante</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Iervese</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Astolfi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Toschi</surname></persName>
+		</author>
+		<idno type="DOI">10.1109/EMBC58623.2025.11254125PubMed</idno>
+		<idno type="PMID">41336327</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Annu Int Conf IEEE Eng Med Biol Soc</title>
+		<imprint>
+			<biblScope unit="volume">2025</biblScope>
+			<biblScope unit="page" from="1" to="6" />
+			<date type="published" when="2025-07">2025 Jul</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b33">
+	<monogr>
+		<title level="m" type="main">A Brain Graph Foundation Model: Pre-Training and Prompt-Tuning across Broad Atlases and Disorders</title>
+		<author>
+			<persName><forename type="first">X</forename><surname>Wei</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Zhao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Jiao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Zhang</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2506.02044</idno>
+		<ptr target="http://arxiv.org/abs/2506.02044" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b34">
+	<analytic>
+		<title level="a" type="main">Multi-level graph self-supervised learning for multi-modal medical corpus construction</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Feng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Xue</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Jiang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Tian</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.patcog.2025.112113</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Pattern Recognition</title>
+		<imprint>
+			<biblScope unit="volume">171</biblScope>
+			<biblScope unit="page">112113</biblScope>
+			<date type="published" when="2026-03-01">2026 Mar 1</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b35">
+	<analytic>
+		<title level="a" type="main">SwiFT V2: Towards Large-scale Foundation Model for Functional MRI</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Choi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Kwon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Yoo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Cha</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Conference on Cognitive Computational Neuroscience (CCN)</title>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b36">
+	<analytic>
+		<title level="a" type="main">Cognition Joint Embedding via Mixture-of-Expert Towards Robust Brain Foundation Model</title>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Wei</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Dan</forename><forename type="middle">T</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Brainmoe</surname></persName>
+		</author>
+		<ptr target="https://openreview.net/forum?id=05cVmYJJnb" />
+	</analytic>
+	<monogr>
+		<title level="m">Advances in Neural Information Processing Systems</title>
+		<imprint>
+			<date type="published" when="2025">NeurIPS 2025. 2026 Nov 24</date>
+			<biblScope unit="volume">38</biblScope>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b37">
+	<analytic>
+		<title level="a" type="main">Learning Resting State Dynamics from 40K fMRI Sequences</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Pal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><surname>Luong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Dan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Davidson</surname></persName>
+		</author>
+		<ptr target="https://openreview.net/forum?id=zexMILcQOV" />
+	</analytic>
+	<monogr>
+		<title level="m">International Conference on Learning Representations (ICLR)</title>
+		<imprint>
+			<date type="published" when="2026-11-16">2026. 2026 Nov 16</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b38">
+	<monogr>
+		<title level="m" type="main">PI-FC: Pre-training Individual-specific Functional Connectome through State-invariant Contrastive Learning [Internet]. bioRxiv; 2025 [cited</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Peng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Tian</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Huang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Xian</surname></persName>
+		</author>
+		<idno type="DOI">10.1101/2025.09.21.677570v1</idno>
+		<idno>doi:10.1101/2025.09.21.677570</idno>
+		<ptr target="https://www.biorxiv.org/content/10.1101/2025.09.21.677570v1" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b39">
+	<analytic>
+		<title level="a" type="main">Spatio-Temporal Pre-Trained Foundation Model for Neural Decoding with Fine-Grained Optimization</title>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Zhu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Bai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Q</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X ;</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">C</forename><surname>Gee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">C</forename><surname>Alexander</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Hong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">E</forename><surname>Iglesias</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">H</forename><surname>Sudre</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Venkataraman</surname></persName>
+		</author>
+		<idno type="DOI">10.1007/978-3-032-04947-6_58</idno>
+	</analytic>
+	<monogr>
+		<title level="m">Medical Image Computing and Computer Assisted Intervention -MICCAI 2025</title>
+		<meeting><address><addrLine>Cham</addrLine></address></meeting>
+		<imprint>
+			<publisher>Springer Nature Switzerland</publisher>
+			<date type="published" when="2026">2026</date>
+			<biblScope unit="page" from="609" to="618" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b40">
+	<analytic>
+		<title level="a" type="main">A State-Space Foundation Model for Functional MRI</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Choi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">K</forename><surname>Park</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Kwon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Yoo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Cha</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Neuromamba</surname></persName>
+		</author>
+		<ptr target="https://openreview.net/forum?id=kftg4lmQi8" />
+	</analytic>
+	<monogr>
+		<title level="m">NeurIPS 2025 Workshop on Foundation Models for the Brain and Body</title>
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b41">
+	<monogr>
+		<title level="m" type="main">Scaling Vision Transformers for Functional MRI with Flat Maps</title>
+		<author>
+			<persName><forename type="first">C</forename><surname>Lane</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Tripathy</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">K</forename><surname>Murali</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">S</forename><surname>Grandhi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Ssz</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Gijsen</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2510.13768</idno>
+		<ptr target="http://arxiv.org/abs/2510.13768" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b42">
+	<analytic>
+		<title level="a" type="main">Large Connectome Model: An fMRI Foundation Model of Brain Connectomes Empowered by Brain-Environment Interaction in Multitask Learning Landscape</title>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Wei</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Dan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Wu</surname></persName>
+		</author>
+		<idno type="DOI">10.1609/aaai.v40i3.37198</idno>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the AAAI Conference on Artificial Intelligence</title>
+		<meeting>the AAAI Conference on Artificial Intelligence</meeting>
+		<imprint>
+			<date type="published" when="2026-03-14">2026 Mar 14</date>
+			<biblScope unit="volume">40</biblScope>
+			<biblScope unit="page" from="2155" to="2163" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b43">
+	<monogr>
+		<title level="m" type="main">BrainCSD: A Hierarchical Consistency-Driven MoE Foundation Model for Unified Connectome Synthesis and Multitask Brain Trait Prediction</title>
+		<author>
+			<persName><forename type="first">X</forename><surname>Shen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Zhong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Song</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Zhao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Li</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2511.05630</idno>
+		<ptr target="http://arxiv.org/abs/2511.05630" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b44">
+	<monogr>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Wei</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Xiao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Qian</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Wang</forename><forename type="middle">T</forename><surname>Calhoun</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><forename type="middle">D</forename><surname>Fmri-Lm</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2511.21760</idno>
+		<ptr target="http://arxiv.org/abs/2511.21760" />
+		<title level="m">Towards a Universal Foundation Model for Language-Aligned fMRI Understanding</title>
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b45">
+	<monogr>
+		<title level="m" type="main">Learning Semantic Tokens of Brain Dynamics with a Self-Distilled Foundation Model</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Gijsen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">A</forename><surname>Schulz</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Ritter</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Brain-Semantoks</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2512.11582</idno>
+		<ptr target="http://arxiv.org/abs/2512.11582" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b46">
+	<monogr>
+		<author>
+			<persName><forename type="first">C</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Feng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">F</forename><surname>Beckmann</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">M</forename><surname>Smith</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Gong</forename><forename type="middle">W</forename><surname>Genbrain</surname></persName>
+		</author>
+		<idno type="DOI">10.64898/2025.12.19.25342614v1</idno>
+		<idno>doi:10.64898/2025.12.19.25342614</idno>
+		<ptr target="https://www.medrxiv.org/content/10.64898/2025.12.19.25342614v1" />
+		<title level="m">A Generative Foundation Model of Multimodal Brain Imaging</title>
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b47">
+	<monogr>
+		<title level="m" type="main">SLIM-Brain: A Data-and Training-Efficient Foundation Model for fMRI Data Analysis</title>
+		<author>
+			<persName><forename type="first">M</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Xia</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Ye</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Peng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Feng</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2512.21881</idno>
+		<ptr target="http://arxiv.org/abs/2512.21881" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b48">
+	<monogr>
+		<author>
+			<persName><forename type="first">M</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Ye</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Xia</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Pan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Xu</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2601.23090</idno>
+		<ptr target="http://arxiv.org/abs/2601" />
+		<title level="m">Omni-fMRI: A Universal Atlas-Free fMRI Foundation Model</title>
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21. 23090</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b49">
+	<monogr>
+		<title level="m" type="main">Toward a Multi-View Brain Network Foundation Model: Cross-View Consistency Learning Across Arbitrary Atlases</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Xu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Ma</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Q</forename><surname>Lin</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2603.20348</idno>
+		<ptr target="http://arxiv.org/abs/2603" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21. 20348</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b50">
+	<monogr>
+		<title level="m" type="main">Predicting Neuromodulation Outcome for Parkinson&apos;s Disease with Generative Virtual Brain Model</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Du</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Bai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Xiao</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2603.29176</idno>
+		<ptr target="http://arxiv.org/abs/2603.29176" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b51">
+	<monogr>
+		<author>
+			<persName><forename type="first">J</forename><surname>Xia</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Ye</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Pan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Shen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Q</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Brain-Dit</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2604.12683</idno>
+		<ptr target="http://arxiv.org/abs/2604.12683" />
+		<title level="m">A Universal Multi-state fMRI Foundation Model with Metadata-Conditioned Pretraining</title>
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b52">
+	<monogr>
+		<title level="m" type="main">A foundation model of vision, audition, and language for in-silico neuroscience</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Ascoli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Rapin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Benchetrit</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Brooks</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Begany</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Raugel</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2605.04326</idno>
+		<ptr target="http://arxiv.org/abs/2605.04326" />
+		<imprint>
+			<date type="published" when="2026-07-21">2026 Jul 21</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b53">
+	<analytic>
+		<title level="a" type="main">The WU-Minn Human Connectome Project: An Overview</title>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">C</forename><surname>Van Essen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">M</forename><surname>Smith</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">M</forename><surname>Barch</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Tej</forename><surname>Behrens</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Yacoub</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Ugurbil</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.neuroimage.2013.05.041</idno>
+		<idno type="PMID">23684880</idno>
+		<idno type="PMCID">PMC3724347</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Neuroimage</title>
+		<imprint>
+			<biblScope unit="volume">80</biblScope>
+			<biblScope unit="page" from="62" to="79" />
+			<date type="published" when="2013-10-15">2013 Oct 15</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b54">
+	<analytic>
+		<title level="a" type="main">Multimodal population brain imaging in the UK Biobank prospective epidemiological study</title>
+		<author>
+			<persName><forename type="first">K</forename><forename type="middle">L</forename><surname>Miller</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Alfaro-Almagro</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><forename type="middle">K</forename><surname>Bangerter</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">L</forename><surname>Thomas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Yacoub</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Xu</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/nn.4393</idno>
+		<idno type="PMID">27643430</idno>
+		<idno type="PMCID">PMC5086094</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Nat Neurosci</title>
+		<imprint>
+			<biblScope unit="volume">19</biblScope>
+			<biblScope unit="issue">11</biblScope>
+			<biblScope unit="page" from="1523" to="1536" />
+			<date type="published" when="2016-11">2016 Nov</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b55">
+	<analytic>
+		<title level="a" type="main">The Adolescent Brain Cognitive Development (ABCD) study: Imaging acquisition across 21 sites</title>
+		<author>
+			<persName><forename type="first">B</forename><forename type="middle">J</forename><surname>Casey</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Cannonier</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">I</forename><surname>Conley</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">O</forename><surname>Cohen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">M</forename><surname>Barch</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">M</forename><surname>Heitzeg</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.dcn.2018.03.001</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Dev Cogn Neurosci</title>
+		<imprint>
+			<biblScope unit="volume">32</biblScope>
+			<biblScope unit="page" from="43" to="54" />
+			<date type="published" when="2018-08">2018 Aug</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b56">
+	<analytic>
+		<title level="a" type="main">The autism brain imaging data exchange: towards a large-scale evaluation of the intrinsic brain architecture in autism</title>
+		<author>
+			<persName><forename type="first">Di</forename><surname>Martino</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Yan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">G</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Q</forename><surname>Denio</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Castellanos</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><forename type="middle">X</forename><surname>Alaerts</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename></persName>
+		</author>
+		<idno type="DOI">10.1038/mp.2013.78</idno>
+		<idno type="PMID">23774715</idno>
+		<idno type="PMCID">PMC4162310</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Mol Psychiatry</title>
+		<imprint>
+			<biblScope unit="volume">19</biblScope>
+			<biblScope unit="issue">6</biblScope>
+			<biblScope unit="page" from="659" to="667" />
+			<date type="published" when="2014-06">2014 Jun</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b57">
+	<analytic>
+		<title level="a" type="main">The Alzheimer&apos;s disease neuroimaging initiative</title>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">G</forename><surname>Mueller</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">W</forename><surname>Weiner</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">J</forename><surname>Thal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">C</forename><surname>Petersen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Jack</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Jagust</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.nic.2005.09.008</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Neuroimaging Clin N Am</title>
+		<imprint>
+			<biblScope unit="volume">15</biblScope>
+			<biblScope unit="issue">4</biblScope>
+			<biblScope unit="page" from="869" to="877" />
+			<date type="published" when="2005-11">2005 Nov</date>
+			<pubPlace>xi-xii</pubPlace>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b58">
+	<monogr>
+		<title/>
+		<author>
+			<persName><surname>Pubmed</surname></persName>
+		</author>
+		<idno type="PMID">16443497</idno>
+		<idno type="PMCID">PMC2376747</idno>
+		<imprint/>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b59">
+	<analytic>
+		<title level="a" type="main">The Parkinson Progression Marker Initiative (PPMI)</title>
+		<author>
+			<persName><forename type="first">K</forename><surname>Marek</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Jennings</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Lasch</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Siderowf</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Tanner</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Simuni</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.pneurobio.2011.09.005PubMed</idno>
+		<idno type="PMID">21930184</idno>
+	</analytic>
+	<monogr>
+		<title level="m">Progress in neurobiology</title>
+		<imprint>
+			<date type="published" when="2011-09-14">2011 Sep 14</date>
+			<biblScope unit="volume">95</biblScope>
+			<biblScope unit="page">629</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b60">
+	<monogr>
+		<title level="m" type="main">Masked Autoencoders Are Scalable Vision Learners</title>
+		<author>
+			<persName><forename type="first">K</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Xie</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Dollár</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Girshick</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2111.06377</idno>
+		<ptr target="http://arxiv.org/abs/2111.06377" />
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b61">
+	<monogr>
+		<title level="m" type="main">A Simple Framework for Contrastive Learning of Visual Representations</title>
+		<author>
+			<persName><forename type="first">T</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Kornblith</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Norouzi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Hinton</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2002.05709</idno>
+		<ptr target="http://arxiv.org/abs/2002.05709" />
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b62">
+	<monogr>
+		<title level="m" type="main">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</title>
+		<author>
+			<persName><forename type="first">M</forename><surname>Assran</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Q</forename><surname>Duval</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Misra</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Bojanowski</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Vincent</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Rabbat</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2301.08243</idno>
+		<ptr target="http://arxiv.org/abs/2301.08243" />
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b63">
+	<monogr>
+		<title level="m" type="main">Unsupervised Visual Representation Learning by Context Prediction</title>
+		<author>
+			<persName><forename type="first">C</forename><surname>Doersch</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Gupta</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">A</forename><surname>Efros</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.1505.05192</idno>
+		<ptr target="http://arxiv.org/abs/1505.05192" />
+		<imprint>
+			<date type="published" when="2016">2016. 2026 Nov 7</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b64">
+	<monogr>
+		<title level="m" type="main">Attention Is All You Need</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Vaswani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Shazeer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Parmar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Uszkoreit</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Jones</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">N</forename><surname>Gomez</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.1706.03762</idno>
+		<ptr target="http://arxiv.org/abs/1706.03762" />
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b65">
+	<monogr>
+		<author>
+			<persName><forename type="first">A</forename><surname>Gu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Dao</surname></persName>
+		</author>
+		<author>
+			<persName><surname>Mamba</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2312.00752</idno>
+		<ptr target="http://arxiv.org/abs/2312.00752" />
+		<title level="m">Linear-Time Sequence Modeling with Selective State Spaces</title>
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b66">
+	<monogr>
+		<title level="m" type="main">A comparative evaluation of structural MRI foundation models for age, sex, and body-mass index predictions</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Encin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Gilmore</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Rokem</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Dickie</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Glatard</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2026-11-24">2026. 2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b67">
+	<monogr>
+		<title/>
+		<idno type="DOI">10.64898/2026.05.15.725427</idno>
+		<idno>doi:10.64898/2026.05.15.725427</idno>
+		<ptr target="https://doi.org/10.64898/2026.05.15.725427" />
+		<imprint/>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b68">
+	<monogr>
+		<title level="m" type="main">Batch Effects In Brain Foundation Model Embeddings</title>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Tao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Baker</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Sarwate</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Panta</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Plis</surname></persName>
+		</author>
+		<idno type="DOI">10.48550/arXiv.2604.14441</idno>
+		<ptr target="https://arxiv.org/abs/2604.14441" />
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b69">
+	<analytic>
+		<title level="a" type="main">Foundation models in biomedical imaging: turning hype into reality</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Muneer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Hamdi</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/s41551-026-01762-z</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Nat Biomed Eng</title>
+		<imprint>
+			<date type="published" when="2026">2026</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b70">
+	<monogr>
+		<title/>
+		<author>
+			<persName><surname>Hcp Development -Connectome</surname></persName>
+		</author>
+		<ptr target="https://www.humanconnectome.org/study/hcp-lifespan-development/data-releases" />
+		<imprint>
+			<date type="published" when="2026-11-07">2026 Nov 7</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b71">
+	<monogr>
+		<ptr target="https://www.humanconnectome.org/study/hcp-young-adult/data-releases" />
+		<title level="m">HCP Young Adult -Connectome</title>
+		<imprint>
+			<date type="published" when="2026-11-07">2026 Nov 7</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b72">
+	<monogr>
+		<ptr target="https://www.humanconnectome.org/study/hcp-lifespan-aging/data-releases" />
+		<title level="m">HCP Lifespan Aging and AABC data releases -Connectome</title>
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b73">
+	<monogr>
+		<title level="m" type="main">Our participants. UK Biobank [Internet]</title>
+		<ptr target="https://www.ukbiobank.ac.uk/about-our-data/our-participants/" />
+		<imprint>
+			<date type="published" when="2026-09-17">2026 Sep 17. 2026 Nov 7</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b74">
+	<analytic>
+		<title level="a" type="main">Enhancing studies of the connectome in autism using the autism brain imaging data exchange II</title>
+		<author>
+			<persName><forename type="first">Di</forename><surname>Martino</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename></persName>
+		</author>
+		<author>
+			<persName><forename type="first">O'</forename><surname>Connor</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Alaerts</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Anderson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">S</forename><surname>Assaf</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename></persName>
+		</author>
+		<idno type="DOI">10.1038/sdata.2017.10</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Sci Data</title>
+		<imprint>
+			<biblScope unit="volume">4</biblScope>
+			<biblScope unit="page">170010</biblScope>
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b75">
+	<analytic>
+		<title level="a" type="main">data release notes</title>
+		<idno>ABCD Study. 6.0</idno>
+		<ptr target="https://docs.abcdstudy.org/latest/documentation/release_notes/6_0.html" />
+	</analytic>
+	<monogr>
+		<title level="m">ABCD Study Data Documentation</title>
+		<imprint>
+			<date type="published" when="2025-06-26">2025 Jun 26. 2026 Nov 24</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b76">
+	<monogr>
+		<title level="m" type="main">Alzheimer&apos;s Disease Neuroimaging Initiative. ADNI [Internet]</title>
+		<ptr target="https://adni-lde.loni.usc.edu/" />
+		<imprint>
+			<date type="published" when="2026-11-07">2026 Nov 7</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b77">
+	<analytic>
+		<title level="a" type="main">Alzheimer&apos;s Disease Neuroimaging Initiative. Contributions of the ADNI Biostatistics Core</title>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">A</forename><surname>Beckett</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Saito</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">C</forename><surname>Donohue</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">J</forename><surname>Harvey</surname></persName>
+		</author>
+		<idno type="DOI">10.1002/alz.14159</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Alzheimers Dement</title>
+		<imprint>
+			<biblScope unit="volume">20</biblScope>
+			<biblScope unit="page" from="7331" to="7339" />
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b78">
+	<analytic>
+		<title level="a" type="main">ADHD-200 Global Competition: diagnosing ADHD using personal characteristic data can outperform resting state fMRI measurements</title>
+		<idno type="DOI">10.3389/fnsys.2012.00069/full</idno>
+		<ptr target="https://www.frontiersin.org/journals/systems-neuroscience/articles/10.3389/fnsys.2012.00069/full" />
+	</analytic>
+	<monogr>
+		<title level="j">Frontiers</title>
+		<imprint>
+			<date type="published" when="2026-11-07">2026 Nov 7</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b79">
+	<monogr>
+		<title level="m" type="main">Data Dashboard | Parkinson&apos;s Precision Medicine Initiative</title>
+		<ptr target="https://www.ppmi-info.org/access-data-specimens/data" />
+		<imprint>
+			<date type="published" when="2026-11-07">2026 Nov 7</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b80">
+	<monogr>
+		<ptr target="https://www.bumc.bu.edu/parkinsonsdisease/2026/05/07/ppmi-study-annual-meeting/" />
+		<title level="m">PPMI Study Annual Meeting</title>
+		<imprint>
+			<date type="published" when="2026-05-07">2026 May 7. 2026 Nov 24</date>
+		</imprint>
+		<respStmt>
+			<orgName>Boston University Chobanian &amp; Avedisian School of Medicine</orgName>
+		</respStmt>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b81">
+	<monogr>
+		<title level="m" type="main">The Amsterdam Open MRI Collection, a set of multimodal MRI datasets for individual difference analyses. Sci Data</title>
+		<author>
+			<persName><forename type="first">L</forename><surname>Snoek</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">M</forename><surname>Van Der Miesen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Beemsterboer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Van Der Leij</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Eigenhuis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Steven</forename><surname>Scholte</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename></persName>
+		</author>
+		<idno type="DOI">10.1038/s41597-021-00870-6</idno>
+		<imprint>
+			<date type="published" when="2021-03-19">2021 Mar 19</date>
+			<biblScope unit="volume">8</biblScope>
+			<biblScope unit="page">85</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b82">
+	<analytic>
+		<title level="a" type="main">Increasing diversity in connectomics with the Chinese Human Connectome Project</title>
+		<author>
+			<persName><forename type="first">J</forename><surname>Ge</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Han</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Zhou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Men</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Qin</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/s41593-022-01215-1</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Nat Neurosci</title>
+		<imprint>
+			<biblScope unit="volume">26</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page" from="163" to="172" />
+			<date type="published" when="2023-01">2023 Jan</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b83">
+	<analytic>
+		<title level="a" type="main">The Cambridge Centre for Ageing and Neuroscience (Cam-CAN) study protocol: a cross-sectional, lifespan, multidisciplinary examination of healthy cognitive ageing</title>
+		<author>
+			<persName><forename type="first">Cam-Can</forename><surname>Shafto</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">A</forename><surname>Tyler</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">K</forename><surname>Dixon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Taylor</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">R</forename><surname>Rowe</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">B</forename></persName>
+		</author>
+		<idno type="DOI">10.1186/s12883-014-0204-1</idno>
+	</analytic>
+	<monogr>
+		<title level="j">BMC Neurol</title>
+		<imprint>
+			<biblScope unit="volume">14</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page">204</biblScope>
+			<date type="published" when="2014-12">2014 Dec</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b84">
+	<analytic>
+		<title level="a" type="main">The Cambridge Centre for Ageing and Neuroscience (Cam-CAN) data repository: Structural and functional MRI, MEG, and cognitive data from a crosssectional adult lifespan sample</title>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">R</forename><surname>Taylor</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Williams</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Cusack</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Auer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">A</forename><surname>Shafto</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Dixon</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.neuroimage.2015.09.018</idno>
+	</analytic>
+	<monogr>
+		<title level="j">NeuroImage</title>
+		<imprint>
+			<biblScope unit="volume">144</biblScope>
+			<biblScope unit="page" from="262" to="269" />
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b85">
+	<monogr>
+		<title level="m" type="main">An open resource for transdiagnostic research in pediatric mental health and learning disorders. Sci Data</title>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">M</forename><surname>Alexander</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Escalera</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Ai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Andreotti</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Febre</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Mangone</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/sdata.2017.181</idno>
+		<imprint>
+			<date type="published" when="2017-12-19">2017 Dec 19</date>
+			<biblScope unit="volume">4</biblScope>
+			<biblScope unit="page">170181</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b86">
+	<monogr>
+		<title level="m" type="main">Healthy Brain Network Data Release 11.0 [Internet]</title>
+		<ptr target="https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes11_0.html" />
+		<imprint>
+			<date type="published" when="2026-11-24">2026 Nov 24</date>
+		</imprint>
+		<respStmt>
+			<orgName>Child Mind Institute</orgName>
+		</respStmt>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b87">
+	<monogr>
+		<title level="m" type="main">Open Access Series of Imaging Studies (OASIS) [Internet]</title>
+		<author>
+			<orgName type="collaboration">OASIS-3</orgName>
+		</author>
+		<ptr target="https://sites.wustl.edu/oasisbrains/home/oasis-3/" />
+		<imprint>
+			<date type="published" when="2024-03-22">2024 Mar 22. 2026 Nov 7</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b88">
+	<monogr>
+		<ptr target="https://academic.oup.com/psyrad/article/2/1/32/6604754" />
+		<title level="m">DIRECT consortium and the REST-meta-MDD project: towards neuroimaging biomarkers of major depressive disorder | Psychoradiology | Oxford Academic</title>
+		<imprint>
+			<date type="published" when="2026-11-07">2026 Nov 7</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b89">
+	<analytic>
+		<title level="a" type="main">Reduced default mode network functional connectivity in patients with recurrent major depressive disorder</title>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">G</forename><surname>Yan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><forename type="middle">X</forename><surname>Castellanos</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><forename type="middle">J</forename><surname>Bai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Q</forename><forename type="middle">J</forename><surname>Bo</surname></persName>
+		</author>
+		<idno type="DOI">10.1073/pnas.1900390116</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Proc Natl Acad Sci U S A</title>
+		<imprint>
+			<biblScope unit="volume">116</biblScope>
+			<biblScope unit="issue">18</biblScope>
+			<biblScope unit="page" from="9078" to="9083" />
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b90">
+	<analytic>
+		<title level="a" type="main">Brain Genomics Superstruct Project initial data release with structural, functional, and behavioral measures. Sci Data</title>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">J</forename><surname>Holmes</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">O</forename><surname>Hollinshead</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">O'</forename><surname>Keefe</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><forename type="middle">M</forename><surname>Petrov</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><forename type="middle">I</forename><surname>Fariello</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><forename type="middle">R</forename><surname>Wald</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">L</forename></persName>
+		</author>
+		<idno type="DOI">10.1038/sdata.2015.31</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Jul</title>
+		<imprint>
+			<biblScope unit="volume">7</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page">150031</biblScope>
+			<date type="published" when="2015">2015</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b91">
+	<analytic>
+		<title level="a" type="main">A Chinese multi-modal neuroimaging data release for increasing diversity of human brain mapping</title>
+		<author>
+			<persName><forename type="first">P</forename><surname>Gao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><forename type="middle">M</forename><surname>Dong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">M</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><forename type="middle">R</forename><surname>Fan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Jiang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><forename type="middle">S</forename><surname>Wang</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/s41597-022-01413-3</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Sci Data</title>
+		<imprint>
+			<biblScope unit="volume">9</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page">286</biblScope>
+			<date type="published" when="2022-06-09">2022 Jun 9</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b92">
+	<monogr>
+		<title level="m" type="main">The &quot;Narratives&quot; fMRI dataset for evaluating models of naturalistic language comprehension. Sci Data</title>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">A</forename><surname>Nastase</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><forename type="middle">F</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Hillman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Zadbood</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Hasenfratz</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Keshavarzian</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/s41597-021-01033-3</idno>
+		<imprint>
+			<date type="published" when="2021-09-28">2021 Sep 28</date>
+			<biblScope unit="volume">8</biblScope>
+			<biblScope unit="page">250</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b93">
+	<analytic>
+		<title level="a" type="main">Structural and functional brain scans from the crosssectional Southwest University adult lifespan dataset</title>
+		<author>
+			<persName><forename type="first">D</forename><surname>Wei</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Zhuang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Ai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Q</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Liu</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/sdata.2018.134</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Sci Data</title>
+		<imprint>
+			<biblScope unit="volume">5</biblScope>
+			<biblScope unit="page">180134</biblScope>
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b94">
+	<analytic>
+		<title level="a" type="main">An open science resource for establishing reliability and reproducibility in functional connectomics</title>
+		<author>
+			<persName><forename type="first">X</forename><forename type="middle">N</forename><surname>Zuo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">S</forename><surname>Anderson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Bellec</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">M</forename><surname>Birn</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><forename type="middle">B</forename><surname>Biswal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Blautzik</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/sdata.2014.49</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Sci Data</title>
+		<imprint>
+			<biblScope unit="volume">1</biblScope>
+			<biblScope unit="issue">1</biblScope>
+			<biblScope unit="page">140049</biblScope>
+			<date type="published" when="2014-12-09">2014 Dec 9</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b95">
+	<analytic>
+		<title level="a" type="main">Toward discovery science of human brain function</title>
+		<author>
+			<persName><forename type="first">B</forename><forename type="middle">B</forename><surname>Biswal</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Mennes</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><forename type="middle">N</forename><surname>Zuo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Gohel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Kelly</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">M</forename><surname>Smith</surname></persName>
+		</author>
+		<idno type="DOI">10.1073/pnas.0911855107</idno>
+	</analytic>
+	<monogr>
+		<title level="j">Proc Natl Acad Sci U S A</title>
+		<imprint>
+			<biblScope unit="volume">107</biblScope>
+			<biblScope unit="issue">10</biblScope>
+			<biblScope unit="page" from="4734" to="4739" />
+			<date type="published" when="2010">2010</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b96">
+	<monogr>
+		<title level="m" type="main">A mind-brain-body dataset of MRI, EEG, cognition, emotion, and peripheral physiology in young and old adults. Sci Data</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Babayan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Erbey</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Kumral</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">D</forename><surname>Reinelt</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Amf</forename><surname>Reiter</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Röbbig</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/sdata.2018.308</idno>
+		<imprint>
+			<date type="published" when="2019-02-12">2019 Feb 12</date>
+			<biblScope unit="volume">6</biblScope>
+			<biblScope unit="page">180308</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b97">
+	<monogr>
+		<title/>
+		<author>
+			<persName><forename type="first">Nki -Rs I | The Nki Rockland</forename><surname>Sample</surname></persName>
+		</author>
+		<ptr target="https://rocklandsample.org/for-researchers/rockland-sample-i-2011-2022" />
+		<imprint>
+			<date type="published" when="2026-11-07">2026 Nov 7</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b98">
+	<monogr>
+		<title level="m" type="main">CONP Portal</title>
+		<author>
+			<persName><surname>Conp</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2026-11-07">2026 Nov 7</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b99">
+	<monogr>
+		<title level="m" type="main">Parkinson&apos;s Disease Datasets -Neurocon</title>
+		<ptr target="https://portal.conp.ca/dataset?id=projects/Neurocon" />
+		<imprint/>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b100">
+	<analytic>
+		<title level="a" type="main">Longitudinal test-retest neuroimaging data from healthy young adults in southwest China</title>
+		<author>
+			<persName><forename type="first">W</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Wei</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Q</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">W</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Meng</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Wu</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/sdata.2017.17</idno>
+	</analytic>
+	<monogr>
+		<title level="m">Sci Data</title>
+		<imprint>
+			<date type="published" when="2017-02-14">2017 Feb 14</date>
+			<biblScope unit="volume">4</biblScope>
+			<biblScope unit="page">170017</biblScope>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b101">
+	<monogr>
+		<title level="m" type="main">CONP Portal</title>
+		<author>
+			<persName><surname>Conp</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2026-11-07">2026 Nov 7</date>
+		</imprint>
+	</monogr>
+	<note>Internet</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b102">
+	<monogr>
+		<title level="m" type="main">Parkinson&apos;s Disease Datasets -Taowu</title>
+		<ptr target="https://portal.conp.ca/dataset?id=projects/Taowu" />
+		<imprint/>
+	</monogr>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

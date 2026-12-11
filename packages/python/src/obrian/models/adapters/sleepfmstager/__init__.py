@@ -1,0 +1,1 @@
+"""SleepFMStager model adapter."""

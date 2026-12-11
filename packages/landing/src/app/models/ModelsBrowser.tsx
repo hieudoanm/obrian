@@ -3,12 +3,30 @@
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 
+export interface ModalityVerification {
+  implemented: boolean;
+  tested: boolean;
+  inference_verified: boolean;
+  hardware_verified: string[];
+}
+
+export interface ModelLicense {
+  code: string;
+  weights: string;
+}
+
 export interface ModelEntry {
   id: string;
   name: string;
   provider: string;
   description: string;
   modalities: string[];
+  publishedModalities?: string[];
+  verification?: Record<string, ModalityVerification>;
+  license?: ModelLicense;
+  status?: string;
+  /** Raw parameter count from the manifest, used for sorting. */
+  params?: number | null;
   tags: string[];
   specs: string[];
   upstream: string;
@@ -24,12 +42,46 @@ const MODALITY_FILTERS = [
   'fnirs',
 ] as const;
 
-const paramsOf = (m: ModelEntry): number => {
+const PARAM_UNITS: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9 };
+
+const paramsFromSpec = (m: ModelEntry): number => {
   for (const s of m.specs) {
-    const match = s.match(/([\d.]+)\s*M\s*params/);
-    if (match) return parseFloat(match[1]);
+    const match = s.match(/([\d.]+)\s*([KMB])\s*params/i);
+    if (match) {
+      return parseFloat(match[1]) * PARAM_UNITS[match[2].toUpperCase()];
+    }
   }
   return -1;
+};
+
+const paramsOf = (m: ModelEntry): number => {
+  if (typeof m.params === 'number' && Number.isFinite(m.params))
+    return m.params;
+  return paramsFromSpec(m);
+};
+
+const verifiedSummary = (m: ModelEntry): string => {
+  const verified = Object.entries(m.verification ?? {})
+    .filter(([, v]) => v.inference_verified)
+    .map(([modality, v]) => {
+      const devices = v.hardware_verified.length
+        ? v.hardware_verified.join(', ')
+        : 'device unknown';
+      return `${modality} (${devices})`;
+    });
+  return verified.length
+    ? `Inference-verified: ${verified.join(', ')}`
+    : 'Inference-verified: none yet';
+};
+
+const publishedSummary = (m: ModelEntry): string | null => {
+  const published = m.publishedModalities ?? m.modalities;
+  const extra = published.filter(
+    (modality) => !m.modalities.includes(modality)
+  );
+  return extra.length
+    ? `Published upstream, not implemented: ${extra.join(', ')}`
+    : null;
 };
 
 const Chip: FC<{
@@ -119,7 +171,7 @@ const ModelsBrowser: FC<{ models: ModelEntry[] }> = ({ models }) => {
       <div className="mb-8 flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- static SVG asset */}
         <img
-          src={`${process.env.NODE_ENV === 'production' ? '/open.brain.runtime' : ''}/logo.svg`}
+          src={`${process.env.NODE_ENV === 'production' ? '/obrian' : ''}/logo.svg`}
           alt=""
           className="h-8 w-8 rounded"
         />
@@ -136,36 +188,50 @@ const ModelsBrowser: FC<{ models: ModelEntry[] }> = ({ models }) => {
       </div>
 
       <div className="border-base-300 overflow-hidden rounded-2xl border">
-        <div className="grid grid-cols-1 gap-px bg-base-300 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((m) => (
-            <article
-              key={m.id}
-              className="group bg-base-100 hover:bg-base-200 cursor-pointer p-4 transition-colors">
-              <h2 className="text-base-content m-0 text-base font-semibold">
-                {m.id}
-              </h2>
-              <p className="text-base-content/50 m-0 mt-0.5 text-xs">
-                {m.provider} · experimental
-              </p>
-              <p className="text-base-content/60 m-0 mt-1 text-xs">
-                {m.tags.join(' ')}
-              </p>
-              <p className="text-base-content/70 mt-2 mb-0 line-clamp-3 text-sm leading-relaxed">
-                {m.description}
-              </p>
-              <div className="text-base-content/40 mt-3 flex items-center justify-between text-xs">
-                <span>{m.specs.join(' · ')}</span>
-                <a
-                  href={m.upstream}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="hover:text-primary transition-colors">
-                  weights ↗
-                </a>
-              </div>
-            </article>
-          ))}
+        <div className="bg-base-300 grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((m) => {
+            const published = publishedSummary(m);
+            return (
+              <article
+                key={m.id}
+                className="group bg-base-100 hover:bg-base-200 cursor-pointer p-4 transition-colors">
+                <h2 className="text-base-content m-0 text-base font-semibold">
+                  {m.id}
+                </h2>
+                <p className="text-base-content/50 m-0 mt-0.5 text-xs">
+                  {m.provider} · {m.status ?? 'experimental'}
+                </p>
+                <p className="text-base-content/60 m-0 mt-1 text-xs">
+                  {m.tags.join(' ')}
+                </p>
+                <p className="text-base-content/70 mt-2 mb-0 line-clamp-3 text-sm leading-relaxed">
+                  {m.description}
+                </p>
+                <p className="text-base-content/60 m-0 mt-2 text-xs">
+                  {verifiedSummary(m)}
+                </p>
+                {published && (
+                  <p className="text-base-content/50 m-0 mt-1 text-xs">
+                    {published}
+                  </p>
+                )}
+                <p className="text-base-content/50 m-0 mt-1 text-xs">
+                  Weights: {m.license?.weights ?? 'unknown'}
+                </p>
+                <div className="text-base-content/40 mt-3 flex items-center justify-between text-xs">
+                  <span>{m.specs.join(' · ')}</span>
+                  <a
+                    href={m.upstream}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="hover:text-primary transition-colors">
+                    weights ↗
+                  </a>
+                </div>
+              </article>
+            );
+          })}
           {visible.length === 0 && (
             <p className="text-base-content/50 bg-base-100 col-span-full py-10 text-center text-sm">
               No models match your filters.

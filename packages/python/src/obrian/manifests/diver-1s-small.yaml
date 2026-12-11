@@ -1,0 +1,66 @@
+id: diver-1s-small
+name: DIVER-1 1s Small
+description:
+  'DIVER-1 1s Small (joint intracranial/scalp EEG foundation model, braindecode
+  port): any channel count/montage at 500 Hz, 2 s windows; channel metadata from
+  locs; per-channel p95 scale adapter-chosen..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/DIVER-1-1s-small
+architecture:
+  framework: pytorch
+  params: 50640964
+modalities:
+  - ieeg
+published_modalities:
+  - ieeg
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.diver1.adapter
+  class: DIVER1Adapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/DIVER-1-1s-small
+    revision: 9749d95d9e85cb73cbaccfcb2b02e374eb9826a5
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: MIT
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 500
+  channels:
+    count: null
+    requirement: any_needs_locs_for_positions
+  window:
+    duration_seconds: 2
+preprocessing:
+  resampling: fft_to_500hz
+  scaling: per_channel_p95_absolute
+  note: channels_labelled_seeg_subtype_grid_strip_distinction_unavailable_no_upstream_preprocessing_published
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

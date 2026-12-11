@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Install obr (Open Brain Runtime) — https://github.com/hieudoanm/open.brain.runtime
+# Install obr (OBrian) — https://github.com/hieudoanm/obrian
 #
-#   curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.brain.runtime/master/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/hieudoanm/obrian/master/scripts/install.sh | bash
 #
 # Options (env vars):
 #   EXTRAS      pip extras to install (default: hf,models,braindecode)
 #   OBR_BIN_DIR where the obr binary goes with pip/pipx (default: ~/.local/bin)
 set -euo pipefail
 
-REPO="hieudoanm/open.brain.runtime"
-PKG="open-brain-runtime"
+REPO="hieudoanm/obrian"
+PKG="obrian"
 EXTRAS="${EXTRAS:-hf,models,braindecode}"
 SPEC="${PKG}[${EXTRAS}]"
 BIN_DIR="${OBR_BIN_DIR:-$HOME/.local/bin}"
@@ -34,7 +34,7 @@ Environment:
   OBR_BIN_DIR  bin dir for pip installs (default ~/.local/bin)
 
 Examples:
-  curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.brain.runtime/master/scripts/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/hieudoanm/obrian/master/scripts/install.sh | bash
   curl -fsSL .../install.sh | bash -s -- serve,sdk     # minimal + REST API
   EXTRAS=hf,models,universal-brain bash install.sh
 EOF

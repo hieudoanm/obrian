@@ -1,0 +1,1 @@
+"""DuIN model adapter."""

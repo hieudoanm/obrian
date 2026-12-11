@@ -3,12 +3,17 @@ name: CI
 on:
   push:
     branches: [master]
+    tags: ['v*']
   pull_request:
 
 jobs:
   python-quality:
-    name: Python / Quality
+    name: Python / Quality (${{ matrix.python }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13', '3.14']
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -18,7 +23,9 @@ jobs:
 
       - name: Install dependencies
         working-directory: packages/python
-        run: uv sync --frozen --extra dev --extra serve --extra sdk --extra hf
+        run:
+          uv sync --frozen --python ${{ matrix.python }} --extra dev --extra
+          serve --extra sdk --extra hf --extra benchmark
 
       - name: Lint with ruff
         working-directory: packages/python
@@ -28,7 +35,73 @@ jobs:
 
       - name: Test Python package
         working-directory: packages/python
-        run: uv run pytest --cov=open_brain_runtime --cov-report=term-missing --cov-fail-under=80
+        run:
+          uv run pytest --cov=obrian --cov-report=term-missing --cov-report=xml
+          --cov-fail-under=90
+
+      - name: Upload Python coverage to Codecov
+        if: matrix.python == '3.12'
+        uses: codecov/codecov-action@v7
+        with:
+          files: packages/python/coverage.xml
+          flags: python
+          fail_ci_if_error: false
+
+  python-dist:
+    name: Python / Dist
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Prerelease checks (build + twine + metadata + version)
+        run: ./scripts/python-prerelease.sh
+
+  desktop-build:
+    name: Desktop / Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        working-directory: packages/desktop
+        run: uv sync --frozen
+
+      - name: Lint with ruff
+        working-directory: packages/desktop
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Install Qt runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+
+      - name: Test desktop package
+        working-directory: packages/desktop
+        run: >
+          QT_QPA_PLATFORM=offscreen uv run pytest -q --cov=obrian_desktop
+          --cov-report=term-missing --cov-report=xml --cov-fail-under=80
+
+      - name: Upload desktop coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          files: packages/desktop/coverage.xml
+          flags: desktop
+          fail_ci_if_error: false
+
+      - name: Build distributions
+        working-directory: packages/desktop
+        run: uv build --out-dir ../../dist
 
   landing-build:
     name: Landing / Build
@@ -60,6 +133,17 @@ jobs:
         working-directory: packages/landing
         run: pnpm run lint
 
+      - name: Test landing
+        working-directory: packages/landing
+        run: pnpm run test:coverage
+
+      - name: Upload landing coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          files: packages/landing/coverage/cobertura-coverage.xml
+          flags: landing
+          fail_ci_if_error: false
+
       - name: Build landing (Next.js static export)
         working-directory: packages/landing
         run: pnpm run build
@@ -83,10 +167,11 @@ jobs:
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v5.0.1
 
-  python-release:
-    name: Python / Release
-    needs: python-quality
-    if: github.ref == 'refs/heads/master'
+  release:
+    name: Release (${{ github.ref_name }})
+    needs: [python-quality, desktop-build]
+    if:
+      github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -97,7 +182,35 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
 
-      - name: Delete existing latest release and tag
+      - name: Install release dependencies
+        working-directory: packages/python
+        run: uv sync --frozen --no-dev
+
+      - name: Read package version
+        id: version
+        working-directory: packages/python
+        run: |
+          version="$(uv run --frozen --no-dev python -c 'import obrian; print(obrian.__version__)')"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Validate tag and release notes
+        working-directory: packages/python
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            uv run --frozen --no-dev python -m obrian.core.release \
+              --version "$RELEASE_VERSION" \
+              --tag "$GITHUB_REF_NAME" \
+              --notes-file ../../RELEASE.md
+          else
+            uv run --frozen --no-dev python -m obrian.core.release \
+              --version "$RELEASE_VERSION" \
+              --notes-file ../../RELEASE.md
+          fi
+
+      - name: Refresh rolling 'latest' release (master only)
+        if: github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -108,16 +221,58 @@ jobs:
         run: |
           mkdir -p dist
           (cd packages/python && uv build --out-dir ../../dist)
-          for f in dist/open_brain_runtime-*.tar.gz; do
-            mv "$f" dist/open_brain_runtime.tar.gz
+          (cd packages/desktop && uv build --out-dir ../../dist)
+
+      - name: Validate built distributions
+        working-directory: packages/python
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: >
+          uv run --frozen --no-dev python -m obrian.core.release --version
+          "$RELEASE_VERSION" --dist-dir ../../dist
+
+      - name: Smoke-test built distributions with uv
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          uv tool install --force "./dist/obrian-${RELEASE_VERSION}-py3-none-any.whl"
+          obrian version
+          uv tool uninstall obrian
+          uv tool install --force "./dist/obrian-${RELEASE_VERSION}.tar.gz"
+          obrian version
+          uv tool uninstall obrian
+
+      - name: Normalise rolling sdist asset name (master only)
+        if: github.ref == 'refs/heads/master'
+        run: |
+          for f in dist/obrian-*.tar.gz; do
+            mv "$f" dist/obrian.tar.gz
           done
 
-      - name: Create GitHub release
+      - name: Create rolling 'latest' release (master)
+        if: github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >
-          gh release create latest
-          dist/*
-          --target "${{ github.sha }}"
-          --title "open-brain-runtime (latest)"
-          --notes-file RELEASE.md
+          gh release create latest dist/* --target "${{ github.sha }}" --title
+          "obrian (latest)" --notes-file RELEASE.md
+
+      - name: Refuse to overwrite an existing versioned release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "::error::Release $GITHUB_REF_NAME already exists and is immutable."
+            exit 1
+          fi
+
+      - name: Create versioned release (tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Versioned releases keep their versioned asset names and are never
+        # overwritten: the guard above fails if the release already exists.
+        run: >
+          gh release create "${{ github.ref_name }}" dist/* --title "obrian ${{
+          github.ref_name }}" --notes-file RELEASE.md
