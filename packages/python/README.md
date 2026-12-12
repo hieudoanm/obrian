@@ -4,9 +4,8 @@
 
 This package ships:
 
-- **`obrian` CLI** — discover, pull, inspect, run and serve models (`obr` remains as a legacy alias).
+- **`obrian` CLI** — discover, pull, inspect, run and serve models.
 - **`obrian` Python package** — registry, model lifecycle, recording loaders, adapters, REST API, and the researcher-facing SDK (`BrainRuntime`, `BrainRecording`, `BrainDataset`, `BrainPipeline`, `BrainComparator`, `BrainResult`, `BrainClient`).
-- **`open_brain_runtime`** — a compatibility alias that resolves to `obrian` (imports and submodules included).
 
 > **Not on PyPI yet.** Install from the GitHub release assets — `latest` is a rolling build, `v*` tags are immutable.
 

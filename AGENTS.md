@@ -4,7 +4,7 @@
 
 ## Structure
 
-- `packages/python` — `obrian` uv project: `obrian` CLI (typer, `obr` kept as alias) + `obrian` package (registry, model lifecycle, data formats, adapters, REST API via FastAPI, in-process `BrainRuntime`, `BrainClient` SDK under the `sdk` extra). `src/open_brain_runtime/` is a compat shim aliasing `obrian` — do not add code there. Own README/pyproject/docs/tests — see `packages/python/README.md`.
+- `packages/python` — `obrian` uv project: `obrian` CLI (typer) + `obrian` package (registry, model lifecycle, data formats, adapters, REST API via FastAPI, in-process `BrainRuntime`, `BrainClient` SDK under the `sdk` extra). Own README/pyproject/docs/tests — see `packages/python/README.md`.
 - `packages/landing` — Next.js 16 static-export site (own AGENTS.md); `/`, `/downloads`, `/models`, `/docs` → GitHub Pages at `https://hieudoanm.github.io/obrian/` (`basePath: "/obrian"`).
 
 ## Commands

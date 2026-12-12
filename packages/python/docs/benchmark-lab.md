@@ -39,11 +39,11 @@ Modules: `runner.py` (execution), `config.py` (typed settings), `measurements.py
 ## Usage
 
 ```python
-import obrian as obr
+import obrian
 from obrian.benchmark import Benchmark, BenchmarkConfig
 
-runtime = obr.BrainRuntime()
-recording = obr.BrainRecording.from_file("data/eeg.edf")  # or from_array/from_mne
+runtime = obrian.BrainRuntime()
+recording = obrian.BrainRecording.from_file("data/eeg.edf")  # or from_array/from_mne
 
 benchmark = Benchmark(
     runtime=runtime,

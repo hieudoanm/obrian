@@ -1,0 +1,44 @@
+[project]
+name = "obrian-desktop"
+version = "0.1.0"
+description = "OBrian Desktop — desktop application for the OBrian brain model ecosystem."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "obrian[hf,models,bids,braindecode,universal-brain,brainof,brainlm]",
+    "PySide6>=6.6",
+    "pyqtgraph>=0.13",
+]
+
+[project.scripts]
+obrian-desktop = "obrian_desktop.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/obrian_desktop"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-qt>=4.4",
+    "pytest-cov>=7.1",
+    "ruff>=0.6",
+    "watchfiles>=0.21",
+]
+
+[tool.uv.sources]
+obrian = { path = "../python", editable = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

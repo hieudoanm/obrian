@@ -1,6 +1,6 @@
 # Contributing
 
-See PLAN.md for the roadmap. Keep changes small, typed, and tested.
+Keep changes small, typed, and tested.
 
 Dev commands (this is a monorepo package under `packages/python`):
 

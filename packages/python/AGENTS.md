@@ -1,6 +1,6 @@
 # AGENTS.md — packages/python
 
-`obrian` — the Python package behind OBrian: the `obrian` CLI (typer; `obr` is a legacy alias), the `obrian` package (registry, model lifecycle, data formats, model adapters, FastAPI REST API, in-process `BrainRuntime`, researcher SDK, remote `BrainClient`/`AsyncBrainClient`) and the `open_brain_runtime` compatibility shim. See the repo-root `AGENTS.md` for repository-wide conventions; `README.md` is the user-facing reference.
+`obrian` — the Python package behind OBrian: the `obrian` CLI (typer), the `obrian` package (registry, model lifecycle, data formats, model adapters, FastAPI REST API, in-process `BrainRuntime`, researcher SDK, remote `BrainClient`/`AsyncBrainClient`). See the repo-root `AGENTS.md` for repository-wide conventions; `README.md` is the user-facing reference.
 
 ## Commands
 
@@ -68,8 +68,6 @@ src/
 │   ├── sdk/client.py        # BrainClient + AsyncBrainClient over shared
 │   │                        #   _Endpoints; typed Remote* errors
 │   └── manifests/*.yaml     # 60 model manifests — force-included in the wheel
-├── open_brain_runtime/      # compat shim ONLY — aliases obrian via meta-path
-│                            #   finder; do not add code here
 tests/unit/                  # weight-free unit + adapter-contract tests
     test_runtime.py test_sdk.py test_sdk_v2.py   # core, client, v0.2 SDK
     test_api.py test_cli.py test_compat.py       # REST, CLI, aliases
@@ -87,7 +85,7 @@ docs/sdk.md                  # SDK reference (mirrors README SDK section)
 - Most EEG/iEEG/fNIRS adapters subclass `BraindecodeEegAdapter` (`adapters/braindecode_base.py`) and share helpers in `adapters/_shared.py` (extraction, resampling, filtering, scaling, windowing) — extend those instead of duplicating preprocessing; every filter/scale must be recorded in provenance.
 - Adapter contract (`models/base.py`): `load(device)`, `unload()`, `validate_input(data, modality)`, `encode(data, **kwargs)`, `get_info()`. Adapters must not resample/filter silently — preprocessing goes through `_shared.py` helpers and lands in the result's `preprocessing` provenance record.
 - Manifests declare per-modality `verification`: `implemented` / `tested` / `inference_verified` / `hardware_verified` — never claim more than was actually run.
-- Public API additions go through `obrian/__init__.py` `__all__`; internal helpers stay unexported. `open_brain_runtime` and `obr` are compatibility aliases only — new code uses `obrian`/`obrian.cli.main:app`.
+- Public API additions go through `obrian/__init__.py` `__all__`; internal helpers stay unexported. The `obr` CLI alias has been removed — use `obrian`/`obrian.cli.main:app`.
 - Error handling: raise `OpenBrainError` subclasses from `core/exceptions.py` with actionable messages; never leak tracebacks to CLI users (`cli/main.py::_fail` renders them).
 
 ## Lifecycle invariants (do not regress)
