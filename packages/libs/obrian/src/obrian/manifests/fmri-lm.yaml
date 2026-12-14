@@ -1,0 +1,84 @@
+id: fmri-lm
+name: fMRI-LM (stage-1 tokenizer)
+description: >-
+  fMRI-LM (Wei et al., 2025) stage-1 fMRI tokenizer: a VQ-ViT that maps 450-ROI
+  parcellated BOLD timeseries (Schaefer-400 + Tian-S3 ordering, TR 2.0 s) into
+  discrete codebook tokens for the downstream Qwen3 LLM. This adapter implements
+  the brain->token direction only (stage-1 ``vq-contrastive`` checkpoint); the
+  stage-2 language model is not included. Input is robust z-scored per ROI and
+  cut into fixed 160-TR windows; returns 768-d mean-pooled encoder features plus
+  VQ codebook indices per window. fMRI only.
+version: vq-contrastive-stage1
+provider: yuxiangwei0808
+
+source:
+  repository: https://github.com/yuxiangwei0808/fMRI-LM
+  model_hub: https://huggingface.co/stanjsx/fMRI-LM-B-Qwen3-0.6B
+
+architecture:
+  framework: pytorch
+  params: null
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.fmri-lm.adapter
+  class: FmriLmAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: stanjsx/fMRI-LM-B-Qwen3-0.6B
+    filename: vq-contrastive/stage1-tokenizer.pt
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'einops>=0.8'
+    - 'omegaconf>=2.3'
+    - torch
+    - numpy
+
+license:
+  code: other
+  weights: other
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  channels:
+    count: 450
+    atlas: Schaefer-400+Tian-S3
+  sampling_rate_hz: 0.5
+  units: robust-z-scored BOLD
+  window:
+    duration_timepoints: 160
+
+preprocessing:
+  scaling: robust_zscore_median_iqr
+  normalization: per_roi_robust
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']

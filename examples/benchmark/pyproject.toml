@@ -13,4 +13,4 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-obrian = { path = "../../packages/python", editable = true }
+obrian = { path = "../../packages/libs/obrian", editable = true }

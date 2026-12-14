@@ -1,0 +1,92 @@
+id: spera-eeg
+name: SPERA-Base
+version: base
+description: >-
+  SPERA (Kim et al., NeurIPS 2026): a JEPA EEG foundation model with a learnable
+  Legendre-polynomial spherical prior over electrode geometry. Accepts any EEG
+  montage — electrode coordinates are resolved from channel names via the MNE
+  standard_1005/colin27_1005 montage. Input is resampled to 200 Hz, per-channel
+  z-scored and clipped to ±15 SD, cut into 1-s patches (max 4096 channel x patch
+  tokens). Returns a 896-d mean-pooled embedding plus per-token features. EEG
+  only.
+provider: sees4321
+
+source:
+  repository: https://github.com/sees4321/SPERA_EEG
+  model_hub: https://huggingface.co/sees4321/SPERA_EEG
+
+architecture:
+  framework: pytorch
+  params: 194000000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.spera-eeg.adapter
+  class: SperaAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: sees4321/SPERA_EEG
+    filename: model.safetensors
+  - name: config
+    source: huggingface
+    repository: sees4321/SPERA_EEG
+    filename: config.json
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'mne>=1.8'
+    - 'safetensors>=0.4'
+    - 'transformers>=5.0'
+    - torch
+    - numpy
+    - scipy
+
+license:
+  code: cc-by-nc-4.0
+  weights: cc-by-nc-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    kind: eeg
+    montage: any (coords resolved from channel names)
+  sampling_rate_hz: 200
+  units: z-scored EEG
+  window:
+    patch_seconds: 1.0
+    max_tokens: 4096
+
+preprocessing:
+  resampling: to_200hz_fft
+  normalization: per_channel_zscore_clip15
+  scaling: zscore
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']

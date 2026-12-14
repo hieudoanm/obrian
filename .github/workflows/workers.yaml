@@ -1,10 +1,7 @@
 name: Workers
 
-# Manual-only notebook execution. Runs the Benchmark Lab notebooks and the
-# per-model SDK notebooks end-to-end on real checkpoints (CPU), then uploads
-# the executed notebooks (and benchmark bundles/figures) as artifacts.
-#
-# Trigger from the CLI:  ./scripts/github-action-work.sh [eeg|meg|all]
+# Manual-only worker runs: per-modality leaderboard legs + merge, and the
+# per-model SDK script matrix (cpu/mps).
 
 concurrency:
   group: workers
@@ -12,21 +9,849 @@ concurrency:
 
 on:
   workflow_dispatch:
-    inputs:
-      suite:
-        description: Which benchmark notebooks to execute
-        type: choice
-        options: [all, eeg, meg, ieeg, fnirs, fmri]
-        default: all
 
 jobs:
-  benchmark:
-    name: Execute benchmark notebooks
+  leaderboard:
+    # One leg per benchmark task — the EEG modality alone exceeds the
+    # 6 h hosted-runner cap when run as a single job.
+    name:
+      Build leaderboard (${{ matrix.mod }}) (${{ matrix.short }})${{ matrix.ns >
+      1 && format(' m{0}', matrix.ms) || '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # EEG legs shard models 10 ways (~6 checkpoints each): heavy
+          # models can OOM-kill a runner, and a smaller shard bounds the
+          # blast radius. bench-merge unions the parts.
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 0, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 1, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 2, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 3, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 4, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 5, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 6, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 7, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 8, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 9, ns: 10 }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 0, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 1, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 2, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 3, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 4, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 5, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 6, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 7, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 8, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 9, ns: 10 }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: meg-somatomotor-ds006035,
+              mod: MEG,
+              short: somatomotor-ds006035,
+              ms: 0,
+              ns: 1,
+            }
+          - {
+              leg: ieeg-graphoelements-nm000182,
+              mod: iEEG,
+              short: graphoelements-nm000182,
+              ms: 0,
+              ns: 1,
+            }
+          - {
+              leg: fnirs-nback-ds007554,
+              mod: fNIRS,
+              short: nback-ds007554,
+              ms: 0,
+              ns: 1,
+            }
+          - {
+              leg: fmri-haxby-schaefer400,
+              mod: fMRI,
+              short: haxby-schaefer400,
+              ms: 0,
+              ns: 1,
+            }
     defaults:
       run:
-        working-directory: examples/benchmark
+        working-directory: packages/libs/obrian
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      # 90 model checkpoints + benchmark datasets exceed the default free
+      # space on hosted runners — reclaim the preinstalled toolchains we
+      # don't use before pulling weights.
+      - name: Free disk space (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+            /usr/lib/jvm 2>/dev/null || true
+          docker system prune -af || true
+          sudo apt-get clean || true
+          df -h /
+
+      # Benchmarks and script shards can exceed the runner's RAM (torch CPU
+      # allocator + full MOABB datasets); swap turns OOM-kills into thrash.
+      - name: Add swap (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          # The image already ships an active /swapfile — only top up if total
+          # swap is below 8G, and use a distinct name to avoid ETXTBSY.
+          if [ "$(free -g | awk '/^Swap:/{print $2}')" -lt 8 ]; then
+            sudo fallocate -l 8G /swapfile-obrian
+            sudo chmod 600 /swapfile-obrian
+            sudo mkswap /swapfile-obrian
+            sudo swapon /swapfile-obrian
+          fi
+          swapon --show
+          free -h
+
+      - name: Free disk space (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          # Remove non-default Xcode installs + simulator runtimes.
+          sudo rm -rf /Applications/Xcode_*.app \
+            /Library/Developer/CoreSimulator/Volumes/*/Library/Developer/CoreSimulator/Profiles/Runtimes \
+            2>/dev/null || true
+          df -h /
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install environment
+        # --all-extras: adapters gate on family extras (braindecode,
+        # universal-brain, brainof, ...) at load time.
+        run: uv sync --frozen --all-extras
+
+      - name: Select benchmarked models
+        id: models
+        run: |
+          set -e
+          # Same model selection `obrian bench` uses: registry models whose
+          # modalities intersect the registered benchmark tasks, then every
+          # ns-th model for this leg's shard (ns=1 keeps the full list).
+          uv run python - <<'EOF' >> "$GITHUB_OUTPUT"
+          from obrian.benchmark.tasks import ensure_tasks, get_task
+          from obrian.core.registry import Registry
+
+          ensure_tasks()
+          t = get_task("${{ matrix.leg }}")
+          ids = [m.id for m in Registry().list() if t.modality in m.modalities]
+          ms, ns = ${{ matrix.ms }}, ${{ matrix.ns }}
+          sel = [m for i, m in enumerate(ids) if ns == 1 or i % ns == ms]
+          print(f"models={' '.join(sel)}")
+          print(f"bench_models={','.join(sel)}")
+          EOF
+
+      - name: Pull benchmarked model checkpoints
+        run: |
+          set -e
+          MODELS="${{ steps.models.outputs.models }}"
+          echo "pulling: $MODELS"
+          for m in $MODELS; do
+            uv run obrian pull "$m" || echo "::warning::pull failed for $m"
+          done
+
+      - name: Run leaderboard benchmark
+        # moabb/nilearn are provided ephemerally (--with) — they are not
+        # obrian extras. mne comes from the `models` extra.
+        run:
+          uv run --with "moabb,nilearn" obrian bench --device cpu --tasks "${{
+          matrix.leg }}" --models "${{ steps.models.outputs.bench_models }}"
+          --output "leaderboard-${{ matrix.leg }}.json"
+
+      - name: Verify leaderboard output
+        # Fail loudly instead of shipping an empty/degenerate board: every
+        # registered task must load and at least one model×task entry must
+        # produce scores.
+        run: |
+          uv run python - <<'EOF'
+          import json, sys
+          path = "leaderboard-${{ matrix.leg }}.json"
+          d = json.load(open(path))
+          tasks = d.get("tasks") or {}
+          task_errors = d.get("task_errors") or {}
+          scored = errors = 0
+          for m in (d.get("models") or {}).values():
+              for t in (m.get("tasks") or {}).values():
+                  if t.get("error"):
+                      errors += 1
+                  elif t.get("splits"):
+                      scored += 1
+          print(f"tasks={len(tasks)} task_errors={task_errors} "
+                f"scored_entries={scored} error_entries={errors}")
+          if task_errors:
+              print("::error::task loader failures: " + json.dumps(task_errors))
+          if not tasks or not (d.get("models") or {}):
+              print("::error::leaderboard leg produced no usable results")
+              sys.exit(1)
+          if scored == 0:
+              # Valid outcome: every model in this shard may be incompatible
+              # with the task's channel set/duration — the errors are data.
+              print("::warning::no scored entries in this shard "
+                    "(all model×task pairs errored)")
+          EOF
+
+      - name: Upload leaderboard part
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name:
+            leaderboard-part-${{ matrix.leg }}${{ matrix.ns > 1 &&
+            format('-m{0}', matrix.ms) || '' }}-${{ github.run_id }}
+          path: packages/libs/obrian/leaderboard-${{ matrix.leg }}.json
+          if-no-files-found: warn
+          retention-days: 90
+          overwrite: true
+
+  leaderboard-merge:
+    name: Merge leaderboard JSON
+    needs: leaderboard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/libs/obrian
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -39,74 +864,99 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install notebook environment
-        run: uv sync --frozen
+      - name: Install environment
+        run: uv sync --frozen --extra benchmark
 
-      - name: Pull model checkpoints
+      - name: Download leaderboard parts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: leaderboard-part-*-${{ github.run_id }}
+          path: /tmp/leaderboard-parts
+
+      - name: Merge leaderboard JSON
         run: |
           set -e
-          EEG_MODELS="cbramod eegdino-small eegdino-medium neurorvq pratibha2 labram brainof codebrain biot-prest biot-shhs biot-six-datasets signaljepa-pretrained signaljepa-prelocal signaljepa-contextual signaljepa-postlocal signal-jepa-without-chans signal-jepa steegformer-base steegformer-large steegformer-largev2 steegformer-small sleepfm sleepfmstager samba-2s samba-100s bendr mirepnet eegpt zuna braintokenizer epint reve universal-brain-base universal-brain-small universal-brain-tiny universal-brain-xtiny brainomni-base brainomni-tiny luna"
-          IEEG_MODELS="brainbert brant duin mapa mvpformer-m-pretrained mvpformer-m-swec mvpformer-s-fnusa mvpformer-s-mayo mvpformer-s-swec mvpformer-s corteg-small corteg-stanford-pooled diver-01s-tiny diver-1s-small"
-          FNIRS_MODELS="geonirs-base geonirs-large jungmae mtrenirs"
-          FMRI_MODELS="brainlm"
-          case "${{ inputs.suite }}" in
-            eeg)   MODELS="$EEG_MODELS" ;;
-            meg)   MODELS="megxl bbl" ;;
-            ieeg)  MODELS="$IEEG_MODELS" ;;
-            fnirs) MODELS="$FNIRS_MODELS" ;;
-            fmri)  MODELS="$FMRI_MODELS" ;;
-            *)     MODELS="$EEG_MODELS $IEEG_MODELS $FNIRS_MODELS $FMRI_MODELS megxl bbl" ;;
-          esac
-          echo "pulling: $MODELS"
-          # Tolerate individual pull failures — the matching notebook section
-          # will report the error itself instead of aborting the whole job.
-          for m in $MODELS; do
-            uv run obrian pull "$m" || echo "::warning::pull failed for $m"
-          done
+          shopt -s nullglob
+          parts=(/tmp/leaderboard-parts/*/leaderboard-*.json)
+          if [ ${#parts[@]} -eq 0 ]; then
+            echo "::warning::no leaderboard parts produced — skipping merge"
+            exit 0
+          fi
+          uv run obrian bench-merge "${parts[@]}" --output leaderboard.json
 
-      - name: Execute notebooks
-        run: |
-          set -e
-          case "${{ inputs.suite }}" in
-            eeg)   NBS="compare_models_eeg.ipynb" ;;
-            meg)   NBS="compare_models_meg.ipynb" ;;
-            ieeg)  NBS="compare_models_ieeg.ipynb" ;;
-            fnirs) NBS="compare_models_fnirs.ipynb" ;;
-            fmri)  NBS="compare_models_fmri.ipynb" ;;
-            *)     NBS="compare_models_eeg.ipynb compare_models_meg.ipynb compare_models_ieeg.ipynb compare_models_fnirs.ipynb compare_models_fmri.ipynb" ;;
-          esac
-          # Run each notebook independently so one failure doesn't block the
-          # others; report every failure at the end.
-          fail=0
-          for nb in $NBS; do
-            uv run jupyter nbconvert --to notebook --execute --inplace "$nb" \
-              || { echo "::error::notebook failed: $nb"; fail=1; }
-          done
-          exit $fail
-
-      - name: Upload notebook outputs
+      - name: Upload leaderboard
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: benchmark-notebooks-${{ inputs.suite }}
-          path: |
-            examples/benchmark/compare_models_*.ipynb
-            examples/benchmark/results/
-            examples/benchmark/figures/
+          name: leaderboard-${{ github.run_id }}
+          path: packages/libs/obrian/leaderboard.json
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 90
           overwrite: true
 
   models:
-    name: Execute model notebooks
-    runs-on: ubuntu-latest
+    # device × shard: 90 checkpoints + scripts exceed what one runner can
+    # hold; each shard pulls only the checkpoints its scripts need.
+    name: Execute model scripts (${{ matrix.device }} shard ${{ matrix.shard }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, device: cpu, shard: 0 }
+          - { os: ubuntu-latest, device: cpu, shard: 1 }
+          - { os: ubuntu-latest, device: cpu, shard: 2 }
+          # macOS runners are Apple Silicon → MPS, not CUDA (no NVIDIA GPU).
+          - { os: macos-latest, device: mps, shard: 0 }
+          - { os: macos-latest, device: mps, shard: 1 }
+          - { os: macos-latest, device: mps, shard: 2 }
+    env:
+      OBRIAN_DEVICE: ${{ matrix.device }}
     defaults:
       run:
         working-directory: examples/models
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+
+      # 90 model checkpoints + benchmark datasets exceed the default free
+      # space on hosted runners — reclaim the preinstalled toolchains we
+      # don't use before pulling weights.
+      - name: Free disk space (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+            /usr/lib/jvm 2>/dev/null || true
+          docker system prune -af || true
+          sudo apt-get clean || true
+          df -h /
+
+      # Benchmarks and script shards can exceed the runner's RAM (torch CPU
+      # allocator + full MOABB datasets); swap turns OOM-kills into thrash.
+      - name: Add swap (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          # The image already ships an active /swapfile — only top up if total
+          # swap is below 8G, and use a distinct name to avoid ETXTBSY.
+          if [ "$(free -g | awk '/^Swap:/{print $2}')" -lt 8 ]; then
+            sudo fallocate -l 8G /swapfile-obrian
+            sudo chmod 600 /swapfile-obrian
+            sudo mkswap /swapfile-obrian
+            sudo swapon /swapfile-obrian
+          fi
+          swapon --show
+          free -h
+
+      - name: Free disk space (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          # Remove non-default Xcode installs + simulator runtimes.
+          sudo rm -rf /Applications/Xcode_*.app \
+            /Library/Developer/CoreSimulator/Volumes/*/Library/Developer/CoreSimulator/Profiles/Runtimes \
+            2>/dev/null || true
+          df -h /
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -124,39 +974,78 @@ jobs:
           uv run python -m ipykernel install --user --name obr-examples
           --display-name "OBrian Examples"
 
-      - name: Pull all model checkpoints
+      - name: Select shard scripts
+        id: shard
         run: |
           set -e
-          MODELS=$(uv run python -c \
-            "from obrian.core.registry import Registry; print(' '.join(m.id for m in Registry().list()))")
-          echo "pulling: $MODELS"
-          # Tolerate individual pull failures — the matching notebook will
+          SHARD=${{ matrix.shard }}
+          i=0
+          : > /tmp/shard-scripts.txt
+          while IFS= read -r s; do
+            if [ $((i % 3)) -eq "$SHARD" ]; then echo "$s" >> /tmp/shard-scripts.txt; fi
+            i=$((i + 1))
+          done < <(find single -name '*.py' | sort)
+          echo "shard $SHARD scripts:"; cat /tmp/shard-scripts.txt
+          MODELS=$(sed 's|.*/||; s|\.py$||' /tmp/shard-scripts.txt | tr '\n' ' ')
+          # Top-level notebooks run on shard 0 only; their models must be pulled too.
+          if [ "$SHARD" = "0" ]; then
+            MODELS="$MODELS biot-six-datasets brainomni-base universal-brain-base universal-brain-small"
+          fi
+          echo "models=$MODELS" >> "$GITHUB_OUTPUT"
+
+      - name: Pull shard model checkpoints
+        run: |
+          set -e
+          echo "pulling: ${{ steps.shard.outputs.models }}"
+          # Tolerate individual pull failures — the matching script will
           # report the error itself instead of aborting the whole job here.
-          for m in $MODELS; do
+          for m in ${{ steps.shard.outputs.models }}; do
             uv run obrian pull "$m" || echo "::warning::pull failed for $m"
           done
 
-      - name: Execute notebooks
+      - name: Execute notebooks and model scripts
         run: |
           set -e
-          # Run each notebook independently so one failure doesn't block the
-          # other 60+; report every failure at the end.
+          # Top-level notebooks stay as nbconvert executions (shard 0 only);
+          # per-model coverage runs this shard's .py scripts under single/
+          # so failures surface as plain tracebacks on $OBRIAN_DEVICE.
+          # Each script runs independently — one failure doesn't block the
+          # others; report every failure at the end.
           fail=0
-          for nb in all.ipynb sdk-tour.ipynb single/*.ipynb; do
-            uv run jupyter nbconvert --to notebook --execute --inplace "$nb" \
-              || { echo "::error::notebook failed: $nb"; fail=1; }
-          done
+          if [ "${{ matrix.shard }}" = "0" ]; then
+            for nb in all.ipynb sdk-tour.ipynb; do
+              uv run jupyter nbconvert --to notebook --execute --inplace "$nb" \
+                || { echo "::error::notebook failed: $nb"; fail=1; }
+            done
+          fi
+          while IFS= read -r script; do
+            if uv run python "$script"; then
+              continue
+            fi
+            # MPS can fail hard on hosted runners — OOM in one model can hang
+            # the paravirtual GPU and leave 'mps' unavailable to later
+            # processes. Retry the script once on CPU before failing the leg;
+            # the warning keeps the fallback visible.
+            if [ "$OBRIAN_DEVICE" != "cpu" ]; then
+              echo "::warning::$script failed on $OBRIAN_DEVICE; retrying on cpu"
+              if OBRIAN_DEVICE=cpu uv run python "$script"; then
+                echo "::warning::$script passed on cpu fallback"
+                continue
+              fi
+            fi
+            echo "::error::script failed: $script"; fail=1
+          done < /tmp/shard-scripts.txt
           exit $fail
 
       - name: Upload notebook outputs
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: model-notebooks-all
+          name: model-outputs-${{ matrix.device }}-shard${{ matrix.shard }}
           path: |
             examples/models/all.ipynb
             examples/models/sdk-tour.ipynb
-            examples/models/single/*.ipynb
+            examples/models/single/**/*.py
           if-no-files-found: warn
           retention-days: 30
           overwrite: true
