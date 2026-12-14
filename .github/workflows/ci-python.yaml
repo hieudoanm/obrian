@@ -1,0 +1,69 @@
+name: CI / Python
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+
+concurrency:
+  group:
+    ci-python-${{ github.workflow }}-${{ github.event.pull_request.number ||
+    github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-quality:
+    name: Python / Quality (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13', '3.14']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        working-directory: packages/libs/obrian
+        run:
+          uv sync --frozen --python ${{ matrix.python }} --extra dev --extra
+          serve --extra sdk --extra hf --extra benchmark
+
+      - name: Lint with ruff
+        working-directory: packages/libs/obrian
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Test Python package
+        working-directory: packages/libs/obrian
+        run:
+          uv run pytest --cov=obrian --cov-report=term-missing --cov-report=xml
+          --cov-fail-under=90
+
+      - name: Upload Python coverage to Codecov
+        if: matrix.python == '3.12'
+        uses: codecov/codecov-action@v7
+        with:
+          files: packages/libs/obrian/coverage.xml
+          flags: python
+          fail_ci_if_error: false
+  python-dist:
+    name: Python / Dist
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Prerelease checks (build + twine + metadata + version)
+        run: ./scripts/pypi-prerelease.sh

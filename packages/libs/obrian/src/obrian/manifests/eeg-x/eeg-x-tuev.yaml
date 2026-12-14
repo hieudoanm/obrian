@@ -1,0 +1,82 @@
+id: eeg-x-tuev
+name: EEG-X TUEV
+version: tuev-encoder
+provider: emotiv
+
+description: >-
+  EEG-X (Mohammadi Foumani et al. 2026, arXiv:2511.08861) TUEV task variant: the
+  same four-layer spectral-spatial encoder fine-tuned on the TUH EEG Events
+  Corpus. 16-d mean-pooled token embedding per 10-s window. Channels map onto
+  the 19-site TUH montage. Weights under Emotiv research-and-academic-use terms.
+
+source:
+  repository: https://github.com/Emotiv/EEG-X
+  model_hub: https://github.com/Emotiv/EEG-X
+
+architecture:
+  framework: pytorch
+  params: null
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.eegx.variants
+  class: EegxTuevAdapter
+
+artifacts:
+  - name: checkpoint
+    source: url
+    repository: https://github.com/Emotiv/EEG-X/raw/be72d06914aeeba846ac2b47e0ab102b25acd89c/Results_for_Paper/in-domain/TUEV/EEG-X/checkpoints/model_best.pth
+    filename: model_best.pth
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - numpy
+    - scipy
+    - mne
+    - braindecode
+
+license:
+  code: BSD-3-Clause
+  weights: other
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    requirement: named_subset_of_tuh_montage
+    note: >-
+      channel names are mapped onto the 19-site TUH montage (Fp1 Fp2 F3 F4 C3 C4
+      P3 P4 O1 O2 F7 F8 T7 T8 P7 P8 Fz Cz Pz) via braindecode's channel
+      resolver; unresolvable names are dropped
+  window:
+    duration_seconds: 10
+    note: 1280 samples at 128 Hz; tail dropped
+preprocessing:
+  normalization: volts_to_uv_unnormalized_fft
+  sampling_rate: 128
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

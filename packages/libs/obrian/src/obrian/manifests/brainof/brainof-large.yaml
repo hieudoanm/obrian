@@ -1,0 +1,89 @@
+id: brainof-large
+name: Brain-OF Large
+description: >-
+  Brain-OF Large (Guo et al., NeurIPS 2026): omnifunctional foundation model
+  jointly pretrained on fMRI, EEG and MEG. Any-resolution ARNESS sampler — no
+  fixed channel count. Large checkpoint: 331M params (150M active), 512-d
+  embeddings.
+version: large
+provider: han-ning
+
+source:
+  repository: https://github.com/HanningGuo/BrainOF
+  model_hub: https://huggingface.co/han-ning/Brain-OF-Large
+
+architecture:
+  framework: pytorch
+  params: 331_000_000
+
+modalities:
+  - eeg
+  - meg
+  - fmri
+
+published_modalities:
+  - eeg
+  - meg
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brainof.adapter
+  class: BrainOFLargeAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: han-ning/Brain-OF-Large
+    revision: 09001ef3bdcd64b138419db62bacb2ded914155b
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - timm
+    - einops
+    - numpy
+
+license:
+  code: Apache-2.0
+  weights: CC-BY-NC-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    count: any
+    note: channels_or_ROIs x time_points; ARNESS sampler
+  window:
+    note: token budget channels*ceil(T/64) <= 2048
+preprocessing:
+  normalization: per_channel_zscore_datatransform
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']
+  meg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

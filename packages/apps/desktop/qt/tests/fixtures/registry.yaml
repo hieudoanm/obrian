@@ -1,0 +1,127 @@
+# Real-world fixture registry — small public neuroscience files used by
+# the `integration` test marker. Nothing here is committed to the repo;
+# `tests/fixtures.py` downloads on demand into a cache dir and verifies
+# sha256 before use.
+#
+# Sources:
+#   mne-python / mne-testing-data — BSD-3-Clause (MNE-Python contributors)
+#   nibabel test data            — BSD-style (NiBabel contributors)
+# Per-file `url` overrides `base_url` + `path` for fixtures that moved
+# between MNE repositories.
+version: 2
+license: see per-fixture source
+
+default_dir: ~/.cache/obrian-test-fixtures
+
+fixtures:
+  eeg-edf:
+    description: EDF+ recording with annotations (MNE test.edf)
+    source: mne-tools/mne-python
+    licence: BSD-3-Clause
+    modality: eeg
+    format: edf
+    expected: { sfreq: 200, n_channels_min: 100 }
+    coverage: [import, inspect, window-read, ops, export, reload]
+    files:
+      - path: mne/io/edf/tests/data/test.edf
+        sha256: 5a8b7af7a82a4c626cbc2feb3f4efbff8a29794f5a29e4517ca0c4ed4da14d58
+        size: 896256
+  eeg-bdf:
+    description: BDF recording (MNE test.bdf)
+    source: mne-tools/mne-python
+    licence: BSD-3-Clause
+    modality: eeg
+    format: bdf
+    expected: { sfreq: 250, n_channels_min: 100 }
+    coverage: [import, inspect]
+    files:
+      - path: mne/io/edf/tests/data/test.bdf
+        sha256: d97eb2809b8314bf097493b8e2b04140b86722e0de749a563fa6bab2bc63554a
+        size: 467456
+  eeg-brainvision:
+    description: BrainVision triplet (.vhdr/.eeg/.vmrk) with markers
+    source: mne-tools/mne-python
+    licence: BSD-3-Clause
+    modality: eeg
+    format: brainvision
+    expected: { sfreq: 512, n_channels_min: 60 }
+    coverage: [import, inspect, events]
+    files:
+      - path: mne/io/brainvision/tests/data/test.vhdr
+        sha256: 5ab4716f7a5894c789c627338dd2f01ed1e81a43d847eda3511438b4e2f02345
+        size: 5809
+      - path: mne/io/brainvision/tests/data/test.eeg
+        sha256: 0023a682b3291e095acb593472eb06d00e630c7abcfabad5ebc3ef46faafe850
+        size: 505600
+      - path: mne/io/brainvision/tests/data/test.vmrk
+        sha256: 009d3c61d422f1c69677b7eca0d2856f2b9ee096a4e2c4fdabbfeb50571902c2
+        size: 795
+  fif-raw:
+    description: Real FIF raw with channel info + annotations
+    source: mne-tools/mne-python
+    licence: BSD-3-Clause
+    modality: eeg
+    format: fif
+    expected: { sfreq: 200 }
+    coverage: [import, inspect, export-fif, reload]
+    files:
+      - path: mne/io/brainvision/tests/data/test_bin_raw.fif
+        sha256: d1b03791c67f161648b283a5dfc0118166478681192bb0135e7dea62deaa8be5
+        size: 526560
+  meg-ctf-comp:
+    description: CTF compensated MEG raw (274 mag + ref_meg + misc + stim)
+    source: mne-tools/mne-python
+    licence: BSD-3-Clause
+    modality: meg
+    format: fif
+    expected:
+      {
+        sfreq: 480,
+        n_channels_min: 300,
+        channel_types: [mag, ref_meg, misc, stim],
+      }
+    coverage: [import, inspect, sensor-geometry, avg-ref-refusal]
+    files:
+      - url: https://raw.githubusercontent.com/mne-tools/mne-python/main/mne/io/tests/data/test_ctf_comp_raw.fif
+        sha256: dd6ef2b90a87e3ead02c400397956b72fcde35f685aca17570def3abbeeaaa76
+        size: 442032
+  fmri-nifti4d:
+    description: 4-D compressed NIfTI volume (NiBabel example4d)
+    source: nibabel/nibabel
+    licence: BSD-style
+    modality: fmri
+    format: nifti
+    expected: { dimensions: 4, compressed: true }
+    coverage: [import, affine, slice-planes, timepoints, proxy-lazy]
+    files:
+      - url: https://raw.githubusercontent.com/nipy/nibabel/master/nibabel/tests/data/example4d.nii.gz
+        sha256: 42097dfbab9d2a036b41ae5c97a359591cf2cf5c3f8dc6ca6455c0b8a7f22696
+        size: 346451
+  fnirs-snirf:
+    description: SNIRF fNIRS recording (NIRx, MNE-NIRS test set)
+    source: mne-tools/mne-testing-data
+    licence: BSD-3-Clause
+    modality: fnirs
+    format: snirf
+    expected: { sfreq: 12.5, n_channels_min: 20 }
+    coverage: [import, inspect, channel-types, export]
+    files:
+      - url: https://raw.githubusercontent.com/mne-tools/mne-testing-data/master/SNIRF/MNE-NIRS/20220217/20220217_nirx_15_3_recording.snirf
+        sha256: 353a83056bc438b5846780070dfdc1c1aa0fcf5b0193310cd9f782ca6b386043
+        size: 134136
+  ieeg-seeg-edf:
+    description: >-
+      Real stereo-EEG EDF (RNS_Epilegy-iBIDS, NEMAR on007095, sub-01 hippocampal
+      depth channels, 200 Hz, stimulation annotations). EDF carries no iEEG
+      channel-type info, so OBrian reports modality 'eeg' — the fixture verifies
+      honest metadata, not ieeg typing.
+    source: nemar/on007095 (RNS_Epilepsy-iBIDS)
+    licence: CC0
+    modality: eeg
+    format: edf
+    expected: { sfreq: 200, n_channels_min: 2 }
+    coverage: [import, inspect, events, ops, export]
+    files:
+      - url: https://data.nemar.org/on007095/v1.0.0/sub-01/ses-42/ieeg/sub-01_ses-42_task-seizure_run-01_ieeg.edf
+        sha256: 589f6e2a0fafdd11773d354cea72597b961e4ce8c8817e61f81541726537bf2c
+        size: 85112

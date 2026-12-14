@@ -1,0 +1,171 @@
+"""Metadata-only file inspection — never materialises signal data."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from obrian_desktop.core.inspect.common import (
+    CHANNEL_UNIT,
+    MNE_SUFFIXES,
+    SUPPORTED_SUFFIXES,
+    empty,
+    guess_modality,
+    sidecar,
+    str_or_none,
+    unsupported_reason,
+)
+
+
+def inspect_file(path: str | Path) -> dict[str, Any]:
+    """Metadata-only inspection. Never reads signal data into memory."""
+    p = Path(path).expanduser()
+    reason = unsupported_reason(p)
+    if reason:
+        return empty(p, error=reason)
+    if not p.is_file():
+        return empty(p, error=f"File not found: {p}")
+    suffix = p.suffix.lower()
+    if suffix in (".npy", ".npz"):
+        return _inspect_numpy(p)
+    if suffix in MNE_SUFFIXES:
+        return _inspect_mne(p)
+    supported = ", ".join(sorted(s.lstrip(".") for s in SUPPORTED_SUFFIXES))
+    return empty(
+        p,
+        error=(
+            f"Unsupported format '{p.suffix or '(none)'}'. "
+            f"Supported: {supported}. Neuroimaging volumes (.nii, .nii.gz, "
+            ".gii, .mgz, CIFTI) are recognised but not yet ingestible."
+        ),
+    )
+
+
+def _inspect_numpy(path: Path) -> dict[str, Any]:
+    try:
+        import numpy as np
+    except ImportError:
+        return empty(path, error="Reading .npy files requires NumPy.")
+    try:
+        if path.suffix.lower() == ".npz":
+            from obrian_desktop.core.npz import AmbiguousArrayError, select_array
+
+            try:
+                arr = select_array(path)
+            except AmbiguousArrayError as e:
+                return empty(path, error=str(e))
+        else:
+            arr = np.load(path, mmap_mode="r")
+    except Exception as e:
+        return empty(path, error=f"Cannot read NumPy recording: {e}")
+    if arr.ndim not in (2, 3, 4):
+        return empty(path, error=f"NumPy recording must be 2-D, 3-D or 4-D, got {arr.ndim}-D.")
+    shape = [int(s) for s in arr.shape]
+    n_ch = shape[-2] if arr.ndim >= 2 else shape[0]
+    n_samples = shape[-1]
+    meta = sidecar(path)
+    arrays = None
+    if path.suffix.lower() == ".npz":
+        from obrian_desktop.core.npz import array_meta
+
+        inv = array_meta(path).get("arrays")
+        if inv and len(inv) > 1:
+            arrays = inv
+    names = list(meta.get("channel_names") or [])
+    types = list(meta.get("channel_types") or [])
+    units = list(meta.get("channel_units") or [])
+    positions = meta.get("channel_positions") or []
+    xyz = [
+        [float(p[0]), float(p[1]), float(p[2])]
+        for p in positions
+        if isinstance(p, (list, tuple)) and len(p) >= 3
+    ]
+    events = meta.get("events") or meta.get("annotations") or []
+    sfreq = meta.get("sampling_rate")
+    duration = (n_samples / sfreq) if isinstance(sfreq, (int, float)) and sfreq > 0 else None
+    modality = meta.get("modality") or "unknown"
+    return empty(
+        path,
+        ok=True,
+        modality=modality if isinstance(modality, str) else "unknown",
+        sfreq=float(sfreq) if isinstance(sfreq, (int, float)) else None,
+        n_channels=n_ch,
+        n_samples=n_samples,
+        duration_s=duration,
+        units=meta.get("units") if isinstance(meta.get("units"), str) else None,
+        channel_names=names[:n_ch],
+        channel_types=types[:n_ch],
+        channel_units=units[:n_ch],
+        has_positions=bool(positions),
+        channel_positions=xyz[:n_ch],
+        bad_channels=[str(b) for b in (meta.get("bad_channels") or [])],
+        n_events=len(events) if isinstance(events, list) else 0,
+        subject=str_or_none(meta.get("subject")),
+        session=str_or_none(meta.get("session")),
+        task=str_or_none(meta.get("task")),
+        shape=shape,
+        dtype=str(arr.dtype),
+        arrays=arrays,
+    )
+
+
+def _inspect_mne(path: Path) -> dict[str, Any]:
+    try:
+        import mne
+        import numpy as np
+    except ImportError:
+        return empty(
+            path,
+            error="Reading this format requires MNE-Python (install the 'models' extra).",
+        )
+    try:
+        raw = mne.io.read_raw(path, preload=False, verbose="ERROR")
+    except Exception as e:
+        return empty(path, error=f"Cannot read recording: {type(e).__name__}: {e}")
+    try:
+        picks = mne.pick_types(raw.info, meg=True, eeg=True, fnirs=True, seeg=True, ecog=True)
+        ch_names = [raw.ch_names[i] for i in picks]
+        ch_types = [raw.get_channel_types(picks=[i])[0] for i in picks]
+        ch_units = [CHANNEL_UNIT.get(t, "unknown") for t in ch_types]
+        bads = list(raw.info["bads"] or [])
+        has_pos = False
+        ch_pos: list[list[float]] = []
+        for i in picks:
+            loc = raw.info["chs"][i].get("loc")
+            try:
+                xyz = [float(loc[0]), float(loc[1]), float(loc[2])]
+            except (TypeError, ValueError, IndexError):
+                xyz = [0.0, 0.0, 0.0]
+            if loc is not None and np.abs(np.asarray(loc[:3], dtype=float)).sum() > 0:
+                has_pos = True
+            ch_pos.append(xyz)
+        n_times = int(raw.n_times)
+        sfreq = float(raw.info["sfreq"])
+        duration = float(raw.times[-1]) if n_times else 0.0
+        n_events = len(raw.annotations) if raw.annotations is not None else 0
+        subj = raw.info.get("subject_info") or {}
+        subject = subj.get("his_id") if isinstance(subj, dict) else None
+        known = {u for u in ch_units if u != "unknown"}
+        units = known.pop() if len(known) == 1 else None
+        return empty(
+            path,
+            ok=True,
+            modality=guess_modality(ch_types),
+            sfreq=sfreq,
+            n_channels=len(ch_names),
+            n_samples=n_times,
+            duration_s=duration,
+            units=units,
+            channel_names=ch_names,
+            channel_types=ch_types,
+            channel_units=ch_units,
+            bad_channels=[b for b in bads if b in ch_names],
+            has_positions=has_pos,
+            channel_positions=ch_pos,
+            n_events=n_events,
+            subject=str_or_none(subject),
+            shape=[len(ch_names), n_times],
+            dtype=None,
+        )
+    finally:
+        raw.close()

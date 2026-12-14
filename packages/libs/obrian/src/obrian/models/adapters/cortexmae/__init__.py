@@ -1,0 +1,1 @@
+"""CortexMAE model adapter."""

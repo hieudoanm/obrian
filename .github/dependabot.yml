@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # uv projects — examples/models is intentionally excluded: its dependency
+  # tree (obrian[universal-brain] -> neuralbench -> neuralfetch -> awscli
+  # 0.8.0) cannot resolve on Python 3.12+, which makes every Dependabot
+  # security job for that directory fail.
+  - package-ecosystem: 'uv'
+    directory: '/packages/libs/obrian'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'uv'
+    directory: '/packages/apps/desktop/qt'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'uv'
+    directory: '/examples/benchmark'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'

@@ -1,0 +1,354 @@
+Vendored code notice
+====================
+
+`open_brain_runtime/vendor/brainlm_mae/modeling_vit_mae_with_padding.py` is an
+unmodified copy of `brainlm_mae/modeling_vit_mae_with_padding.py` from
+https://github.com/vandijklab/BrainLM (commit eded39c), except for a
+try/except around one transformers import (transformers>=5 removed
+`find_pruneable_heads_and_indices`/`prune_linear_layer`, used only by
+`prune_head`).
+
+Original licence: CC BY-NC-ND 4.0 — non-commercial, no derivatives.
+Weights licence: CC BY-NC-ND 4.0 (huggingface.co/vandijklab/brainlm).
+
+`open_brain_runtime/vendor/brainof/` is a subset of
+https://github.com/HanningGuo/BrainOF (commit main, 2026-09): `models/` trimmed
+to `__init__.py` (RotaryEmbedding only), `positional_encoding.py` and
+`transformer.py` (two import lines rewritten to relative), plus
+`transform.py` from `datasets/` verbatim. Dataset/training modules are not
+vendored.
+
+Original licence: Apache-2.0 (code). Weights licence: CC BY-NC 4.0
+(huggingface.co/han-ning/Brain-OF-Base).
+
+`obrian/vendor/braingfm/` is a subset of https://github.com/weixinxu666/BrainGFM
+(commit main, 2026-12): `BrainGFM_Gprompt.py`, `graph_prompt.py` and
+`disease_names.py` verbatim except two import lines rewritten to relative
+(`from disease_names import ...` / `from graph_prompt import ...` ->
+`.disease_names` / `.graph_prompt`). Training/eval entrypoints
+(`main_*.py`, `BrainGFM_pretrain.py`, `utils.py`) are not vendored — only the
+encoder modules are needed for inference.
+
+Original licence: CC BY-NC-SA 4.0 (repo badge; no LICENSE file present —
+treat as non-commercial). Weights: `checkpoint/BrainGFM_pretrained.pth`
+(40 MB) hosted on the same GitHub repo.
+
+`obrian/vendor/fmrilm/` is a subset of https://github.com/yuxiangwei0808/fMRI-LM
+(commit main): `quantizers/tokenizer.py` (Tokenizer/TokAlign, VQ/FSQ/BSQ/NPQ
+quantizers) and `brain_encoder/` (patch_embed, vision_transformer, vit_mae)
+verbatim except import lines rewritten to relative. Stage-2 LM modules are
+not vendored. Licence: research use only (upstream repo); weights:
+huggingface.co/stanjsx/fMRI-LM-B-Qwen3-0.6B.
+
+`obrian/vendor/spera/` is a subset of the custom-code files shipped with
+https://huggingface.co/sees4321/SPERA_EEG (SPERA_EEG GitHub repo,
+github.com/sees4321/SPERA_EEG): `config.py`, `configuration_spera.py`,
+`encoder.py`, `layers.py`, `spatial.py`, `modeling_spera.py` verbatim.
+
+`obrian/vendor/neuralace/` is a subset of the custom-code files shipped with
+https://huggingface.co/Neuralace-AI/eeg-encoder-41ch-120hz:
+`configuration_eeg.py`, `feature_extraction_eeg.py`,
+`modeling_eeg_codec.py`, `modeling_eeg_encoder.py` verbatim.
+
+SPERA + Neuralace code licence: CC BY-NC 4.0 (model cards); weights:
+CC BY-NC 4.0.
+
+`obrian/vendor/eegvjepa/` is a subset of https://github.com/amir-hojjati/eeg-vjepa
+(V-JEPA fork, MIT licence): `src/models/vision_transformer.py`,
+`src/models/utils/{patch_embed,modules,pos_embs}.py`,
+`src/utils/tensors.py` and `src/masks/utils.py` verbatim except import
+lines rewritten to relative. Predictor, datasets and training/eval code
+are not vendored — only the target-encoder inference path is needed.
+Weights: huggingface.co/amir-hlp/EEG-VJEPA (MIT).
+
+`obrian/vendor/neurogpt/` is a subset of https://github.com/wenhui0206/NeuroGPT
+(GPL-3.0): `src/encoder/base.py` and `src/encoder/conformer_braindecode.py`
+verbatim except the `encoder.base` import rewritten to relative and the
+top-level `torchinfo` import made optional (used only by an introspection
+helper). Embedder/decoder/batcher code is not vendored.
+Weights: huggingface.co/wenhuic/Neuro-GPT (GPL-3.0).
+
+`obrian/vendor/neurolm/` is a subset of https://github.com/935963004/NeuroLM
+(MIT): `model/model.py` and `model/model_neural_transformer.py` verbatim
+except the `model.model` import rewritten to relative. GPT LM head,
+VQ trainer and dataset code are not vendored — only the neural tokenizer
+inference path is needed. Weights: huggingface.co/Weibang/NeuroLM
+(CC-BY-4.0 per model card).
+
+`obrian/vendor/spotr/` is a copy of `SPOTR.py` from
+https://github.com/5GYYYYY/SPOTR (MIT licence), unmodified — the
+single-file model definition covering encoder, decoder and classifier;
+only the encoder inference path is used. Weights:
+huggingface.co/5gyyyyy/SPOTR (MIT).
+
+`obrian/vendor/mendr/` is a subset of
+https://github.com/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations
+(MIT licence; NeurIPS 2026 preprint code): `mendr/model.py` and
+`mendr/layers.py` verbatim except the `mendr.layers` import rewritten to
+relative. Data loaders, training loop and per-band BN buffers are not
+vendored — only the encoder inference path is needed. `_StableMatrixLog.forward` carries
+a small OBrian patch: on MPS the float64 eigendecomposition runs on CPU
+(MPS has no float64). Weights:
+huggingface.co/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations
+(pretrained.pth).
+
+`obrian/vendor/neuralace/modeling_eeg_encoder_raw.py` is the raw-patch
+variant of the same upstream file (Neuralace-AI/eeg-encoder-41ch-120hz-raw,
+CC BY-NC 4.0), verbatim except nothing — it shares `configuration_eeg.py`
+and `feature_extraction_eeg.py` with the codec-based encoder.
+
+`obrian/vendor/panluna/` is a subset of
+https://github.com/pulp-bio/biofoundation (Apache-2.0): `models/PanLUNA.py`
+and `models/modules/{rope_transformer_encoder_block,frequency_embedder,
+lead_positions}.py` verbatim except `models.modules.*` imports rewritten to
+relative. Dataset code and the decoder-head usage are not vendored — only
+the encoder latent path is needed. Weights: huggingface.co/PulpBio/PanLUNA
+(CC BY-ND 4.0 per model card).
+
+`obrian/vendor/brainpro/` is a copy of `BrainPro_v1.py` from
+https://github.com/yi-ding-cs/BrainPro (CBCR License 1.0, non-commercial),
+verbatim except renamed to `brainpro_v1.py`. Only the shared-encoder feature
+path is exercised. Weights: huggingface.co/dycs/BrainPro-V1
+(`brainpro-base.pth`, same CBCR terms).
+
+`obrian/vendor/eegx/eegx.py` is `braindecode/models/eegx.py` from
+https://github.com/bruAristimunha/braindecode PR #1892 (BSD-3-Clause),
+unmodified — the Braindecode reimplementation of Emotiv's EEG-X four-layer
+encoder. Upstream weights: github.com/Emotiv/EEG-X `TUAB_Axon.pth`
+(research and academic use only per Emotiv's terms).
+
+`obrian/vendor/braindit/` is a subset of
+https://github.com/REDMAO4869/Brain-DiT (no licence file in the repo;
+declared `other`): `core/diffusion/{model_dit,cond_encoder,
+diffusion_schedule}.py` verbatim. Dataset loaders, the diffusion training
+loop and the `downstream/` feature-extraction wrappers are not vendored —
+the adapter reimplements the ~40-line Stage-3 extract protocol directly.
+Weights: huggingface.co/BrainDiT/BrainDiT (`BrainDit_424.pt`, ~3.7 GB).
+
+`obrian/vendor/neurostorm/` is a subset of
+https://github.com/CUHK-AIM-Group/NeuroSTORM (MIT licence):
+`models/neurostorm.py` and `models/patchembedding.py` verbatim except
+`from mamba_ssm import Mamba, Mamba2` rewritten to `.mamba_torch` and two
+`torch.cuda.nvtx` profiling calls removed (they raise on non-CUDA builds).
+`mamba_torch.py` is an OBrian-authored pure-PyTorch reimplementation of the
+`mamba_ssm` selective scan (same parameter names/shapes and
+`selective_scan_ref` semantics) so the model runs on CPU/MPS. Weights:
+huggingface.co/zxcvb20001/NeuroSTORM
+(`pretraining/pt_neurostorm_mae_5ds.ckpt`, MIT).
+
+`obrian/vendor/omnifmri/` is a subset of
+https://github.com/OneMore1/Omni-fMRI (no licence file in the repo;
+model card declares CC BY-NC-SA 4.0): `models/{vision_transformer,
+vit_components,patch_embed_3d,patch_tokenizer_3d,entropy_utils_3d}.py`
+verbatim except intra-package imports rewritten to relative. Dataset
+code, augmentation and the classification head are not vendored — only
+the encoder + `extract_feat.py` CLS-token protocol is exercised.
+Weights: huggingface.co/OneMore1/Omni-fMRI (`checkpoint.pth`, ~1.9 GB).
+
+`obrian/vendor/manas1/modeling_manas1.py` is an unmodified copy of `model.py`
+from https://huggingface.co/MannasAI/pratibha-1-small-40M (Apache-2.0),
+which also serves the medium checkpoint.
+
+`obrian/vendor/mamba2_torch/` is an OBrian-authored pure-PyTorch reimplementation
+of the inference math of `mamba_ssm.modules.mamba2_simple.Mamba2Simple` (the
+non-fused `use_mem_eff_path=False` branch: causal depthwise conv1d, chunked
+SSD scan, gated RMSNorm) so Mamba2 models run on CPU/MPS. Parameter names and
+shapes match `mamba_ssm` 2.2.2 for checkpoint compatibility. Reference:
+mamba_ssm ops `*_ref` functions (BSD-3-Clause, Tri Dao / Albert Gu).
+
+`obrian/vendor/legend/LEGEND.py` is `LEGEND.py` from
+https://github.com/5GYYYYY/LEGEND (MIT) with the mamba_ssm import rewritten to
+`obrian.vendor.mamba2_torch`. Weights: huggingface.co/5gyyyyy/LEGEND
+(`LEGEND.pt`, MIT).
+
+`obrian/vendor/physiowave_c1/` is copied from
+https://github.com/ForeverBlue816/PhysioWave (MIT License) — the EEG C1
+multi-route pretrainer (`physiowave/eeg_c1/{model,downstream,routes,heads,
+objective}.py`, `physiowave/models/backbone.py`) plus its top-level modules
+(`channel_embedding.py`, `transformer_modules.py`, `head_modules.py`,
+`wavelet_modules.py`). Only absolute imports were rewritten to the
+`obrian.vendor.physiowave_c1` namespace; data loaders, training loops and
+other modalities are not vendored. Weights: huggingface.co/ForeverBlue/EEG
+(`pretrain_eeg_c1_moe_best.pth`, Apache-2.0).
+
+`obrian/vendor/eegmamba/model.py` is an OBrian-authored pure-PyTorch port of
+`models/eegmamba.py` + `modules/mixer_seq_simple.py` from
+https://github.com/wjq-learning/EEGMamba (MIT): the patch embedding and the
+12-block Mamba2 encoder are rebuilt on `obrian.vendor.mamba2_torch` because
+`mamba_ssm` requires CUDA/triton; the fused add+RMSNorm `Block` semantics and
+the per-layer sequence flip are reproduced eagerly. Weights:
+huggingface.co/weighting666/EEGMamba (`pretrained_EEGMamba.pth`, MIT).
+
+`obrian/vendor/singlem/model.py` is an unmodified copy of `SingLEM/model.py`
+from https://github.com/ttlabtuat/SingLEM (MIT). Weights:
+github.com/ttlabtuat/SingLEM `SingLEM/checkpoints/singlem_downstream_excluded.pt`
+(MIT, sha256 cb4c1b4f…).
+
+`obrian/vendor/mantis/model.py` is an OBrian-authored consolidation of
+`src/mantis/architecture/` (version1 `Mantis8M`/`TokenGeneratorUnit`/`ViTUnit`
+plus `tokgen_utils` and `transformer_v1_utils`) from
+https://github.com/vfeofanov/mantis (Apache-2.0); only the legacy `vit_unit`
+checkpoint layout used by `paris-noah/Mantis-8M` is kept. Weights:
+huggingface.co/paris-noah/Mantis-8M (`model.safetensors`, Apache-2.0).
+
+`obrian/vendor/lingsante/model.py` is an unmodified copy of
+`src/lingsante_pulse/waveform/model.py` from
+https://github.com/inclusionAI/LingSante-Pulse (MIT; upstream license text in
+`obrian/vendor/lingsante/LICENSE`). Weights:
+huggingface.co/inclusionAI/LingSante-Pulse-1.0 (`model.safetensors` +
+`channels.npz`, MIT).
+
+`obrian/vendor/omnieeg/` is an OBrian consolidation of the `omnieeg` package
+from https://github.com/Omni-Intel/OmniEEG-0.1 (CC BY-NC 4.0 — non-commercial;
+upstream license text in `obrian/vendor/omnieeg/LICENSE`):
+`brain_atlas.py`, `config.py`, `heads.py`, `modeling.py`, `montage.py` plus
+`data/standard_1005_head.json`; only relative imports were rewritten to the
+`obrian.vendor.omnieeg` namespace. Weights:
+huggingface.co/omni-intel/OmniEEG-0.1 (`model.safetensors`,
+`brain_atlas_forward.safetensors`, `brain_atlas_meta.json`, `config.json`,
+CC BY-NC 4.0).
+
+`obrian/vendor/leaf/` is an OBrian consolidation of
+https://github.com/Jiang-Muyun/LEAF (CBCR License 1.0 — non-commercial;
+upstream license text in `obrian/vendor/leaf/LICENSE`): `model.py` is
+`LEAF.py` unmodified (only the `Tower` encoder is used); `electrode_unifier.py`
+is `leaf_datasets/electrode_unifier.py` with the montage path repointed to the
+vendored `data/` directory; `data/LEAF-ch65.{json,bvef}` are the upstream
+channel template assets. Weights: GitHub release v1.0
+`leaf-v1.0-pretrain.ckpt` (CBCR License 1.0).
+
+`obrian/vendor/neuromamba/` is `project/module/models/fmamba.py` from
+https://github.com/Transconnectome/NeuroMamba (upstream's README badge says
+Apache-2.0 but the bundled LICENSE file is MIT; upstream license text in
+`obrian/vendor/neuromamba/LICENSE`), with the `mamba_ssm` import rewritten to
+`obrian.vendor.mamba2_torch.Mamba2Simple` and the causal-conv1d monkeypatch
+block removed (it only reconfigures CUDA kernels the vendored scan does not
+use). The downstream classification heads reference Mamba v1, which is not
+vendored — they are not part of the encoder path. Weights: GitHub release
+v1.0.0 `1M_E128.pt` / `3M_E192.pt` / `5M_E256.pt`.
+
+`obrian/vendor/swift/` is the SwiFT 4D Swin transformer from
+https://github.com/Transconnectome/SwiFT (Apache-2.0; upstream license text
+in `obrian/vendor/swift/LICENSE`): `project/module/models/swin4d_transformer_ver7.py`
+unmodified and `project/module/models/patchembedding.py` with the two
+`torch.cuda.nvtx` calls removed (they raise on non-CUDA builds). Weights:
+huggingface.co/zxcvb20001/NeuroSTORM `pretraining/pt_swift_contrastive_type1.ckpt`
+(Apache-2.0).
+
+`obrian/vendor/brainsymphony/` is the full `brainsymphony` package from
+https://github.com/Moein-Khajehnejad/BrainSymphony (MIT; upstream license text
+in `obrian/vendor/brainsymphony/LICENSE`), copied unmodified — its imports are
+already package-relative. Weights: github.com/Moein-Khajehnejad/BrainSymphony
+`checkpoints/v0/brainsymphony.pt` (weights license unspecified upstream).
+
+`obrian/vendor/braincodes/` combines two MIT-licensed Microsoft-ecosystem
+packages. `braincodes/` is the inference subset of
+https://github.com/microsoft/BrainCodes (MIT; upstream license text in
+`obrian/vendor/braincodes/LICENSE-braincodes`): `api.py`, `backbone.py`,
+`channels.py`, `classifier.py`, `preprocess.py` with the deferred
+`biocodec.model` import repointed to the vendored copy. `biocodec/` is the
+inference subset of https://github.com/klean2050/BioCodec-release (MIT;
+upstream license text in `obrian/vendor/braincodes/LICENSE-biocodec`):
+`model.py`, `utils.py`, `modules/`, `quantization/` with the absolute
+`biocodec.*` imports rewritten to the `obrian.vendor.braincodes.biocodec`
+namespace. Weights: github.com/microsoft/BrainCodes `weights/braincodes.pt`
+and github.com/klean2050/BioCodec-release `biocodec_ckpt.pt` (both MIT).
+
+`obrian/vendor/hear/` is a subset of the EEG-Arena integration of HEAR
+(https://github.com/OrangeP0P/eeg-arena, MIT; upstream license text in
+`obrian/vendor/hear/LICENSE`): `models/HEAR/models/backbone.py` and
+`models/HEAR/models/channel_info.py`, with the timm imports rewritten to the
+`timm.layers`/`timm.models` namespace and the package-relative channel_info
+import flattened. Weights: github.com/OrangeP0P/HEAR `weights/base/checkpoint.pth`
+and `weights/large/checkpoint-49.pth` (MIT).
+
+`obrian/vendor/denolem/` is the full `denolem` package from
+https://github.com/savorcode/DenoLEM (PolyForm Noncommercial 1.0.0 —
+non-commercial; upstream license text in `obrian/vendor/denolem/LICENSE`):
+`model.py`, `montage.py`, `preprocess.py`, `__init__.py`, with one OBrian
+patch in `preprocess.windows` — the float64 normalization math is pinned to
+CPU because MPS does not support float64 (numerics are identical: outputs
+are cast to float32 before use either way). Weights:
+huggingface.co/Savorcode/DenoLEM (`config.json` + `model.safetensors`,
+sha256-pinned by the upstream loader, CC BY-NC 4.0).
+
+`obrian/vendor/mindeeg/` is the full `models` inference package from
+https://github.com/OrangeP0P/mind-eeg (MIT; upstream license text in
+`obrian/vendor/mindeeg/LICENSE`): `mind.py`, `encoder.py`, `backbone.py`,
+`config.py`, `coordinates.py`, `geometry.py` plus the
+`resources/channel_positions_head.json` electrode registry, copied unmodified
+— its imports are already package-relative. Weights:
+huggingface.co/OrangeJuicy/mind-eeg (`mind-tiny/small/base/large.safetensors`,
+CC BY-NC 4.0).
+
+`obrian/vendor/mnemodyn/` is the inference subset of
+https://github.com/vsingh-group/mnemodyn (MIT; upstream license text in
+`obrian/vendor/mnemodyn/LICENSE`): `orion.py` (the ORionSeq/StackedORionModel
+backbone), `conv1d_optimize.py` and `dense_layer.py`, copied unmodified —
+their imports are already package-relative. The Lightning wrapper
+(`main*.py`) is not vendored: checkpoints embed their architecture in
+`hyper_parameters` and load strictly into the bare StackedORionModel.
+Weights: huggingface.co/vhluong/MnemoDyn (`Orion_333/Orion_424/Orion_450/
+Orion_450_ukbiobank/model.ckpt`, weights license unspecified upstream;
+repository MIT).
+
+`obrian/vendor/lead/` is the inference subset of
+https://github.com/DL4mHealth/LEAD (CC BY-NC-SA 4.0 — non-commercial;
+upstream license text in `obrian/vendor/lead/LICENSE`): `lead_model.py`,
+`embed.py`, `encdec.py`, `attention.py`, `augmentation.py`, `masking.py`,
+`activations.py` and the two verbatim utility functions in `utils.py`
+(`get_eeg_coords_from_montage` from `utils/tools.py`,
+`bandpass_filter_func` from `data_provider/uea.py`), with imports rewritten
+package-relative. Weights: huggingface.co/YiheWang/LEAD (`checkpoint.pth`,
+CC BY-NC-SA 4.0).
+
+`obrian/vendor/eegdm/` is the inference subset of
+https://github.com/jhpuah/EEGDM (no license file upstream — code license
+unstated): `diffusion_model.py`, `s4standalone.py` (one vendored patch: the
+`lightning` import is replaced by a single-process `rank_zero_only`
+fallback), `classifier.py` (only `LatentActivityExtractor`/
+`LatentActivityReducer` are used at inference) and `model_util.py`, with
+imports rewritten package-relative. Weights: huggingface.co/jhpuah/eegdm
+(`backbone.ckpt`, MIT per the Hugging Face repo card).
+
+`obrian/vendor/brainharmony/` is a clean-room PyTorch port of the
+Brain-Harmony (BrainHarmonix) fMRI encoder (NeurIPS 2025,
+https://github.com/hzlab/Brain-Harmony), reproducing the published inference
+contract and mirroring the benchmark-validated Rust port
+https://github.com/eugenehp/brainharmony-rs — no upstream code is copied.
+Only the encoder is ported (the JEPA predictor is pretraining machinery).
+Weights: huggingface.co/eugenehp/BrainHarmony (`harmonix-f.safetensors` plus
+the gradient/eigenmode CSVs) — the HF repo metadata declares MIT while the
+project badge states CC BY-NC-SA 4.0; treat as CC BY-NC-SA 4.0
+(non-commercial) conservatively.
+
+`obrian/vendor/lumamba/` is the encode-path subset of
+https://github.com/pulp-bio/biofoundation (Apache-2.0): the LUNA-style
+patch/frequency/position embedding, learned-query cross-attention and
+LuMamba encoder forward, with timm's `Mlp` replicated locally and the
+CUDA-only `mamba_ssm` replaced by a pure-PyTorch Mamba-1 port
+(`mamba1.py`, inference-equivalent reference math). Training/JEPA
+machinery is not vendored. Weights: huggingface.co/PulpBio/LuMamba
+(CC BY-ND 4.0 — usable unmodified, no derivatives).
+
+`obrian/vendor/scerebro/` is the encode-path subset of the S-CEReBrO
+integration in https://github.com/pulp-bio/biofoundation (PR #18,
+Apache-2.0): `models/s_cerebro.py`, `models/modules/{patching,pos_embed,attention}.py`
+and `make_datasets/electrode_positions.py` verbatim except imports rewritten
+package-relative and timm (`trunc_normal_`, `DropPath`, `Mlp`) replicated in
+`_deps.py`. The MAE reconstruction head is dropped at load. Weights:
+huggingface.co/PulpBio/S-CEReBrO (`S_CEReBrO.safetensors`, CC BY-ND 4.0 —
+usable unmodified, no derivatives).
+`obrian/vendor/tablet/` is the encoder of
+https://github.com/beotborry/TABLeT (Apache-2.0): `src/models/TABLeT.py`
+verbatim except the constructor's checkpoint-loading branch removed and one
+documented patch splitting `encode()` (the CLS embedding) out of `forward`'s
+downstream head. The DC-AE image autoencoder is not vendored — it runs
+through diffusers; weights huggingface.co/beotborry/TABLeT_pretrained and
+huggingface.co/mit-han-lab/dc-ae-f32c32-in-1.0-diffusers (both Apache-2.0).
+
+CBCR License 1.0, CC BY-NC 4.0, CC BY-NC-SA 4.0 and PolyForm Noncommercial
+1.0.0 are non-commercial licenses. The vendored LEAF, OmniEEG, DenoLEM and
+LEAD components and their corresponding weights, and the MIND-EEG weights
+(their code is MIT), are not covered by OBrian's top-level MIT license;
+use them only under their upstream terms.
