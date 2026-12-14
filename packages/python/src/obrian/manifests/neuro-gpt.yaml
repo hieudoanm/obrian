@@ -1,0 +1,90 @@
+id: neuro-gpt
+name: Neuro-GPT
+description: >-
+  Neuro-GPT (Wang et al., ISBI 2024; arXiv:2311.03764): a self-supervised EEG
+  foundation model pairing a braindecode-style EEGConformer encoder with a GPT
+  decoder trained to reconstruct masked EEG chunks on TUH. This adapter exposes
+  the frozen Conformer encoder only: fixed 22-channel montage (FP1..O2 incl.
+  T1/T2/OZ), resampled to 250 Hz, per-channel z-scored, cut into 2-s chunks (500
+  samples, 0.2-s overlap) and encoded to 27 patch tokens of dim 40 per chunk.
+  Returns a 40-d mean-pooled embedding plus per-token features. EEG only.
+  Weights are GPL-3.0.
+provider: wenhuic
+version: isbi2024
+
+source:
+  repository: https://github.com/wenhui0206/NeuroGPT
+  model_hub: https://huggingface.co/wenhuic/Neuro-GPT
+
+architecture:
+  framework: pytorch
+  params: 15000000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.neurogpt.adapter
+  class: NeuroGptAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: wenhuic/Neuro-GPT
+    filename: pretrained_model/pytorch_model.bin
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - mne
+    - einops
+    - torch
+    - numpy
+    - scipy
+
+license:
+  code: gpl-3.0
+  weights: gpl-3.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    kind: eeg
+    montage:
+      fixed 22-channel order (FP1 FP2 F7 F3 FZ F4 F8 T1 T3 C3 CZ C4 T4 T2 T5 P3
+      PZ P4 T6 O1 OZ O2)
+  sampling_rate_hz: 250
+  units: z-scored EEG
+  window:
+    chunk_seconds: 2.0
+    chunk_overlap_seconds: 0.2
+
+preprocessing:
+  resampling: to_250hz_fft
+  normalization: per_channel_zscore
+  scaling: zscore
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']

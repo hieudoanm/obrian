@@ -24,6 +24,10 @@ def test_unknown_model_raises():
 def test_search_filters():
     reg = Registry()
     assert [m.id for m in reg.search("universal")] == [
+        # braindit: description "universal multi-state fMRI foundation model"
+        "braindit",
+        # spotr: description "universal SSL for physiological signals"
+        "spotr",
         "universal-brain-base",
         "universal-brain-small",
         "universal-brain-tiny",

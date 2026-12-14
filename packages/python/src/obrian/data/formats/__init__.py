@@ -73,9 +73,9 @@ def _load_numpy(path: Path, modality: str | None) -> BrainRecording:
         raise ValidationError(f"Cannot read NumPy recording {path.name}: {e}") from e
     if not isinstance(arr, np.ndarray):
         arr = arr[arr.files[0]] if hasattr(arr, "files") else np.asarray(arr)
-    if arr.ndim not in (2, 3):
-        raise ValidationError(f"NumPy recording must be 2D or 3D, got {arr.ndim}D")
-    n_ch = arr.shape[-2] if arr.ndim == 3 else arr.shape[0]
+    if arr.ndim not in (2, 3, 4):
+        raise ValidationError(f"NumPy recording must be 2D, 3D or 4D, got {arr.ndim}D")
+    n_ch = arr.shape[-2] if arr.ndim >= 3 else arr.shape[0]
     meta = _load_sidecar(path)
     channel_names = meta.get("channel_names") or [f"ch{i}" for i in range(n_ch)]
     if len(channel_names) != n_ch:

@@ -1,0 +1,83 @@
+id: braindit
+name: Brain-DiT
+version: dit-424
+description: >-
+  Brain-DiT (REDMAO4869, MICCAI 2026) universal multi-state fMRI foundation
+  model: a metadata-conditioned Diffusion Transformer (DiT) treating 424-ROI
+  parcellated BOLD timeseries as a 2-D latent map (1, ROI, T). OBrian implements
+  the upstream Stage-3 feature-extraction protocol: the recording is cut into
+  non-overlapping 40-TR clips (raw values, upstream ``zscore: false``), noise is
+  added at timestep 100, the denoiser runs with null (unconditional) metadata
+  conditioning, and mean-pooled tokens from capture layers -4/-2/-1 are
+  concatenated into the embedding. fMRI only; ROI atlas AA424.
+provider: BrainDiT
+
+source:
+  repository: https://github.com/REDMAO4869/Brain-DiT
+  model_hub: https://huggingface.co/BrainDiT/BrainDiT
+
+architecture:
+  framework: pytorch
+  params: null
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.braindit.adapter
+  class: BrainditAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: BrainDiT/BrainDiT
+    filename: BrainDit_424.pt
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - numpy
+
+license:
+  code: other
+  weights: other
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  channels:
+    count: 424
+    atlas: AA424
+  sampling_rate_hz: null
+  units: raw BOLD
+  window:
+    duration_timepoints: 40
+
+preprocessing:
+  scaling: none
+  normalization: raw
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

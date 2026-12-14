@@ -67,7 +67,7 @@ src/
 │   ├── compare.py           # BrainComparator — factual multi-model comparison
 │   ├── sdk/client.py        # BrainClient + AsyncBrainClient over shared
 │   │                        #   _Endpoints; typed Remote* errors
-│   └── manifests/*.yaml     # 60 model manifests — force-included in the wheel
+│   └── manifests/            # 90 model manifests in family subfolders — force-included in the wheel
 tests/unit/                  # weight-free unit + adapter-contract tests
     test_runtime.py test_sdk.py test_sdk_v2.py   # core, client, v0.2 SDK
     test_api.py test_cli.py test_compat.py       # REST, CLI, aliases
@@ -75,13 +75,13 @@ tests/unit/                  # weight-free unit + adapter-contract tests
 docs/sdk.md                  # SDK reference (mirrors README SDK section)
 ```
 
-`examples/models/` (repo root) holds the Tier-3 executed notebooks — `single/*.ipynb` per adapter, `all.ipynb`, `sdk-tour.ipynb`.
+`examples/models/` (repo root) holds the Tier-3 verification scripts — `single/**/*.py` per adapter (family-grouped, run on cpu+cuda by workers.yaml via `OBRIAN_DEVICE`), `all.ipynb`, `sdk-tour.ipynb`.
 
 ## Conventions
 
 - Python ≥ 3.12; dependency versions are unpinned ranges in `pyproject.toml`; `uv.lock` is the lockfile — regenerate with `uv lock` after dep changes.
 - Optional features live in `[project.optional-dependencies]`: `hf`, `models` (torch+mne), `serve`, `sdk`, `universal-brain`, `braindecode`, `brainlm`, `brainof`, `dev`. Heavy deps stay out of the base install; base deps are typer/rich/pydantic/pyyaml/numpy/scipy only.
-- Model adapters live in `src/obrian/models/adapters/<name>/`; manifests in `src/obrian/manifests/*.yaml` are force-included into the wheel — keep the hatch `force-include`/`packages` mapping in sync when adding either.
+- Model adapters live in `src/obrian/models/adapters/<name>/`; manifests in `src/obrian/manifests/**/*.yaml` (family subfolders: `facebook/` = Universal Brain, `braindecode/` = BraindecodeEegAdapter models, plus per-family dirs; single-model manifests stay at root) are force-included into the wheel — keep the hatch `force-include`/`packages` mapping in sync when adding either.
 - Most EEG/iEEG/fNIRS adapters subclass `BraindecodeEegAdapter` (`adapters/braindecode_base.py`) and share helpers in `adapters/_shared.py` (extraction, resampling, filtering, scaling, windowing) — extend those instead of duplicating preprocessing; every filter/scale must be recorded in provenance.
 - Adapter contract (`models/base.py`): `load(device)`, `unload()`, `validate_input(data, modality)`, `encode(data, **kwargs)`, `get_info()`. Adapters must not resample/filter silently — preprocessing goes through `_shared.py` helpers and lands in the result's `preprocessing` provenance record.
 - Manifests declare per-modality `verification`: `implemented` / `tested` / `inference_verified` / `hardware_verified` — never claim more than was actually run.
@@ -106,7 +106,7 @@ docs/sdk.md                  # SDK reference (mirrors README SDK section)
 
 ## Known limits
 
-- 60 model adapters. fMRI ingestion is parcellated time series only (BrainLM: A424 `.npy`; Universal Brain's upstream processor takes CIFTI) — NIfTI/CIFTI ingestion is not implemented. fNIRS input goes through MNE/SNIRF. `reve`/`luna` require MNE files (electrode positions from the header).
-- Real-inference verification (`examples/models/single/*.ipynb`, MPS) covers exactly one modality per model — `eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/corteg-_/duin/mapa/diver-*, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs. Declared modalities beyond the notebook's are implemented but not hardware-verified.
+- 90 model adapters. fMRI ingestion is parcellated time series (BrainLM: A424 `.npy`; CortexMAE: Schaefer-400 `.npy`; Brain-Semantoks: 457-ROI `.npy`; fMRI-LM: 450-ROI `.npy`; BrainGFM: Schaefer-100 FC `.npy`; F-BERT: 450-ROI `.npy`; BrainDiT: 424-ROI AA424 `.npy`) plus 4-D voxel volumes for NeuroSTORM (96³x20-frame clips) and Omni-fMRI (96³x40-frame clips) via `.npy`/`from_array`; Universal Brain's upstream processor takes CIFTI — NIfTI/CIFTI ingestion is not implemented. fNIRS input goes through MNE/SNIRF. `reve`/`luna` require MNE files (electrode positions from the header).
+- Real-inference verification (`examples/models/single/**/*.py`, MPS) covers exactly one modality per model — `eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/corteg-_/duin/mapa/diver-*, `fmri` for brainlm/cortexmae/braingfm/brainsemantoks/fmri-lm, `eeg` for spera-eeg/neuralace-eeg, `meg` for megxl/bbl/meggpt (meggpt pending), `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs. Declared modalities beyond the notebook's are implemented but not hardware-verified.
 - CPU/CUDA device paths exist but are not hardware-verified; `torch`/`mne`-dependent tests skip in the CI env (no `models` extra).
 - Remote client covers only endpoints the REST API actually implements — no fake job/upload semantics.

@@ -1,14 +1,14 @@
 # OBrian
 
-[![CI](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml/badge.svg)](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml) [![Python ≥3.12](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)](packages/python/pyproject.toml) [![models](https://img.shields.io/badge/models-60-orange)](packages/python/src/obrian/manifests/) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![CI](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml/badge.svg)](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml) [![PyPI](https://img.shields.io/pypi/v/obrian?logo=pypi&logoColor=white)](https://pypi.org/project/obrian/) [![Python ≥3.12](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)](packages/python/pyproject.toml) [![models](https://img.shields.io/badge/models-90-orange)](packages/python/src/obrian/manifests/) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **OBrian — the omni runtime for open brain foundation models.**
 
-A local-first runtime for pretrained brain foundation models — the Ollama experience for EEG, MEG, iEEG, fMRI and fNIRS. One CLI (`obrian`), one Python SDK and one local REST API to discover, install and run 60 published models on your own hardware. No cloud, no API keys, no account.
+A local-first runtime for pretrained brain foundation models — the Ollama experience for EEG, MEG, iEEG, fMRI and fNIRS. One CLI (`obrian`), one Python SDK and one local REST API to discover, install and run 90 published models on your own hardware. No cloud, no API keys, no account.
 
 ## Features
 
-- **60 model adapters** — Universal Brain, Brain-OF, BrainOmni, BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA, BrainBERT, Brant, BrainLM, EEGPT, CodeBrain, NeuroRVQ, EEG-DINO (small + medium), EpiNT, MIRepNet, BIOT-PREST, BIOT-SHHS, JungMAE (fNIRS), SleepFM, BrainOmni Tiny, four STEEGFormer variants, two Signal-JEPA, SleepFM Stager, Pratibha2, MEGXL (MEG), MVPFormer, DuIN and MAPA (iEEG), CORTEG, DIVER-1, MtReNIRS, ZUNA, GeoNIRS-Large, Signal-JEPA Contextual/PostLocal and the Universal Brain XTiny/Tiny/Small sizes — each wrapping the upstream implementation with its real preprocessing contract.
+- **90 model adapters** — Universal Brain, Brain-OF, BrainOmni, BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA, BrainBERT, Brant, BrainLM, EEGPT, CodeBrain, NeuroRVQ, EEG-DINO (small + medium), EpiNT, MIRepNet, BIOT-PREST, BIOT-SHHS, JungMAE (fNIRS), SleepFM, BrainOmni Tiny, four STEEGFormer variants, two Signal-JEPA, SleepFM Stager, Pratibha2, MEGXL (MEG), MVPFormer, DuIN and MAPA (iEEG), CORTEG, DIVER-1, MtReNIRS, ZUNA, GeoNIRS-Large, Signal-JEPA Contextual/PostLocal, CortexMAE, BrainGFM, Brain-Semantoks and fMRI-LM (fMRI), SPERA and Neuralace (EEG), MEG-GPT (MEG source-space parcels), PopT (iEEG), EEG-VJEPA ViT-M/ViT-B, Neuro-GPT, NeuroLM-B/L/XL, F-BERT-1M/8M, Brain-OF Large, SPOTR, LUNA Large/Huge, MENDR, Neuralace raw/codec, PanLUNA, BrainPro and EEG-X (EEG), NeuroSTORM, Omni-fMRI, BrainDiT and Brain-JEPA (fMRI volumes/ROI series), and the Universal Brain XTiny/Tiny/Small sizes — each wrapping the upstream implementation with its real preprocessing contract.
 - **Scientific provenance** — every inference records the original and actual sampling rate, resampling method, scaling/normalisation, channel selection and order, windowing, discarded samples, requested vs actual device, model and checkpoint revision, and SHA-256 checkpoint hashes.
 - **Honest device reporting** — `cpu`, Apple Silicon `mps` and `cuda[:N]`; provenance reports the device the model parameters actually live on, never a claimed one.
 - **Transactional installs** — checkpoints download into a temp dir under a per-model lock and commit atomically; pinned upstream revisions and pull-time checksums are recorded. Failed pulls leave nothing behind.
@@ -25,7 +25,7 @@ uv tool install 'obrian[models,hf,serve]'
 
 Or from a source checkout: `cd packages/python && uv sync --extra dev`.
 
-Extras: `[hf]` Hugging Face downloads · `[models]` torch + MNE + SciPy · `[serve]` FastAPI/uvicorn · `[sdk]` httpx client · model-family extras (`[braindecode]` for the 9 braindecode adapters, `[brainof]`, `[brainlm]`, `[universal-brain-base]`) pull only that family's dependencies.
+Extras: `[hf]` Hugging Face downloads · `[models]` torch + MNE + SciPy · `[serve]` FastAPI/uvicorn · `[sdk]` httpx client · model-family extras (`[braindecode]` for the 10 braindecode adapters, `[brainof]`, `[brainlm]`, `[cortexmae]`, `[braingfm]`, `[brainsemantoks]`, `[fmri-lm]`, `[spera-eeg]`, `[neuralace-eeg]`, `[universal-brain-base]`) pull only that family's dependencies.
 
 ## Quickstart
 
@@ -52,70 +52,101 @@ runtime.unload("biot-six-datasets")
 
 ## Models
 
-| No. | Model | Published modalities | Implemented | Inference-verified |
-| --- | --- | --- | --- | --- |
-| 01 | bbl | meg | meg | meg (MPS) |
-| 02 | bendr | eeg | eeg | eeg (MPS) |
-| 03 | biot-six-datasets | eeg | eeg | eeg (MPS) |
-| 04 | biot-prest | eeg | eeg | eeg (MPS) |
-| 05 | biot-shhs | eeg | eeg | eeg (MPS) |
-| 06 | brainbert | ieeg | ieeg | ieeg (MPS) |
-| 07 | brainlm | fmri | fmri (A424 parcels `.npy`) | fmri (MPS) |
-| 08 | brainof | eeg, meg, fmri | all three | eeg (MPS) |
-| 09 | brainomni-base | eeg, meg | eeg | eeg (MPS) |
-| 10 | brainomni-tiny | eeg | eeg | eeg (MPS) |
-| 11 | braintokenizer | eeg | eeg | eeg (MPS) |
-| 12 | brant | ieeg | ieeg | ieeg (MPS) |
-| 13 | cbramod | eeg | eeg | eeg (MPS) |
-| 14 | codebrain | eeg | eeg | eeg (MPS) |
-| 15 | corteg-small | ieeg | ieeg | ieeg (MPS) |
-| 16 | corteg-stanford-pooled | ieeg | ieeg | ieeg (MPS) |
-| 17 | diver-01s-tiny | ieeg | ieeg | ieeg (MPS) |
-| 18 | diver-1s-small | ieeg, eeg | ieeg | ieeg (MPS) |
-| 19 | duin | ieeg | ieeg | ieeg (MPS) |
-| 20 | eegdino-small | eeg | eeg | eeg (MPS) |
-| 21 | eegdino-medium | eeg | eeg | eeg (MPS) |
-| 22 | eegpt | eeg | eeg | eeg (MPS) |
-| 23 | epint | eeg | eeg | eeg (MPS) |
-| 24 | geonirs-base | fnirs | fnirs | fnirs (MPS) |
-| 25 | geonirs-large | fnirs | fnirs | fnirs (MPS) |
-| 26 | jungmae | fnirs | fnirs | fnirs (MPS) |
-| 27 | labram | eeg | eeg | eeg (MPS) |
-| 28 | luna | eeg | eeg | eeg (MPS) |
-| 29 | mapa | ieeg | ieeg | ieeg (MPS) |
-| 30 | megxl | meg | meg | meg (MPS) |
-| 31 | mirepnet | eeg | eeg | eeg (MPS) |
-| 32 | mtrenirs | fnirs | fnirs | fnirs (MPS) |
-| 33 | mvpformer-m-pretrained | ieeg | ieeg | ieeg (MPS) |
-| 34 | mvpformer-m-swec | ieeg | ieeg | ieeg (MPS) |
-| 35 | mvpformer-s | ieeg | ieeg | ieeg (MPS) |
-| 36 | mvpformer-s-fnusa | ieeg | ieeg | ieeg (MPS) |
-| 37 | mvpformer-s-mayo | ieeg | ieeg | ieeg (MPS) |
-| 38 | mvpformer-s-swec | ieeg | ieeg | ieeg (MPS) |
-| 39 | neurorvq | eeg | eeg | eeg (MPS) |
-| 40 | pratibha2 | eeg | eeg | eeg (MPS) |
-| 41 | reve | eeg | eeg | eeg (MPS) |
-| 42 | samba-100s | eeg | eeg | eeg (MPS) |
-| 43 | samba-2s | eeg | eeg | eeg (MPS) |
-| 44 | signal-jepa | eeg | eeg | eeg (MPS) |
-| 45 | signal-jepa-without-chans | eeg | eeg | eeg (MPS) |
-| 46 | signaljepa-pretrained | eeg | eeg | eeg (MPS) |
-| 47 | signaljepa-contextual | eeg | eeg | eeg (MPS) |
-| 48 | signaljepa-postlocal | eeg | eeg | eeg (MPS) |
-| 49 | signaljepa-prelocal | eeg | eeg | eeg (MPS) |
-| 50 | sleepfm | eeg | eeg | eeg (MPS) |
-| 51 | sleepfmstager | eeg | eeg | eeg (MPS) |
-| 52 | steegformer-base | eeg | eeg | eeg (MPS) |
-| 53 | steegformer-large | eeg | eeg | eeg (MPS) |
-| 54 | steegformer-largev2 | eeg | eeg | eeg (MPS) |
-| 55 | steegformer-small | eeg | eeg | eeg (MPS) |
-| 56 | universal-brain-base | eeg, meg, ieeg, fnirs, fmri | all five | eeg (MPS) |
-| 57 | universal-brain-small | eeg, meg, ieeg, fnirs, fmri | all five | eeg (MPS) |
-| 58 | universal-brain-tiny | eeg, meg, ieeg, fnirs, fmri | all five | eeg (MPS) |
-| 59 | universal-brain-xtiny | eeg, meg, ieeg, fnirs, fmri | all five | eeg (MPS) |
-| 60 | zuna | eeg | eeg | eeg (MPS) |
+| No. | Model | Family | Subfamily | EEG | MEG | iEEG | fMRI | fNIRS | Implemented | Inference-verified |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | biot-prest | braindecode | biot | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 2 | biot-shhs | braindecode | biot | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 3 | biot-six-datasets | braindecode | biot | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 4 | brainomni-base | braindecode | brainomni | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 5 | brainomni-tiny | braindecode | brainomni | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 6 | corteg-small | braindecode | corteg | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 7 | corteg-stanford-pooled | braindecode | corteg | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 8 | diver-01s-tiny | braindecode | diver1 | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 9 | diver-1s-small | braindecode | diver1 | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 10 | eegdino-medium | braindecode | eegdino | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 11 | eegdino-small | braindecode | eegdino | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 12 | geonirs-base | braindecode | geonirs | - | - | - | - | Supported | fnirs | fnirs (MPS) |
+| 13 | geonirs-large | braindecode | geonirs | - | - | - | - | Supported | fnirs | fnirs (MPS) |
+| 14 | mvpformer-m-pretrained | braindecode | mvpformer | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 15 | mvpformer-m-swec | braindecode | mvpformer | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 16 | mvpformer-s | braindecode | mvpformer | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 17 | mvpformer-s-fnusa | braindecode | mvpformer | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 18 | mvpformer-s-mayo | braindecode | mvpformer | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 19 | mvpformer-s-swec | braindecode | mvpformer | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 20 | samba-100s | braindecode | samba | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 21 | samba-2s | braindecode | samba | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 22 | signal-jepa | braindecode | signaljepa | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 23 | signal-jepa-without-chans | braindecode | signaljepa | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 24 | signaljepa-contextual | braindecode | signaljepa | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 25 | signaljepa-postlocal | braindecode | signaljepa | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 26 | signaljepa-prelocal | braindecode | signaljepa | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 27 | signaljepa-pretrained | braindecode | signaljepa | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 28 | steegformer-base | braindecode | steegformer | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 29 | steegformer-large | braindecode | steegformer | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 30 | steegformer-largev2 | braindecode | steegformer | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 31 | steegformer-small | braindecode | steegformer | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 32 | bbl | braindecode | - | - | Supported | - | - | - | meg | meg (MPS) |
+| 33 | bendr | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 34 | brainbert | braindecode | - | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 35 | braintokenizer | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 36 | brant | braindecode | - | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 37 | cbramod | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 38 | codebrain | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 39 | duin | braindecode | - | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 40 | eegpt | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 41 | epint | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 42 | jungmae | braindecode | - | - | - | - | - | Supported | fnirs | fnirs (MPS) |
+| 43 | labram | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 44 | mapa | braindecode | - | - | - | Supported | - | - | ieeg | ieeg (MPS) |
+| 45 | megxl | braindecode | - | - | Supported | - | - | - | meg | meg (MPS) |
+| 46 | mirepnet | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 47 | mtrenirs | braindecode | - | - | - | - | - | Supported | fnirs | fnirs (MPS) |
+| 48 | neurorvq | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 49 | pratibha2 | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 50 | sleepfm | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 51 | sleepfmstager | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 52 | zuna | braindecode | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 53 | brainof | brainof | - | Supported | Supported | - | Supported | - | all three | eeg (MPS) |
+| 54 | brainof-large | brainof | - | Supported | Supported | - | Supported | - | eeg (any channels -> 512-d) | MPS |
+| 55 | eeg-vjepa-vit-b | eegvjepa | - | Supported | - | - | - | - | eeg (19-ch 10-20, 5-s frames x16) | MPS |
+| 56 | eeg-vjepa-vit-m | eegvjepa | - | Supported | - | - | - | - | eeg (19-ch 10-20, 5-s frames x32) | MPS |
+| 57 | universal-brain-base | facebook | - | Supported | Supported | Supported | Supported | Supported | all five | eeg (MPS) |
+| 58 | universal-brain-small | facebook | - | Supported | Supported | Supported | Supported | Supported | all five | eeg (MPS) |
+| 59 | universal-brain-tiny | facebook | - | Supported | Supported | Supported | Supported | Supported | all five | eeg (MPS) |
+| 60 | universal-brain-xtiny | facebook | - | Supported | Supported | Supported | Supported | Supported | all five | eeg (MPS) |
+| 61 | fbert-1m | fbert | - | - | - | - | Supported | - | fmri (450 ROIs -> 128-d) | MPS |
+| 62 | fbert-8m | fbert | - | - | - | - | Supported | - | fmri (450 ROIs -> 384-d) | MPS |
+| 63 | luna | luna | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 64 | luna-huge | luna | - | Supported | - | - | - | - | eeg (topology-agnostic, ~311M) | MPS |
+| 65 | luna-large | luna | - | Supported | - | - | - | - | eeg (topology-agnostic, ~43M) | MPS |
+| 66 | neuralace-codec | neuralace-eeg | - | Supported | - | - | - | - | eeg (41-site -> RVQ codes + 256-d latent) | MPS |
+| 67 | neuralace-eeg | neuralace-eeg | - | Supported | - | - | - | - | eeg (any montage -> 41 sites) | MPS |
+| 68 | neuralace-eeg-raw | neuralace-eeg | - | Supported | - | - | - | - | eeg (any montage -> 41 sites -> 768-d) | MPS |
+| 69 | neurolm-b | neurolm | - | Supported | - | - | - | - | eeg (1-s channel segments -> 768-d tokens) | MPS |
+| 70 | neurolm-l | neurolm | - | Supported | - | - | - | - | eeg (1-s channel segments -> 768-d tokens) | - |
+| 71 | neurolm-xl | neurolm | - | Supported | - | - | - | - | eeg (1-s channel segments -> 768-d tokens) | - |
+| 72 | brain-jepa | - | - | - | - | - | Supported | - | fmri (450 ROIs `.npy`) | MPS |
+| 73 | braindit | - | - | - | - | - | Supported | - | fmri (424-ROI AA424 `.npy`) | MPS |
+| 74 | braingfm | - | - | - | - | - | Supported | - | fmri (Schaefer-100 FC `.npy`) | MPS |
+| 75 | brainlm | - | - | - | - | - | Supported | - | fmri (A424 parcels `.npy`) | fmri (MPS) |
+| 76 | brainpro | - | - | Supported | - | - | - | - | eeg | MPS |
+| 77 | brainsemantoks | - | - | - | - | - | Supported | - | fmri (457 ROIs `.npy`) | MPS |
+| 78 | cortexmae | - | - | - | - | - | Supported | - | fmri (Schaefer-400 parcels `.npy`) | MPS |
+| 79 | eeg-x | - | - | Supported | - | - | - | - | eeg | MPS |
+| 80 | fmri-lm | - | - | - | - | - | Supported | - | fmri (450 ROIs `.npy`) | MPS |
+| 81 | meggpt | - | - | - | Supported | - | - | - | meg (Glasser-52 parcels @250 Hz) | MPS |
+| 82 | mendr | - | - | Supported | - | Supported | - | - | eeg (any ch <=128 @200 Hz -> 192-d/epoch) | MPS |
+| 83 | neuro-gpt | - | - | Supported | - | - | - | - | eeg (22-ch fixed, 2-s chunks) | MPS |
+| 84 | neurostorm | - | - | - | - | - | Supported | - | fmri (96x96x96 volume `.npy`) | MPS |
+| 85 | omnifmri | - | - | - | - | - | Supported | - | fmri (96x96x96 volume `.npy`) | MPS |
+| 86 | panluna | - | - | Supported | - | - | - | - | eeg (positions from names @256 Hz -> 256-d) | MPS |
+| 87 | popt | - | - | - | - | Supported | - | - | ieeg (BrainBERT features -> population) | MPS |
+| 88 | reve | - | - | Supported | - | - | - | - | eeg | eeg (MPS) |
+| 89 | spera-eeg | - | - | Supported | - | - | - | - | eeg (any montage, 200 Hz) | MPS |
+| 90 | spotr | - | - | Supported | - | Supported | - | - | eeg (<=128 ch @200 Hz -> 512-d CLS) | MPS |
+| **Total** | **90 models** | - | - | **57** | **9** | **21** | **17** | **8** | - | 88 inference-verified (MPS) |
 
-Verification is **per modality**, not per model. The `examples/models/single/` notebooks run real inference on Apple Silicon MPS for exactly one modality per model (`eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/duin/mapa, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs, `ieeg` for corteg-_/diver-_, `eeg` for signaljepa-contextual/postlocal/zuna/universal-brain-_). Other published modalities are implemented and covered by weight-free tests, but have not been inference-verified — for example, a verified Universal Brain EEG run does **not** imply its MEG, iEEG, fNIRS or fMRI paths are verified. BrainOmni publishes MEG upstream, but the v0.1 adapter implements EEG only. CPU and CUDA are supported by the device layer but not hardware-verified (see each manifest's `verification` section and `obrian show <model>`). Weight licences vary — check `obrian show <model>`; Universal Brain weights are CC BY-NC 4.0 (non-commercial).
+Verification is **per modality**, not per model. The `examples/models/single/` scripts run real inference on Apple Silicon MPS for exactly one modality per model (`eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/duin/mapa, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs, `ieeg` for corteg-_/diver-_, `eeg` for signaljepa-contextual/postlocal/zuna/universal-brain-_). Other published modalities are implemented and covered by weight-free tests, but have not been inference-verified — for example, a verified Universal Brain EEG run does **not** imply its MEG, iEEG, fNIRS or fMRI paths are verified. BrainOmni publishes MEG upstream, but the v0.1 adapter implements EEG only. CPU and CUDA are supported by the device layer but not hardware-verified (see each manifest's `verification` section and `obrian show <model>`). Weight licences vary — check `obrian show <model>`; Universal Brain weights are CC BY-NC 4.0 (non-commercial). |
 
 ## Input formats
 
@@ -123,13 +154,7 @@ Verification is **per modality**, not per model. The `examples/models/single/` n
 
 ## Repository layout
 
-| Path | What it is |
-| --- | --- |
-| `packages/python` | `obrian` package + `obrian` CLI (uv project) |
-| `packages/landing` | Next.js 16 static-export site → GitHub Pages |
-| `examples/models/` | Executed notebooks: `all.ipynb` compares all EEG models |
-| `examples/benchmark/` | Benchmark Lab notebooks: compare models on one recording (16:9 figure export) |
-| `docs/` | Requirements, features, architecture, API spec |
+| Path | What it is | | `packages/python` | `obrian` package + `obrian` CLI (uv project) | | `packages/landing` | Next.js 16 static-export site → GitHub Pages | | `examples/models/` | Executed notebooks: `all.ipynb` compares all EEG models | | `examples/benchmark/` | Benchmark Lab notebooks: compare models on one recording (16:9 figure export) | | `docs/` | Requirements, features, architecture, API spec |
 
 ## Development
 
@@ -145,7 +170,7 @@ pnpm --filter @obrian/landing run lint
 pnpm --filter @obrian/landing run build   # static export → out/
 ```
 
-Real-checkpoint validation lives in the executed `examples/models/` notebooks — run them manually on your hardware; they are not part of CI.
+Real-checkpoint validation lives in the executed `examples/models/` scripts and notebooks — the per-model `.py` scripts also run on cpu+cuda in the manual `workers.yaml` workflow; run them locally on your hardware for MPS verification.
 
 ## License
 

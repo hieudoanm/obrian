@@ -43,3 +43,29 @@ class LunaAdapter(PositionEegAdapter):
         if pos is None:
             return None  # model falls back to its default location template
         return np.asarray(pos, dtype=np.float32)
+
+
+class LunaLargeAdapter(LunaAdapter):
+    """LUNA-Large (43M params; config/model/LUNA_large.yaml)."""
+
+    hf_filename = "LUNA_large.safetensors"
+    init_kwargs = {
+        "embed_dim": 96,
+        "num_queries": 6,
+        "depth": 10,
+        "num_heads": 2,
+        "patch_size": 40,
+    }
+
+
+class LunaHugeAdapter(LunaAdapter):
+    """LUNA-Huge (311M params; config/model/LUNA_huge.yaml)."""
+
+    hf_filename = "LUNA_huge.safetensors"
+    init_kwargs = {
+        "embed_dim": 128,
+        "num_queries": 8,
+        "depth": 24,
+        "num_heads": 2,
+        "patch_size": 40,
+    }

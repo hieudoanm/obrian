@@ -1,7 +1,7 @@
 [project]
 name = "open-brain-examples"
 version = "0.0.1"
-description = "Runnable Jupyter notebook examples for OBrian — one per supported model."
+description = "Runnable Jupyter notebook + script examples for OBrian — one per supported model."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -14,3 +14,6 @@ dependencies = [
 
 [tool.uv.sources]
 obrian = { path = "../../packages/python", editable = true }
+
+[tool.ruff]
+extend-exclude = ["single", "*.ipynb"]  # single/ = per-model scripts; notebooks are docs, not lint targets

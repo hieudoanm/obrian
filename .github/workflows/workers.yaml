@@ -98,9 +98,15 @@ jobs:
           overwrite: true
 
   models:
-    name: Execute model notebooks
+    name: Execute model scripts (${{ matrix.device }})
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [cpu, cuda]
+    env:
+      OBRIAN_DEVICE: ${{ matrix.device }}
     defaults:
       run:
         working-directory: examples/models
@@ -136,27 +142,34 @@ jobs:
             uv run obrian pull "$m" || echo "::warning::pull failed for $m"
           done
 
-      - name: Execute notebooks
+      - name: Execute notebooks and model scripts
         run: |
           set -e
-          # Run each notebook independently so one failure doesn't block the
-          # other 60+; report every failure at the end.
+          # Top-level notebooks stay as nbconvert executions; per-model
+          # coverage runs the .py scripts under single/ so failures surface
+          # as plain tracebacks on $OBRIAN_DEVICE. Each script runs
+          # independently — one failure doesn't block the others; report
+          # every failure at the end.
           fail=0
-          for nb in all.ipynb sdk-tour.ipynb single/*.ipynb; do
+          for nb in all.ipynb sdk-tour.ipynb; do
             uv run jupyter nbconvert --to notebook --execute --inplace "$nb" \
               || { echo "::error::notebook failed: $nb"; fail=1; }
           done
+          while IFS= read -r script; do
+            uv run python "$script" \
+              || { echo "::error::script failed: $script"; fail=1; }
+          done < <(find single -name '*.py' | sort)
           exit $fail
 
       - name: Upload notebook outputs
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: model-notebooks-all
+          name: model-outputs-${{ matrix.device }}
           path: |
             examples/models/all.ipynb
             examples/models/sdk-tour.ipynb
-            examples/models/single/*.ipynb
+            examples/models/single/**/*.py
           if-no-files-found: warn
           retention-days: 30
           overwrite: true

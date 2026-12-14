@@ -2,7 +2,7 @@ Models are declared, not coded into the runtime: a YAML manifest plus a thin ada
 
 ## The registry
 
-Twelve manifests ship inside the package at `obrian/manifests/*.yaml` (force-included in the wheel). `Registry` loads them at startup — discovery needs no network. `obrian search` filters by id, name, description or modality.
+84 manifests ship inside the package at `obrian/manifests/*.yaml` (force-included in the wheel). `Registry` loads them at startup — discovery needs no network. `obrian search` filters by id, name, description or modality.
 
 ## Manifest schema
 

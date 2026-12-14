@@ -33,14 +33,18 @@ interface Manifest {
   };
 }
 
-const manifests = readdirSync(manifestsDir)
-  .filter((name) => name.endsWith('.yaml'))
-  .map(
-    (name) =>
-      YAML.parse(
-        readFileSync(path.join(manifestsDir, name), 'utf8')
-      ) as Manifest
+const yamlFiles = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? yamlFiles(path.join(dir, entry.name))
+      : entry.name.endsWith('.yaml')
+        ? [path.join(dir, entry.name)]
+        : []
   );
+
+const manifests = yamlFiles(manifestsDir).map(
+  (file) => YAML.parse(readFileSync(file, 'utf8')) as Manifest
+);
 
 describe('generated model catalogue', () => {
   it('contains exactly the canonical manifests', () => {

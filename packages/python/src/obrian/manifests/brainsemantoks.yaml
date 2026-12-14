@@ -1,0 +1,91 @@
+id: brainsemantoks
+name: Brain-Semantoks
+description: >-
+  Brain-Semantoks (Sam Gijsen et al.; DINO-style self-supervised fMRI model):
+  CNN-TF tokenizer + ViT encoder over network-grouped ROI timeseries. Expects
+  457 concatenated ROIs — Schaefer-400 in 7-network ordering + Tian-3 (50) +
+  Buckner-7 (7) — at TR 2.0 s, per-ROI z-scored, encoded in fixed 100-TR crops.
+  Returns 1536-d cls_avg embeddings per crop (mean-pooled across windows by the
+  adapter). fMRI only.
+version: epoch_100
+provider: SamGijsen
+
+source:
+  repository: https://github.com/SamGijsen/Brain-Semantoks
+  model_hub: https://huggingface.co/SamGijsen/Brain-Semantoks
+
+architecture:
+  framework: pytorch
+  params: null
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brainsemantoks.adapter
+  class: BrainSemantoksAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: SamGijsen/Brain-Semantoks
+    filename: brainsemantoks_ckpt_epoch_100.pth
+  - name: config
+    source: huggingface
+    repository: SamGijsen/Brain-Semantoks
+    filename: config_used.yaml
+  - name: network_map
+    source: huggingface
+    repository: SamGijsen/Brain-Semantoks
+    filename: network_mapping.npz
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'einops>=0.8'
+    - 'pyyaml>=6'
+    - torch
+    - numpy
+
+license:
+  code: Apache-2.0
+  weights: Apache-2.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  channels:
+    count: 457
+    atlas: Schaefer-400(7-network)+Tian-3+Buckner-7
+  sampling_rate_hz: 0.5
+  units: z-scored BOLD
+  window:
+    duration_timepoints: 100
+
+preprocessing:
+  scaling: per_roi_zscore
+  normalization: upstream_ssl_tokenizer
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']

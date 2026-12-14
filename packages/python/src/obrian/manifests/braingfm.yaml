@@ -1,0 +1,78 @@
+id: braingfm
+name: BrainGFM
+description: >-
+  BrainGFM (Wei et al., ICLR 2026): graph foundation model for brain connectomes
+  — UGFormer + MoE-GCN encoder over functional-connectivity graphs with
+  parcellation and disease prompt tokens. This adapter exposes the
+  self-supervised pretrained checkpoint (Schaefer-100 FC matrices, disease_type
+  'none') and returns the 512-d graph embedding. fMRI connectivity input —
+  callers supply the FC matrix themselves.
+version: pretrained
+provider: lehigh-stanford
+
+source:
+  repository: https://github.com/weixinxu666/BrainGFM
+  model_hub: https://github.com/weixinxu666/BrainGFM/tree/main/checkpoint
+
+architecture:
+  framework: pytorch
+  params: null # UGFormer + MoE-GCN; exact count in checkpoint
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.braingfm.adapter
+  class: BrainGFMAdapter
+
+artifacts:
+  - name: checkpoint
+    source: url
+    repository: https://github.com/weixinxu666/BrainGFM/raw/main/checkpoint/BrainGFM_pretrained.pth
+    filename: BrainGFM_pretrained.pth
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - numpy
+
+license:
+  code: CC-BY-NC-SA-4.0
+  weights: CC-BY-NC-SA-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: connectivity_matrix
+  channels:
+    count: 100
+    atlas: Schaefer-100
+  units: Pearson correlation FC matrix (N x N)
+
+preprocessing:
+  scaling: none
+  normalization: adj_threshold_0.3
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']

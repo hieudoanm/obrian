@@ -20,6 +20,23 @@ from obrian.models.manifest import ModelManifest
 # A modality each adapter is guaranteed NOT to support.
 _WRONG_MODALITY = {
     "brainlm": "eeg",  # fmri-only
+    "cortexmae": "eeg",  # fmri-only
+    "fmri-lm": "eeg",  # fmri-only
+    "spera-eeg": "fmri",  # eeg-only
+    "neuralace-eeg": "fmri",  # eeg-only
+    "spotr": "fmri",  # eeg/ieeg-only
+    "brainof-large": "fnirs",  # eeg/meg/fmri-only
+    "mendr": "fmri",  # eeg/ieeg-only
+    "meggpt": "eeg",  # meg-only (source-space parcels)
+    "popt": "eeg",  # ieeg-only
+    "eeg-vjepa-vit-m": "fmri",  # eeg-only
+    "eeg-vjepa-vit-b": "fmri",  # eeg-only
+    "neuro-gpt": "fmri",  # eeg-only
+    "neurolm-b": "fmri",  # eeg-only
+    "neurolm-l": "fmri",  # eeg-only
+    "neurolm-xl": "fmri",  # eeg-only
+    "fbert-1m": "eeg",  # fmri-only
+    "fbert-8m": "eeg",  # fmri-only
     "brainof": "ieeg",  # eeg/meg/fmri
     "universal-brain-base": "not_a_modality",
 }

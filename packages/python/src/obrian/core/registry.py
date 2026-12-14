@@ -29,7 +29,7 @@ class Registry:
         for d in dirs:
             if not d.is_dir():
                 continue
-            for path in sorted(d.glob("*.yaml")) + sorted(d.glob("*.yml")):
+            for path in sorted(d.rglob("*.yaml")) + sorted(d.rglob("*.yml")):
                 manifest = ModelManifest.from_yaml(path)
                 self._manifests[manifest.id] = manifest
 

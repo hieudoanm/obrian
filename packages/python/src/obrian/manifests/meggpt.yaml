@@ -1,0 +1,85 @@
+id: meggpt
+name: MEG-GPT
+version: pretrained
+description: >-
+  MEG-GPT (Huang et al., Imaging Neuroscience 2026): a data-driven tokenizer
+  (EphysTokenizer) plus a causal time-attention GPT pretrained on source-space
+  MEG. Input is parcellated source-space timeseries — up to 52 Glasser parcels
+  in the released order at 250 Hz, z-scored per parcel (sign-flip alignment is
+  an upstream step not reproduced by the braindecode port). Returns per-parcel
+  256-d features mean-pooled over 30 s chunks. MEG only; expects precomputed
+  parcel timeseries, not sensor-level data.
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/meggpt-pretrained
+  repository: https://github.com/OHBA-analysis/MEG-GPT
+
+architecture:
+  framework: pytorch
+  params: null
+
+modalities:
+  - meg
+
+published_modalities:
+  - meg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.meggpt.adapter
+  class: MeggptAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/meggpt-pretrained
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  sampling_rate_hz: 250
+  channels:
+    count: 52
+    atlas: Glasser-52
+  units: z-scored source-space MEG (T)
+  window:
+    duration_seconds: 30
+
+preprocessing:
+  resampling: fft_to_250hz
+  scaling: zscore_per_parcel
+  filters: []
+
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+
+verification:
+  meg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']

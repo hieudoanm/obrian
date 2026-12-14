@@ -92,8 +92,9 @@ class BrainRecording(BaseModel):
         """Build a recording from an in-memory array.
 
         Array layout follows the loader convention: the channel axis is ``-2``
-        and time is the last axis — ``(n_channels, n_times)`` for 2-D and
-        ``(…, n_channels, n_times)`` for 3-D.
+        and time is the last axis — ``(n_channels, n_times)`` for 2-D,
+        ``(…, n_channels, n_times)`` for 3-D, and volumetric tensors such as
+        ``(X, Y, Z, n_times)`` for 4-D (volume-based fMRI models).
         """
         import numpy as np
 
@@ -101,9 +102,9 @@ class BrainRecording(BaseModel):
             raise RecordingValidationError(
                 f"from_array expects a numpy.ndarray, got {type(data).__name__}."
             )
-        if data.ndim not in (2, 3):
+        if data.ndim not in (2, 3, 4):
             raise RecordingValidationError(
-                f"Recording array must be 2-D or 3-D, got {data.ndim}-D."
+                f"Recording array must be 2-D, 3-D or 4-D, got {data.ndim}-D."
             )
         n_ch = data.shape[-2]
         cls._check_modality(modality)

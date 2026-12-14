@@ -132,7 +132,13 @@ class ModelManager:
                     "downloaded empty or is missing."
                 )
             if artifact.filename:
-                nested = [f for f in files if f.name == artifact.filename]
+                expected = artifact.filename.replace("\\", "/")
+                nested = [
+                    f
+                    for f in files
+                    if f.relative_to(art_dir).as_posix() == expected
+                    or ("/" not in expected and f.name == expected)
+                ]
                 if not nested or not any(f.stat().st_size > 0 for f in nested):
                     raise IntegrityError(
                         f"Artifact '{artifact.name}' of model '{manifest.id}' is "

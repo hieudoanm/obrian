@@ -52,7 +52,7 @@ def test_load_unsupported_format(tmp_path):
 def test_load_npy_bad_ndim(tmp_path):
     f = tmp_path / "rec.npy"
     np.save(f, np.zeros(10, dtype="float32"))
-    with pytest.raises(ValidationError, match="2D or 3D"):
+    with pytest.raises(ValidationError, match="2D, 3D or 4D"):
         load_recording(f)
 
 

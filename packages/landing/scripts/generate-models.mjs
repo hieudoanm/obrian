@@ -100,13 +100,19 @@ const specsFor = (manifest) => {
   return specs;
 };
 
-const entries = readdirSync(manifestsDir)
-  .filter((name) => name.endsWith('.yaml') || name.endsWith('.yml'))
+const yamlFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? yamlFiles(path.join(dir, entry.name))
+      : entry.name.endsWith('.yaml') || entry.name.endsWith('.yml')
+        ? [path.join(dir, entry.name)]
+        : []
+  );
+
+const entries = yamlFiles(manifestsDir)
   .sort()
-  .map((name) => {
-    const manifest = YAML.parse(
-      readFileSync(path.join(manifestsDir, name), 'utf8')
-    );
+  .map((file) => {
+    const manifest = YAML.parse(readFileSync(file, 'utf8'));
     const modalities = manifest.modalities ?? [];
     const published = manifest.published_modalities?.length
       ? manifest.published_modalities

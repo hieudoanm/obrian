@@ -21,7 +21,7 @@ PUBLIC_DOCS = [
 
 def test_every_manifest_declares_the_same_modalities_it_verifies():
     manifests = Registry().list()
-    assert len(manifests) == 60
+    assert len(manifests) == 90
 
     for manifest in manifests:
         modalities = set(manifest.modalities)
@@ -98,5 +98,5 @@ def test_every_manifest_is_listed_in_public_model_tables():
 
 
 def test_manifest_directory_matches_registry():
-    on_disk = {path.stem for path in MANIFEST_DIR.glob("*.yaml")}
+    on_disk = {path.stem for path in MANIFEST_DIR.rglob("*.yaml")}
     assert on_disk == {manifest.id for manifest in Registry().list()}

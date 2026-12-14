@@ -1,0 +1,83 @@
+id: spotr
+name: SPOTR
+description: >-
+  SPOTR (IJCAI 2026): Spatio-temporal Pooling One-Token Reconstruction — a
+  universal self-supervised framework for physiological signals pretrained on 20
+  datasets (>17M samples, >450k subjects) spanning EEG, iEEG, ECG and PPG.
+  EEG/iEEG only here; SPOTR-Base checkpoint: 62.5M params, 512-d CLS embeddings.
+version: base
+provider: 5GYYYYY
+
+source:
+  repository: https://github.com/5GYYYYY/SPOTR
+  model_hub: https://huggingface.co/5gyyyyy/SPOTR
+
+architecture:
+  framework: pytorch
+  params: 62_470_000
+
+modalities:
+  - eeg
+  - ieeg
+
+published_modalities:
+  - eeg
+  - ieeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.spotr.adapter
+  class: SpotrAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: 5gyyyyy/SPOTR
+    revision: 5a963ffaca341c6d875c69713133de526f6b905b
+    filename: SPOTREncoder.pt
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - einops
+    - numpy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    count: '1-128'
+    note: arbitrary channel count up to 128 (spatial tokens)
+  window:
+    note: time axis windowed to <=12000 samples (<=120 temporal tokens)
+preprocessing:
+  normalization: per_channel_zscore_inside_encoder
+  sampling_rate: 200
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

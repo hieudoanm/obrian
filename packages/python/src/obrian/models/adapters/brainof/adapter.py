@@ -39,6 +39,8 @@ from obrian.models.base import BaseModelAdapter
 _PATCH = 64
 _MAX_TOKENS = 2048
 _SUBDIR = "brainof_base_50M_A22M.pth"
+_FACTORY = "brainof_base_50M_A22M"
+_EMBED_DIM = 256
 
 
 class BrainOFAdapter(BaseModelAdapter):
@@ -54,15 +56,14 @@ class BrainOFAdapter(BaseModelAdapter):
         try:
             import torch
 
-            from obrian.vendor.brainof.models.transformer import (
-                brainof_base_50M_A22M,
-            )
+            import obrian.vendor.brainof.models.transformer as brainof_models
         except ImportError as e:
             raise ModelDependencyError(
                 f"The 'brainof' model requires torch, timm and einops. {install_hint('brainof')}"
             ) from e
         ckpt_path = self._checkpoint_path()
-        model = brainof_base_50M_A22M(num_classes=0, layer_scale_type="per_channel")
+        factory = getattr(brainof_models, self._factory)
+        model = factory(num_classes=0, layer_scale_type="per_channel")
         # weights_only=False is required: the upstream Brain-OF checkpoint is a
         # pickled dict, not a weights-only file. Trust boundary is the pinned
         # HF revision recorded in the manifest/artifact metadata at pull time.
@@ -160,12 +161,24 @@ class BrainOFAdapter(BaseModelAdapter):
             "modalities": self.manifest.modalities,
             "capabilities": self.manifest.capabilities,
             "license": self.manifest.license.model_dump(),
-            "checkpoint": _SUBDIR,
-            "embedding_dim": 256,
+            "checkpoint": self._subdir,
+            "embedding_dim": self._embed_dim,
             "upstream": "HanningGuo/BrainOF",
         }
 
     # -- helpers ----------------------------------------------------------------
+
+    @property
+    def _subdir(self) -> str:
+        return _SUBDIR
+
+    @property
+    def _factory(self) -> str:
+        return _FACTORY
+
+    @property
+    def _embed_dim(self) -> int:
+        return _EMBED_DIM
 
     def _require_model(self):
         if self._model is None:
@@ -190,3 +203,19 @@ class BrainOFAdapter(BaseModelAdapter):
         kind = "meg" if data.modality == "meg" else "eeg"
         arr, _, _ = sh.extract_eeg(data, kwargs, n_chans=None, kind=kind)
         return arr
+
+
+class BrainOFLargeAdapter(BrainOFAdapter):
+    """Brain-OF Large (331M params, embed_dim=512)."""
+
+    @property
+    def _subdir(self) -> str:
+        return "brainof_large_331M_A150M.pth"
+
+    @property
+    def _factory(self) -> str:
+        return "brainof_large_331M_A150M"
+
+    @property
+    def _embed_dim(self) -> int:
+        return 512

@@ -1,0 +1,95 @@
+id: brain-jepa
+name: Brain-JEPA
+version: hf-vitsafe
+
+description: >-
+  Brain-JEPA (Eric-LRL et al., NeurIPS 2024 Spotlight): a brain-dynamics
+  foundation model for parcellated fMRI. A ViT-Base encoder (12 layers, 768-d,
+  12 heads, ~86M params) embeds 450-ROI time series — 50 Tian Scale III
+  subcortical + 400 Schaefer cortical ROIs in canonical order — using 16-TR
+  temporal patches (4500 tokens), brain-gradient positional embeddings and
+  RoPE-free sincos temporal structure, pretrained on UK Biobank resting-state
+  fMRI with spatiotemporal JEPA masking. Input is downsampled to 160 frames and
+  globally z-scored upstream-style. fMRI only. NOTE: weights are the safetensors
+  conversion by eugenehp/brainjepa (MIT); this adapter is a clean-room PyTorch
+  reimplementation of the encoder mirroring the brainjepa-rs reference port
+  (predictor/target_encoder unused).
+
+provider: Eric-LRL / eugenehp
+
+source:
+  repository: https://github.com/Eric-LRL/Brain-JEPA
+  model_hub: https://huggingface.co/eugenehp/brainjepa
+
+architecture:
+  framework: pytorch
+  params: 86000000
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brainjepa.adapter
+  class: BrainJepaAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: eugenehp/brainjepa
+    filename: brainjepa.safetensors
+  - name: gradient-map
+    source: huggingface
+    repository: eugenehp/brainjepa
+    filename: gradient_mapping_450.csv
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - numpy
+    - safetensors
+
+license:
+  code: mit
+  weights: mit
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  channels:
+    kind: fmri
+    rois: 450 (Tian-S3 50 subcortical + Schaefer-400 cortical, canonical order)
+  sampling_rate_hz: null
+  units: raw BOLD (globally z-scored by the adapter)
+  window:
+    window_seconds: null
+    note: whole recording encoded as one 160-frame sequence
+
+preprocessing:
+  resampling: none
+  normalization: global_zscore_all_elements
+  scaling: zscore
+
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

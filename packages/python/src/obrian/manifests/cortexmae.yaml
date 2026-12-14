@@ -1,0 +1,79 @@
+id: cortexmae
+name: CortexMAE
+description: >-
+  CortexMAE (MedARC; ICML 2026): Vision-Transformer MAE pretrained on HCP-YA
+  fMRI across multiple input spaces. This adapter exposes the cortex_mae_parcel
+  variant — Schaefer-400 parcellated BOLD timeseries, per-parcel z-scored,
+  encoded via run_embedding (CLS + register + patch embeddings per temporal
+  window). Weights: ViT backbone checkpoint from medarc/CortexMAE (~1.2 GB).
+  fMRI only.
+version: cortex_mae_parcel
+provider: medarc
+
+source:
+  repository: https://github.com/MedARC-AI/CortexMAE
+  model_hub: https://huggingface.co/medarc/CortexMAE
+
+architecture:
+  framework: pytorch
+  params: null # ViT-MAE backbone; exact count in checkpoint config
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.cortexmae.adapter
+  class: CortexMAEAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: medarc/CortexMAE
+    filename: input_space_v3/schaefer400_lr3e-4_1/pretrain/checkpoint-last.pth
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'cortex_mae>=0.1'
+    - torch
+    - numpy
+
+license:
+  code: Apache-2.0
+  weights: CC-BY-NC-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  channels:
+    count: 400
+    atlas: Schaefer-400
+  units: z-scored BOLD (per parcel)
+
+preprocessing:
+  scaling: per_parcel_zscore
+  normalization: cortex_mae.nisc.scale_then_model_transform
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']
