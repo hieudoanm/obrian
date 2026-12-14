@@ -12,7 +12,7 @@ from obrian_desktop.app import build_engine, make_context
 from obrian_desktop.core.state import DesktopState
 
 OUT = Path(__file__).resolve().parent.parent / "screenshots"
-W, H = 1440, 900
+W, H = 1600, 900  # 16:9
 
 
 def main() -> int:
@@ -59,13 +59,15 @@ def main() -> int:
     window.show()
 
     shots = []
+    shot_idx = [0]
 
     def shoot(name):
         for _ in range(30):
             qapp.processEvents()
             time.sleep(0.02)
         img = window.grabWindow()
-        path = OUT / f"{name}.png"
+        path = OUT / f"{shot_idx[0]:02d}-{name}.png"
+        shot_idx[0] += 1
         img.save(str(path))
         print("saved", path, img.size())
         shots.append(path)

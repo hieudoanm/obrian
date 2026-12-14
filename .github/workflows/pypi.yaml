@@ -1,0 +1,64 @@
+name: PyPI
+
+# Publishes `obrian` to PyPI via Trusted Publishing (OIDC — no stored
+# credentials).
+#
+# Triggers:
+#   - push of a v* tag      → publishes obrian at the tagged version
+#   - workflow_dispatch     → manual; pick the ref (tag or master)
+#
+# Every run waits on the `pypi` environment (Settings → Environments) for a
+# required-reviewer approval before anything is uploaded. Register the
+# publisher on PyPI with workflow filename `pypi.yaml` and environment `pypi`.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish obrian to PyPI
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Read package version
+        id: version
+        working-directory: packages/python
+        run: |
+          version="$(grep -m1 '^version = ' pyproject.toml | sed -E 's/.*"([^"]+)".*/\1/')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "obrian $version"
+
+      - name: Skip if already on PyPI
+        id: guard
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if curl -sf "https://pypi.org/pypi/obrian/$VERSION/json" -o /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "obrian $VERSION is already on PyPI — nothing to do"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build distribution
+        if: steps.guard.outputs.exists == 'false'
+        run: |
+          mkdir -p dist
+          (cd packages/python && uv build --out-dir ../../dist)
+
+      - name: Publish to PyPI
+        if: steps.guard.outputs.exists == 'false'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist

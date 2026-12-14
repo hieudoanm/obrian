@@ -88,13 +88,14 @@ try {
     deviceScaleFactor: 2,
   });
 
-  for (const { path, name } of PAGES) {
+  for (const [i, { path, name }] of PAGES.entries()) {
     const url = `${base}${path}`;
     const resp = await page.goto(url, { waitUntil: 'networkidle' });
     if (!resp || !resp.ok()) throw new Error(`${url} → HTTP ${resp?.status()}`);
     await page.waitForTimeout(400); // fonts/animations settle
-    await page.screenshot({ path: join(SHOTS_DIR, `${name}.png`) });
-    console.log(`saved screenshots/${name}.png (${url})`);
+    const file = `${String(i).padStart(2, '0')}-${name}.png`;
+    await page.screenshot({ path: join(SHOTS_DIR, file) });
+    console.log(`saved screenshots/${file} (${url})`);
   }
 
   await browser.close();

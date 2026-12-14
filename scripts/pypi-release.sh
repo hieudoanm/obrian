@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Upload an already-built packages/python/dist/ to PyPI.
 #
-# NOTE: for cutting a new semver release use scripts/github-action-release.sh --pypi
+# NOTE: for cutting a new semver release use scripts/github-action-pypi.sh
 # instead — this script only re-uploads whatever is currently in dist/ (e.g.
 # after a manual `uv build`), it does not bump versions or tag.
 #
