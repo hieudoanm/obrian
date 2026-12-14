@@ -4,7 +4,7 @@ name: Workers
 # per-model SDK notebooks end-to-end on real checkpoints (CPU), then uploads
 # the executed notebooks (and benchmark bundles/figures) as artifacts.
 #
-# Trigger from the CLI:  ./scripts/work.sh [eeg|meg|all]
+# Trigger from the CLI:  ./scripts/github-action-work.sh [eeg|meg|all]
 
 concurrency:
   group: workers

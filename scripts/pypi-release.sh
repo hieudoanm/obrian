@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
-# Release packages/python to PyPI.
+# Upload an already-built packages/python/dist/ to PyPI.
+#
+# NOTE: for cutting a new semver release use scripts/github-action-release.sh --pypi
+# instead — this script only re-uploads whatever is currently in dist/ (e.g.
+# after a manual `uv build`), it does not bump versions or tag.
 #
 # Usage:
-#   ./scripts/python-release.sh                  # prerelease checks, then upload
-#   ./scripts/python-release.sh --dry-run        # prerelease checks only (alias for prerelease script)
-#   ./scripts/python-release.sh --skip-existing  # upload even if the version is already on PyPI
-#   extra args are passed through to `twine upload` (e.g. --repository testpypi)
+#   ./scripts/pypi-release.sh                  # prerelease checks, then upload
+#   ./scripts/pypi-release.sh --dry-run        # prerelease checks only (alias for prerelease script)
+#   ./scripts/pypi-release.sh --skip-existing  # upload even if the version is already on PyPI
+#   extra args are passed through to `uv publish` (e.g. --publish-url testpypi)
 #
-# Requires: PyPI credentials via TWINE_USERNAME/TWINE_PASSWORD or
-#           ~/.pypirc / keyring (see `twine upload --help`).
+# Requires: PyPI credentials via UV_PUBLISH_TOKEN / PYPI_TOKEN, or uv keyring
+#           credentials (see `uv publish --help`).
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKG_DIR="$REPO_ROOT/packages/python"
 DIST="$PKG_DIR/dist"
-PRERELEASE="$REPO_ROOT/scripts/python-prerelease.sh"
+PRERELEASE="$REPO_ROOT/scripts/pypi-prerelease.sh"
 
 SKIP_EXISTING=0
 EXTRA_ARGS=()
@@ -48,9 +52,14 @@ if [[ "$SKIP_EXISTING" -eq 0 ]]; then
   fi
 fi
 
+token_args=()
+if [[ -n "${PYPI_TOKEN:-${UV_PUBLISH_TOKEN:-}}" ]]; then
+  token_args+=(--token "${PYPI_TOKEN:-$UV_PUBLISH_TOKEN}")
+fi
+
 echo
 echo "==> Uploading dist/obrian-* to PyPI"
-(cd "$PKG_DIR" && uvx --from twine twine upload "$DIST"/obrian-* "${EXTRA_ARGS[@]}")
+(cd "$PKG_DIR" && uv publish "${token_args[@]}" "$DIST"/obrian-* "${EXTRA_ARGS[@]}")
 
 echo
 echo "Released $NAME $VERSION. Verify: https://pypi.org/project/$NAME/"

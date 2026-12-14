@@ -55,7 +55,7 @@ done < <(gh run list --repo "$REPO" --workflow workers.yaml --limit 20 \
 
 if [[ -z "$RUN_ID" ]]; then
   echo "No completed workers.yaml run with artifact '$PATTERN' found." >&2
-  echo "Trigger one first: ./scripts/work.sh $SUITE" >&2
+  echo "Trigger one first: ./scripts/github-action-work.sh $SUITE" >&2
   exit 1
 fi
 

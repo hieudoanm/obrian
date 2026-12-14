@@ -2,8 +2,8 @@
 # Build packages/python and validate the distributions are PyPI-ready.
 #
 # Usage:
-#   ./scripts/python-prerelease.sh          # build + twine check + metadata scan
-#   ./scripts/python-prerelease.sh --clean  # wipe dist/ first (removes stale artifacts)
+#   ./scripts/pypi-prerelease.sh          # build + twine check + metadata scan
+#   ./scripts/pypi-prerelease.sh --clean  # wipe dist/ first (removes stale artifacts)
 #
 # Checks:
 #   1. `uv build` produces wheel + sdist
@@ -88,4 +88,4 @@ if [[ "$stray" != "0" ]]; then
 fi
 
 echo
-echo "Done. To publish: ./scripts/python-release.sh   # from repo root"
+echo "Done. To publish: ./scripts/pypi-release.sh   # from repo root"
