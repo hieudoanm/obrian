@@ -34,7 +34,9 @@ describe('generateStaticParams', () => {
     expect(sets.length).toBeGreaterThan(0);
     expect(sets.some((s) => s.slug.length === 0)).toBe(true);
     expect(sets.some((s) => s.slug.join('/') === 'interfaces/cli')).toBe(true);
-    expect(sets.some((s) => s.slug.join('/') === 'examples/bendr')).toBe(true);
+    expect(
+      sets.some((s) => s.slug.join('/') === 'examples/braindecode/bendr')
+    ).toBe(true);
   });
 });
 
@@ -83,7 +85,11 @@ describe('DocsCatchAll', () => {
   });
 
   it('renders a nested example page', async () => {
-    render(await DocsCatchAll({ params: params(['examples', 'bendr']) }));
+    render(
+      await DocsCatchAll({
+        params: params(['examples', 'braindecode', 'bendr']),
+      })
+    );
     expect(
       screen.getByRole('heading', { name: 'BENDR — EEG' })
     ).toBeInTheDocument();

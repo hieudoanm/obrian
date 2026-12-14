@@ -62,6 +62,9 @@ Metadata-only by default: reads the manifest, pull-time integrity metadata and t
 | `-t, --task` | `encode` | Only `encode` exists in v0.1 |
 | `-d, --device` | `auto` | `cpu` \| `mps` \| `cuda` \| `auto` |
 | `-c, --channels` | — | Comma-separated channel names to select (explicit, never automatic) |
+| `-p, --parcellate` | — | Parcellate a voxel NIfTI volume to an atlas ROI series first (e.g. `schaefer400`; requires the `[parcellate]` extra) |
+| `-o, --output` | — | Save embeddings + metadata to `.npz` |
+| `--metadata` | — | Write the provenance record as JSON to this path |
 | `--json` | false | Emit `{model, task, metadata}` with shape/dtype |
 
 ```bash
@@ -79,6 +82,20 @@ Models currently loaded in this process (NAME / DEVICE). `--json` emits the raw 
 ## `obrian rm <id>`
 
 Delete an installed model and its checkpoints. Prompts for confirmation unless `-y/--yes` is passed.
+
+## `obrian bench`
+
+Runs the probe benchmark: frozen `encode()` embeddings scored with a logistic-regression probe over public datasets (MOABB motor-imagery/P300 for EEG, OpenNeuro ds007554 N-back for fNIRS, Haxby object-viewing parcellated to Schaefer-400 for fMRI, NEMAR nm000182 for iEEG), producing a versioned `leaderboard.json`.
+
+| Flag           | Default            | Description                        |
+| -------------- | ------------------ | ---------------------------------- |
+| `-t, --tasks`  | all registered     | Comma-separated task ids           |
+| `-m, --models` | `all`              | `all` or comma-separated model ids |
+| `--modalities` | all                | Comma-separated modalities         |
+| `-d, --device` | `auto`             | Device for embedding extraction    |
+| `-o, --output` | `leaderboard.json` | Leaderboard JSON path              |
+
+Splits: `cross-subject` (grouped K-fold by subject — the ranking metric), `within-subject` (per-subject stratified, averaged — no leakage), `pooled-mixed` (reference only). `obrian bench-merge` merges shard results from distributed runs.
 
 ## `obrian serve`
 

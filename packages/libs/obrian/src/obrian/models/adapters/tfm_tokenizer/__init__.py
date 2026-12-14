@@ -1,0 +1,1 @@
+"""TFM-Tokenizer model adapter."""

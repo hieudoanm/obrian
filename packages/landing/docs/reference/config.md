@@ -24,9 +24,13 @@ Default: `~/.obrian/`. Override with the `OBRIAN_HOME` environment variable, or 
 
 ## Environment
 
-| Variable      | Effect                                              |
-| ------------- | --------------------------------------------------- |
-| `OBRIAN_HOME` | Move the entire runtime root (models, state, cache) |
+| Variable | Effect |
+| --- | --- |
+| `OBRIAN_HOME` | Move the entire runtime root (models, state, cache); legacy `OPEN_BRAIN_HOME` still honoured |
+| `OBRIAN_DEVICE` | Default device for `load()`/`run` when no `-d` flag is given (default `auto`) |
+| `OBRIAN_API_URL` | Default server URL for `BrainClient` (default `http://127.0.0.1:11435`) |
+| `OBRIAN_TIMEOUT` | Default request timeout in seconds for the client (default `600`) |
+| `OBRIAN_API_KEY` | Bearer/X-API-Key credential for `obrian serve --api-key` and client auth |
 
 Model downloads go through `huggingface_hub`, so standard HF env vars apply (`HF_HOME` for the HF cache, `HF_TOKEN` for gated repos).
 

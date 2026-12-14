@@ -1,0 +1,87 @@
+id: singlem
+name: SingLEM
+description: >-
+  SingLEM (ttlabtuat/SingLEM, MIT): single-channel EEG foundation model —
+  band-specific CNN token features, sliding-window feature embedding, and a
+  12-layer transformer over up to 16 one-second tokens, pretrained on 68 public
+  EEG datasets (~10k h). EEG only, 128 Hz, 50 Hz notch + 0.5-50 Hz band-pass,
+  microvolts x 0.01 scaling, 16 s windows; every channel is encoded
+  independently (any montage) and channel embeddings are mean-pooled. Weights:
+  SingLEM/checkpoints/singlem_downstream_excluded.pt — the primary
+  leakage-controlled checkpoint (excluded the three datasets underlying the
+  benchmark tasks).
+version: pretrained
+provider: ttlabtuat
+
+source:
+  repository: https://github.com/ttlabtuat/SingLEM
+
+architecture:
+  framework: pytorch
+  params: 3_271_729
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.singlem.adapter
+  class: SingLEMAdapter
+
+artifacts:
+  - name: checkpoint
+    source: url
+    repository: >-
+      https://github.com/ttlabtuat/SingLEM/raw/6db5b5af95f12b6180ffa762723a71ef06c92a4b/SingLEM/checkpoints/singlem_downstream_excluded.pt
+    filename: singlem_downstream_excluded.pt
+    revision: 6db5b5af95f12b6180ffa762723a71ef06c92a4b
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    kind: eeg
+    count: any
+    montage: any (each channel encoded independently)
+  window:
+    duration_seconds: 16
+preprocessing:
+  resampling: fft_to_128hz
+  scaling: uv_x0p01
+  filters:
+    - bandpass 0.5-50 Hz
+    - notch 50 Hz
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

@@ -17,7 +17,7 @@ const repoRoot = path.resolve(
   '../../../../..'
 );
 const pyproject = readFileSync(
-  path.join(repoRoot, 'packages/python/pyproject.toml'),
+  path.join(repoRoot, 'packages/libs/obrian/pyproject.toml'),
   'utf8'
 );
 

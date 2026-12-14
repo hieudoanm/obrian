@@ -1,0 +1,58 @@
+# neuro-gpt — runnable OBrian example (converted from the retired
+# examples/models/single/neuro-gpt.ipynb notebook).
+# Run from examples/models/:  OBRIAN_DEVICE=auto|cpu|mps|cuda[:N] uv run python single/neuro-gpt.py
+import os
+
+DEVICE = os.environ.get("OBRIAN_DEVICE", "auto")
+
+
+# ── cell 1 ─────────────────────────────────────────────
+
+import numpy as np
+import mne
+from pathlib import Path
+
+data_dir = Path("data")
+data_dir.mkdir(exist_ok=True)
+path = data_dir / "eeg_22ch_30s_250hz_neurogpt.fif"
+
+if not path.exists():
+    sfreq, n = 250.0, 7500  # 30 s
+    t = np.arange(n) / sfreq
+    rng = np.random.default_rng(42)
+    ch_names = ['FP1', 'FP2', 'F7', 'F3', 'FZ', 'F4', 'F8', 'T1', 'T3', 'C3',
+                'CZ', 'C4', 'T4', 'T2', 'T5', 'P3', 'PZ', 'P4', 'T6', 'O1',
+                'OZ', 'O2']
+    data = np.zeros((len(ch_names), n), dtype=np.float32)
+    for i in range(len(ch_names)):
+        pink = np.convolve(rng.standard_normal(n), np.ones(50) / 50, mode="same")
+        data[i] = (pink * 3e-5
+                   + 20e-6 * np.sin(2 * np.pi * 10 * t + i)
+                   + 10e-6 * np.sin(2 * np.pi * 20 * t))
+    info = mne.create_info(ch_names, sfreq, "eeg")
+    raw = mne.io.RawArray(data * 1e6, info, verbose="ERROR")  # Volts
+    raw.save(path, overwrite=True, verbose="ERROR")
+    print("created", path, data.shape, f"@ {sfreq} Hz")
+else:
+    print("reusing", path)
+
+
+# ── cell 2 ─────────────────────────────────────────────
+
+
+from obrian import BrainRuntime
+from obrian.data.formats import load_recording
+
+runtime = BrainRuntime()
+handle = runtime.load("neuro-gpt", device=DEVICE)
+
+recording = load_recording(str(path), modality="eeg")
+result = handle.encode(recording)
+
+out = result["output"]
+print("model:     ", result["model"], result["model_version"])
+print("device:    ", result["metadata"]["device"])
+print("duration:  ", result["metadata"]["duration_seconds"], "s")
+print("shape:     ", out["shape"])
+print("dtype:     ", out["dtype"])
+print("preprocessing:", result["provenance"]["preprocessing"])

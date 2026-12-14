@@ -5,12 +5,12 @@
  * prompt installs with a plain `uv tool install obrian[...]` / `pip install`
  * from PyPI. Do not point users at GitHub release asset URLs.
  *
- * `RELEASE_VERSION` tracks packages/python/pyproject.toml; the release tests
+ * `RELEASE_VERSION` tracks packages/libs/obrian/pyproject.toml; the release tests
  * fail if the two drift apart.
  */
 export const GITHUB = 'https://github.com/hieudoanm/obrian';
 export const PYPI = 'https://pypi.org/project/obrian';
-export const RELEASE_VERSION = '0.0.1';
+export const RELEASE_VERSION = '0.0.2';
 export const RELEASE_LATEST = `${GITHUB}/releases/latest`;
 
 export const RECOMMENDED_EXTRAS = '[hf,models,braindecode]';
