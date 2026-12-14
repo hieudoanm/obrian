@@ -1,0 +1,74 @@
+id: brainlm
+name: BrainLM
+description: >-
+  Brain Language Model (van Dijk Lab, Yale; ICLR 2024): ViT-MAE pretrained on
+  6,700 h of parcellated fMRI (UK Biobank + HCP). fMRI only, A424 parcels,
+  200-TR windows. Weights: 111M-param checkpoint (650M needs flash-attn).
+version: vitmae_111M
+provider: vandijklab
+
+source:
+  repository: https://github.com/vandijklab/BrainLM
+  model_hub: https://huggingface.co/vandijklab/brainlm
+
+architecture:
+  framework: pytorch
+  params: 111_000_000
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brainlm.adapter
+  class: BrainLMAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: vandijklab/brainlm
+    revision: 4c54e0cccf920d9d6af7c647cb866fc19c60cf26
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'transformers>=4.40'
+    - torch
+    - numpy
+
+license:
+  code: CC-BY-NC-ND-4.0
+  weights: CC-BY-NC-ND-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  channels:
+    count: 424
+    atlas: A424
+  window:
+    duration_timepoints: 200
+preprocessing:
+  scaling: bold_div_5.6430855
+  normalization: parcel_reorder_by_Y_then_3x_repeat_-1_pad
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

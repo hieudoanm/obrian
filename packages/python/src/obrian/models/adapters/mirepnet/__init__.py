@@ -1,0 +1,1 @@
+"""MIRepNet model adapter."""

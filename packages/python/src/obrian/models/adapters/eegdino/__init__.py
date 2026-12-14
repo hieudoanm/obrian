@@ -1,0 +1,1 @@
+"""EEG-DINO model adapter."""

@@ -1,0 +1,76 @@
+id: pratibha2
+name: Pratibha2
+description: >-
+  Pratibha2 (position-aware EEG model): fixed 19-channel 10-20 montage matched
+  by name, 200 Hz, 5 s windows; model z-scores per channel per window
+  internally.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/pratibha2-pretrained
+
+architecture:
+  framework: pytorch
+  params: 92_813_824
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.pratibha2.adapter
+  class: Pratibha2Adapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/pratibha2-pretrained
+    revision: c21b8c51eb6089452acb7f7d911748e64f3eb00c
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: Apache-2.0
+  weights: None
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 19
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 5
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: none_model_internal_zscore
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

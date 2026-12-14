@@ -1,0 +1,25 @@
+# Build output
+out/
+.next/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+
+node_modules
+.coverage
+coverage.xml
+htmlcov/
+
+# Benchmark example scratch data (real recordings / generated .fif)
+examples/benchmark/data/

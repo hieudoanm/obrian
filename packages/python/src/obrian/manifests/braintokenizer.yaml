@@ -1,0 +1,65 @@
+id: braintokenizer
+name: BrainTokenizer
+description:
+  'BrainTokenizer (BrainOmni stage-1 VQ tokenizer): fixed 19-channel montage
+  matched by name, 256 Hz, 2 s windows; virtual-reference + group-std norm per
+  BrainOmni; outputs (B,16,T,256) VQ latents..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/braintokenizer-pretrained
+architecture:
+  framework: pytorch
+  params: 6100966
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.braintokenizer.adapter
+  class: BrainTokenizerAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/braintokenizer-pretrained
+    revision: e4295d6ad6bc1596e86514a63df5eb523b78a7dc
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: MIT
+  weights: mit
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 256
+  channels:
+    count: 19
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 2
+preprocessing:
+  resampling: fft_to_256hz
+  scaling: virtual_reference_group_std
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified:
+      - mps

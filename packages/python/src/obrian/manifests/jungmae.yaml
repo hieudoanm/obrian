@@ -1,0 +1,83 @@
+id: jungmae
+name: JungMAE
+description: >-
+  JungMAE (Jung, Lee & An 2025, IEEE BCI; weights from the GeoNIRS release, Li
+  et al. 2026): masked-autoencoder fNIRS foundation model. fNIRS only, 5 Hz, 12
+  s windows, exactly 40 channels = 20 HbO/HbR source-detector pairs. Channels
+  are paired by name (MNE hbo/hbr channel types take precedence) and interleaved
+  as [HbO_1, HbR_1, ...]. Input must be HbO/HbR concentration channels (e.g.
+  SNIRF hbo/hbr); the adapter z-scores each chromophore per recording over all
+  valid channels and time points, matching the GeoNIRS paper's documented
+  preparation. The model treats NaN as missing data.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/jungmae-pretrained
+
+architecture:
+  framework: pytorch
+  params: 1_783_872
+
+modalities:
+  - fnirs
+
+published_modalities:
+  - fnirs
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.jungmae.adapter
+  class: JungMAEAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/jungmae-pretrained
+    revision: 812892cae3be16620bd1fb8a0d91b7b1c61ce0ca
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: other
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 5
+  channels:
+    count: 40
+    requirement: fnirs_hbo_hbr_pairs
+  window:
+    duration_seconds: 12
+preprocessing:
+  resampling: fft_to_5hz
+  scaling: fnirs_zscore_per_chromophore
+  normalization:
+    z-score per chromophore pooled over channels and time (NaN-aware)
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  fnirs:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

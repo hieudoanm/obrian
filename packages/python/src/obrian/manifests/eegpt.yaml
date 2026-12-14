@@ -1,0 +1,77 @@
+id: eegpt
+name: EEGPT
+description: >-
+  EEG Pretrained Transformer (Wang et al. 2024, NeurIPS): channel- and
+  patch-level masked autoencoding pretrained on PhysioNetMI, HGD, TSU and SEED.
+  EEG only, 256 Hz, 4 s windows, fixed 62-channel montage (FP1..O2 matched by
+  name).
+version: pretrained
+provider: braindecode
+
+source:
+  repository: https://github.com/BINE022/EEGPT
+  model_hub: https://huggingface.co/braindecode/eegpt-pretrained
+
+architecture:
+  framework: pytorch
+  params: 25_287_168
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.eegpt.adapter
+  class: EEGPTAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/eegpt-pretrained
+    revision: 219dd7b2d1e294007ea88b0a4dfec73b90bd2b6e
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: BSD-3-Clause
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 256
+  channels:
+    count: 62
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 4
+preprocessing:
+  scaling: per_channel_p95_absolute
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

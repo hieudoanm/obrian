@@ -1,0 +1,433 @@
+"""obrian — OBrian CLI."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from obrian import __version__
+from obrian.core.config import Config
+from obrian.core.exceptions import OpenBrainError
+from obrian.core.inspection import inspect_model, runtime_diagnostics
+from obrian.core.model_manager import ModelManager
+from obrian.core.registry import Registry
+from obrian.core.release import install_hint
+from obrian.core.runtime import BrainRuntime
+from obrian.data.formats import load_recording
+
+app = typer.Typer(
+    name="obrian",
+    help="Run brain foundation models locally.",
+    no_args_is_help=True,
+    invoke_without_command=True,
+)
+console = Console()
+err_console = Console(stderr=True)
+
+
+def _manager() -> ModelManager:
+    return ModelManager(Config())
+
+
+def _runtime() -> BrainRuntime:
+    return BrainRuntime(Config())
+
+
+def _fail(e: OpenBrainError) -> None:
+    err_console.print(f"[red]error:[/red] {e}")
+    raise typer.Exit(code=1)
+
+
+@app.callback()
+def main(
+    version: bool = typer.Option(
+        False, "--version", "-V", help="Show version and exit.", is_eager=True
+    ),
+) -> None:
+    """OBrian — the omni runtime for open brain foundation models."""
+    if version:
+        console.print(f"obrian {__version__}")
+        raise typer.Exit()
+
+
+@app.command()
+def version() -> None:
+    """Show runtime version."""
+    console.print(f"obrian {__version__}")
+
+
+@app.command()
+def search(
+    query: str | None = typer.Argument(None, help="Filter by name, id or modality"),
+    json_out: bool = typer.Option(False, "--json", help="Machine-readable output"),
+) -> None:
+    """Search available models in the registry."""
+    results = Registry().search(query)
+    if json_out:
+        console.print_json(json.dumps([m.model_dump(mode="json") for m in results]))
+        return
+    table = Table(
+        "NAME", "VERSION", "MODALITIES", "CAPABILITIES", "STATUS", "INFERENCE-VERIFIED", "LICENSE"
+    )
+    for m in results:
+        verified = ", ".join(
+            f"{mod}@{','.join(v.hardware_verified) or 'device-unknown'}"
+            for mod, v in m.verification.items()
+            if v.inference_verified
+        )
+        table.add_row(
+            m.id,
+            m.version,
+            ",".join(m.modalities),
+            ",".join(m.capabilities),
+            m.status,
+            verified or "none",
+            m.license.weights,
+        )
+    console.print(table)
+
+
+@app.command()
+def pull(
+    model: str = typer.Argument(..., help="Model id, e.g. universal-brain-base"),
+) -> None:
+    """Download a model checkpoint."""
+    mgr = _manager()
+    try:
+        installed = mgr.pull(model)
+    except OpenBrainError as e:
+        _fail(e)
+    size_mb = installed.size_bytes / 1e6
+    console.print(f"[green]pulled[/green] {model} ({size_mb:.1f} MB) -> {installed.path}")
+
+
+@app.command(name="list")
+def list_models(
+    json_out: bool = typer.Option(False, "--json", help="Machine-readable output"),
+) -> None:
+    """List installed models."""
+    installed = _manager().list_installed()
+    if json_out:
+        console.print_json(
+            json.dumps(
+                [
+                    {
+                        "id": m.manifest.id,
+                        "version": m.manifest.version,
+                        "size_bytes": m.size_bytes,
+                    }
+                    for m in installed
+                ]
+            )
+        )
+        return
+    table = Table("NAME", "VERSION", "SIZE", "STATUS")
+    for m in installed:
+        table.add_row(m.manifest.id, m.manifest.version, _human_size(m.size_bytes), "installed")
+    console.print(table if installed else "[dim]no models installed[/dim]")
+
+
+@app.command()
+def show(
+    model: str = typer.Argument(..., help="Model id"),
+    json_out: bool = typer.Option(False, "--json", help="Machine-readable output"),
+) -> None:
+    """Show model manifest metadata."""
+    manifest = _manager().get_manifest(model)
+    if json_out:
+        console.print_json(json.dumps(manifest.model_dump(mode="json")))
+        return
+    console.print(f"[bold]{manifest.name}[/bold] ({manifest.id})")
+    console.print(f"  version:      {manifest.version}")
+    console.print(f"  provider:     {manifest.provider}")
+    console.print(f"  modalities:   {', '.join(manifest.modalities)} (implemented)")
+    if manifest.published_modalities:
+        console.print(f"  published:    {', '.join(manifest.published_modalities)}")
+    console.print(f"  capabilities: {', '.join(manifest.capabilities)}")
+    console.print(f"  status:       {manifest.status}")
+    console.print(
+        f"  license:      code={manifest.license.code} weights={manifest.license.weights}"
+    )
+    console.print(f"  devices:      {', '.join(manifest.supported_devices)}")
+    if manifest.hardware is not None:
+        hw = manifest.hardware
+        verified = [d for d, s in hw.model_dump().items() if s == "verified"]
+        console.print(f"  hw verified:  {', '.join(verified) if verified else 'none yet'}")
+    inference = [
+        f"{mod}@{','.join(v.hardware_verified) or 'device-unknown'}"
+        for mod, v in manifest.verification.items()
+        if v.inference_verified
+    ]
+    console.print(f"  inference:    {', '.join(inference) if inference else 'none yet'}")
+    installed = _manager().is_installed(model)
+    console.print(f"  installed:    {'yes' if installed else 'no'}")
+    if manifest.description:
+        console.print(f"  description:  {manifest.description}")
+
+
+@app.command()
+def inspect(
+    model: str = typer.Argument(..., help="Model id"),
+    json_out: bool = typer.Option(False, "--json", help="Machine-readable output"),
+    runtime: bool = typer.Option(
+        False, "--runtime", help="Load weights and report live diagnostics"
+    ),
+    device: str = typer.Option("auto", "--device", help="Device for --runtime"),
+) -> None:
+    """Inspect a model. Default is metadata-only: no download, no weights."""
+    if runtime:
+        diag = runtime_diagnostics(_runtime(), model, device=device)
+        if json_out:
+            console.print_json(json.dumps(diag))
+            if diag.get("error"):
+                raise typer.Exit(code=1)
+            return
+        if not diag.get("loaded"):
+            error = diag["error"]
+            console.print(
+                f"[red]runtime diagnostics failed:[/red] "
+                f"{error['category']} ({error['type']}): {error['message']}"
+            )
+            raise typer.Exit(code=1)
+        console.print(f"[bold]{model}[/bold] — runtime diagnostics")
+        dev = diag["device"]
+        console.print(f"  device:   {dev['resolved']} (requested {dev['requested']})")
+        info = diag["adapter_info"]
+        if info is not None:
+            console.print_json(json.dumps(info, indent=2, default=str))
+        deps = {k: v for k, v in diag["dependencies"].items() if v}
+        console.print(f"  deps:     {', '.join(f'{k}=={v}' for k, v in deps.items()) or 'none'}")
+        console.print(f"  unloaded: {'yes' if diag.get('unloaded') else 'no'}")
+        if diag.get("error"):
+            error = diag["error"]
+            console.print(
+                f"  [yellow]adapter diagnostics unavailable[/yellow] "
+                f"({error['category']}, {error['type']}): {error['message']}"
+            )
+            raise typer.Exit(code=1)
+        for warning in diag.get("warnings", []):
+            console.print(
+                f"  [yellow]warning:[/yellow] {warning['stage']} failed "
+                f"({warning['type']}): {warning['message']}"
+            )
+        return
+
+    try:
+        data = inspect_model(_manager(), model)
+    except OpenBrainError as e:
+        _fail(e)
+    if json_out:
+        console.print_json(json.dumps(data))
+        return
+
+    console.print(f"[bold]{data['name']}[/bold] ({data['id']})")
+    console.print(f"  provider:     {data.get('provider') or 'unknown'}")
+    console.print(f"  version:      {data['version']}")
+    console.print(f"  installed:    {'yes' if data['installed'] else 'no'}")
+    ver = data.get("verification") or {}
+    mods = ", ".join(
+        f"{m}{'*' if (v or {}).get('inference_verified') else ''}" for m, v in ver.items()
+    ) or ", ".join(data["modalities"])
+    console.print(f"  modalities:   {mods}   (* = inference-verified)")
+    console.print(f"  capabilities: {', '.join(data['capabilities'])}")
+    hw = data.get("hardware") or {}
+    verified_hw = [d for d, st in hw.items() if st == "verified"]
+    console.print(f"  hw verified:  {', '.join(verified_hw) or 'none yet'}")
+    lic = data["license"]
+    console.print(f"  license:      code={lic['code']} weights={lic['weights']}")
+    arts = ", ".join(f"{a['name']}@{(a.get('revision') or '?')[:12]}" for a in data["artifacts"])
+    if arts:
+        console.print(f"  checkpoints:  {arts}")
+    inp = data.get("input") or {}
+    if inp.get("sampling_rate_hz"):
+        console.print(f"  sampling:     {inp['sampling_rate_hz']} Hz")
+    ch = inp.get("channels") or {}
+    if ch.get("count"):
+        console.print(f"  channels:     {ch['count']} ({ch.get('montage', 'montage n/a')})")
+    win = inp.get("window") or {}
+    if win:
+        console.print(f"  window:       {win}")
+    pp = data.get("preprocessing") or {}
+    if pp:
+        console.print(f"  preprocessing:{json.dumps(pp)}")
+    deps = ", ".join(data["requirements"]["dependencies"]) or "none"
+    console.print(f"  deps:         {deps}")
+    adapter = data["adapter"]
+    if adapter["error"]:
+        error = adapter["error"]
+        console.print(
+            f"  [yellow]adapter info unavailable[/yellow] "
+            f"({error['category']}, {error['type']}): {error['message']}"
+        )
+    elif data.get("description"):
+        console.print(f"  description:  {data['description']}")
+
+
+@app.command()
+def ps(
+    json_out: bool = typer.Option(False, "--json", help="Machine-readable output"),
+) -> None:
+    """List currently loaded models (entries from dead processes are hidden)."""
+    loaded = _manager().alive_loaded_models()
+    if json_out:
+        console.print_json(json.dumps(loaded))
+        return
+    table = Table("NAME", "DEVICE", "PID")
+    for m in loaded:
+        table.add_row(m.get("model", "?"), m.get("device", "?"), str(m.get("pid", "?")))
+    console.print(table if loaded else "[dim]no models loaded[/dim]")
+
+
+@app.command()
+def rm(
+    model: str = typer.Argument(..., help="Model id to remove"),
+    confirm: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
+) -> None:
+    """Delete an installed model."""
+    mgr = _manager()
+    if not mgr.is_installed(model):
+        _fail(OpenBrainError(f"Model '{model}' is not installed."))
+    if not confirm and not typer.confirm(f"Delete '{model}' and its checkpoints?"):
+        raise typer.Exit(code=0)
+    try:
+        mgr.remove(model)
+    except OpenBrainError as e:
+        _fail(e)
+    console.print(f"[green]removed[/green] {model}")
+
+
+@app.command()
+def run(
+    model: str = typer.Argument(..., help="Model id"),
+    input_path: Path = typer.Option(..., "--input", "-i", help="Recording file (.fif, .edf, .npy)"),
+    modality: str | None = typer.Option(None, "--modality", "-m", help="Override modality"),
+    task: str = typer.Option("encode", "--task", "-t", help="Task (only 'encode' in v0.1)"),
+    device: str = typer.Option("auto", "--device", "-d", help="cpu | mps | cuda[:N] | auto"),
+    channels: str | None = typer.Option(
+        None, "--channels", "-c", help="Comma-separated channel names to select"
+    ),
+    output: Path | None = typer.Option(
+        None, "--output", "-o", help="Save embeddings + metadata to .npz"
+    ),
+    metadata_out: Path | None = typer.Option(
+        None, "--metadata", help="Write provenance JSON to this path"
+    ),
+    json_out: bool = typer.Option(False, "--json", help="Machine-readable output"),
+) -> None:
+    """Run inference on a recording file."""
+    if task != "encode":
+        _fail(OpenBrainError(f"Unsupported task '{task}'. Only 'encode' is available in v0.1."))
+    runtime = _runtime()
+    try:
+        recording = load_recording(input_path, modality=modality)
+        handle = runtime.load(model, device=device)
+        kwargs = {}
+        if channels:
+            kwargs["channels"] = [c.strip() for c in channels.split(",") if c.strip()]
+        try:
+            result = handle.encode(recording, modality=modality, **kwargs)
+        finally:
+            runtime.unload(model)
+    except OpenBrainError as e:
+        _fail(e)
+    if output is not None:
+        from obrian.core.provenance import write_run_output
+
+        write_run_output(result, output, metadata_out)
+        console.print(f"[green]saved[/green] {output}")
+    elif metadata_out is not None:
+        from obrian.core.provenance import write_provenance
+
+        write_provenance(result["provenance"], metadata_out)
+        console.print(f"[green]saved[/green] {metadata_out}")
+    output = result["output"]
+    shape = output.get("shape") if isinstance(output, dict) else None
+    if json_out:
+        meta = dict(result["metadata"])
+        meta["shape"] = shape
+        meta["dtype"] = output.get("dtype") if isinstance(output, dict) else None
+        console.print_json(
+            json.dumps({"model": result["model"], "task": result["task"], "metadata": meta})
+        )
+        return
+    console.print(f"[green]encoded[/green] {result['model']} with {recording.modality}")
+    console.print(f"  device: {result['metadata']['device']}")
+    console.print(f"  shape:  {shape}")
+    console.print(f"  dtype:  {output.get('dtype') if isinstance(output, dict) else '?'}")
+
+
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind address"),
+    port: int = typer.Option(11435, "--port", "-p", help="Port"),
+    allow_remote: bool = typer.Option(
+        False, "--allow-remote", help="Allow binding to a non-loopback address"
+    ),
+    api_key: str | None = typer.Option(
+        None, "--api-key", envvar="OBRIAN_API_KEY", help="Require Bearer/X-API-Key auth"
+    ),
+    allow_insecure_remote: bool = typer.Option(
+        False,
+        "--allow-insecure-remote",
+        help="INSECURE: permit remote bind without an API key (development only)",
+    ),
+    input_dir: list[Path] | None = typer.Option(
+        None, "--input-dir", help="Allowed recording directories (default: cwd; repeatable)"
+    ),
+) -> None:
+    """Start the local REST API server (127.0.0.1:11435 by default)."""
+    try:
+        import uvicorn
+
+        from obrian.api.app import create_app
+    except ImportError:
+        _fail(OpenBrainError(f"Serving requires the 'serve' extra. {install_hint('serve')}"))
+    import ipaddress
+
+    try:
+        is_loopback = ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        is_loopback = host == "localhost"
+    if not is_loopback and not allow_remote:
+        _fail(
+            OpenBrainError(
+                f"Refusing to bind '{host}': non-loopback access requires "
+                "--allow-remote (and --api-key is strongly recommended)."
+            )
+        )
+    if not is_loopback and not api_key and not allow_insecure_remote:
+        _fail(
+            OpenBrainError(
+                "Remote bind requires --api-key. For unauthenticated "
+                "development access pass --allow-insecure-remote explicitly."
+            )
+        )
+    if not is_loopback and not api_key:
+        console.print(
+            "[bold red]WARNING:[/bold red] remote bind WITHOUT authentication — "
+            "any host that can reach this port has full API access."
+        )
+    dirs = [Path(d) for d in (input_dir or [Path.cwd()])]
+    console.print(f"OBrian API on http://{host}:{port}")
+    console.print(f"  input dirs: {', '.join(str(d) for d in dirs)}")
+    uvicorn.run(
+        create_app(allowed_input_dirs=dirs, api_key=api_key),
+        host=host,
+        port=port,
+    )
+
+
+def _human_size(n: int) -> str:
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if n < 1024 or unit == "TB":
+            return f"{n:.1f} {unit}" if unit != "B" else f"{n} B"
+        n /= 1024
+    return f"{n} B"
+
+
+if __name__ == "__main__":
+    app()

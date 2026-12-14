@@ -1,0 +1,1 @@
+"""BrainOmni model adapter."""

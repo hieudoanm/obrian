@@ -1,0 +1,22 @@
+Vendored code notice
+====================
+
+`open_brain_runtime/vendor/brainlm_mae/modeling_vit_mae_with_padding.py` is an
+unmodified copy of `brainlm_mae/modeling_vit_mae_with_padding.py` from
+https://github.com/vandijklab/BrainLM (commit eded39c), except for a
+try/except around one transformers import (transformers>=5 removed
+`find_pruneable_heads_and_indices`/`prune_linear_layer`, used only by
+`prune_head`).
+
+Original licence: CC BY-NC-ND 4.0 — non-commercial, no derivatives.
+Weights licence: CC BY-NC-ND 4.0 (huggingface.co/vandijklab/brainlm).
+
+`open_brain_runtime/vendor/brainof/` is a subset of
+https://github.com/HanningGuo/BrainOF (commit main, 2026-09): `models/` trimmed
+to `__init__.py` (RotaryEmbedding only), `positional_encoding.py` and
+`transformer.py` (two import lines rewritten to relative), plus
+`transform.py` from `datasets/` verbatim. Dataset/training modules are not
+vendored.
+
+Original licence: Apache-2.0 (code). Weights licence: CC BY-NC 4.0
+(huggingface.co/han-ning/Brain-OF-Base).

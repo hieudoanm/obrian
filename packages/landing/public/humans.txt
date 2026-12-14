@@ -1,0 +1,9 @@
+/* TEAM */
+Project: OBrian — run brain foundation models locally
+Site: https://hieudoanm.github.io/obrian/
+Source: https://github.com/hieudoanm/obrian
+
+/* SITE */
+Last update: 2026/12/11
+Language: English
+Doctype: HTML5

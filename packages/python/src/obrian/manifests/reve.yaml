@@ -1,0 +1,76 @@
+id: reve
+name: REVE
+description: >-
+  Representation for EEG with Versatile Embeddings (El Ouahidi et al. 2025,
+  arXiv:2510.21585): transformer EEG encoder with 4-D positional encoding over
+  electrode (x, y, z) + time, pretrained on 60,000+ hours from 92 datasets /
+  25,000 subjects. Arbitrary montages and lengths; EEG only, 200 Hz.
+version: base
+provider: brain-bzh
+
+source:
+  repository: https://brain.bzh/reve/
+  model_hub: https://huggingface.co/brain-bzh/reve-base
+
+architecture:
+  framework: pytorch
+  params: 69_000_000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.reve.adapter
+  class: ReveAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: brain-bzh/reve-base
+    revision: 33841986f6cc1438d9dcdbca5a2137d60f6007d9
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: see-upstream-repo
+  weights: REVE-Responsible-Use-License-v1.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    requirement: electrode_positions_required
+  window:
+    duration_seconds: 60
+preprocessing:
+  normalization: per_channel_zscore_clip15sigma
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

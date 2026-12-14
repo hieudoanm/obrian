@@ -1,0 +1,1 @@
+"""EEGPT model adapter."""

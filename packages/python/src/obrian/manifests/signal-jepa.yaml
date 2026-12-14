@@ -1,0 +1,66 @@
+id: signal-jepa
+name: Signal-JEPA (62-ch)
+description:
+  'Signal-JEPA channel-aligned variant: fixed 62-channel pretrain montage
+  matched by name, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + V->uV per docs..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/signal-jepa
+architecture:
+  framework: pytorch
+  params: 3456852
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.signaljepa.adapter
+  class: SignalJEPAAlignedAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/signal-jepa
+    revision: d7ce10fd888f1ea167bc587d8a9cc702c7ad9adb
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: MIT
+  weights: mit
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    count: 62
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 2
+preprocessing:
+  resampling: fft_to_128hz
+  scaling: volts_to_microvolts
+  filters:
+    - bandpass_0.5_40hz
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified:
+      - mps

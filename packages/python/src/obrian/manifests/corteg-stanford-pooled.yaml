@@ -1,0 +1,65 @@
+id: corteg-stanford-pooled
+name: CORTEG Stanford Pooled
+description:
+  'CORTEG Stanford pooled model (finger flexion, nine patients, LoRA folded;
+  braindecode port): 8 channels, 128 Hz, 1 s windows; electrode positions from
+  channel locs; per-channel z-score..'
+version: pretrained
+provider: braindecode
+source:
+  model_hub: https://huggingface.co/braindecode/corteg-stanford-pooled
+architecture:
+  framework: pytorch
+  params: 25459988
+modalities:
+  - ieeg
+published_modalities:
+  - ieeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.corteg.adapter
+  class: CORTEGAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/corteg-stanford-pooled
+    revision: e1395e9dc7a246fa9c09c62053956517528502a2
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - '- "braindecode>=2.1"'
+    - '- torch'
+    - '- mne'
+    - '- numpy'
+    - '- scipy'
+license:
+  code: Apache-2.0
+  weights: MIT
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    count: 8
+    requirement: fixed_count_needs_locs
+  window:
+    duration_seconds: 1
+preprocessing:
+  resampling: fft_to_128hz
+  scaling: per_channel_zscore
+  note: low_frequency_stream_only_high_gamma_stream_not_reproducible_after_resample
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

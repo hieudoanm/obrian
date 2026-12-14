@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  python-quality:
+    name: Python / Quality (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13', '3.14']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        working-directory: packages/python
+        run:
+          uv sync --frozen --python ${{ matrix.python }} --extra dev --extra
+          serve --extra sdk --extra hf --extra benchmark
+
+      - name: Lint with ruff
+        working-directory: packages/python
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Test Python package
+        working-directory: packages/python
+        run:
+          uv run pytest --cov=obrian --cov-report=term-missing --cov-report=xml
+          --cov-fail-under=90
+
+      - name: Upload Python coverage to Codecov
+        if: matrix.python == '3.12'
+        uses: codecov/codecov-action@v7
+        with:
+          files: packages/python/coverage.xml
+          flags: python
+          fail_ci_if_error: false
+
+  python-dist:
+    name: Python / Dist
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Prerelease checks (build + twine + metadata + version)
+        run: ./scripts/pypi-prerelease.sh
+
+  desktop-build:
+    name: Desktop / Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        working-directory: packages/desktop
+        run: uv sync --frozen
+
+      - name: Lint with ruff
+        working-directory: packages/desktop
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Install Qt runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+
+      - name: Test desktop package
+        working-directory: packages/desktop
+        run: >
+          QT_QPA_PLATFORM=offscreen uv run pytest -q --cov=obrian_desktop
+          --cov-report=term-missing --cov-report=xml --cov-fail-under=80
+
+      - name: Upload desktop coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          files: packages/desktop/coverage.xml
+          flags: desktop
+          fail_ci_if_error: false
+
+      - name: Build distributions
+        working-directory: packages/desktop
+        run: uv build --out-dir ../../dist
+
+  landing-build:
+    name: Landing / Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.29.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck landing
+        working-directory: packages/landing
+        run: pnpm run typecheck
+
+      - name: Lint landing
+        working-directory: packages/landing
+        run: pnpm run lint
+
+      - name: Test landing
+        working-directory: packages/landing
+        run: pnpm run test:coverage
+
+      - name: Upload landing coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          files: packages/landing/coverage/cobertura-coverage.xml
+          flags: landing
+          fail_ci_if_error: false
+
+      - name: Build landing (Next.js static export)
+        working-directory: packages/landing
+        run: pnpm run build
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: packages/landing/out
+
+  landing-deploy:
+    name: Landing / Deploy
+    needs: landing-build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v5.0.1

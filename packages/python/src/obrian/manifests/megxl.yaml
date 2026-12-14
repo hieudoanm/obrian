@@ -1,0 +1,79 @@
+id: megxl
+name: MEGXL
+description: >-
+  MEG-XL (MEG foundation model): fixed 306-channel Neuromag montage matched by
+  name, 50 Hz, 150 s windows; 0.1-20 Hz band-pass post-resample (upstream 0.1-40
+  Hz is pre-downsample), baseline correction and per-epoch robust scaling not
+  reproduced (recorded deviation).
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/megxl-pretrained
+
+architecture:
+  framework: pytorch
+  params: 24_219_758
+
+modalities:
+  - meg
+
+published_modalities:
+  - meg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.megxl.adapter
+  class: MEGXLAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/megxl-pretrained
+    revision: 0446ce5d77d0d0297e59e3a536b2e44f30815eb5
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: None
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 50
+  channels:
+    count: 306
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 150
+preprocessing:
+  resampling: fft_to_50hz
+  scaling: none_tokenizer_rms_internal
+  filters:
+    - bandpass_0.1_20hz_post_resample
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  meg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

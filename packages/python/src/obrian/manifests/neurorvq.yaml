@@ -1,0 +1,78 @@
+id: neurorvq
+name: NeuroRVQ
+description: >-
+  NeuroRVQ (Barmpas et al. 2026, arXiv:2510.13068): multi-scale biosignal
+  tokenizer combining four temporal convolution scales with a shared
+  transformer, pretrained on EEG (and other modalities upstream). EEG only, 200
+  Hz, 4 s windows, fixed 19-channel 10-20 montage (Fp1..O2 matched by name).
+  Weights are CC BY-NC 4.0 — non-commercial use only.
+version: pretrained
+provider: braindecode
+
+source:
+  repository: https://github.com/KonstantinosBarmpas/NeuroRVQ
+  model_hub: https://huggingface.co/braindecode/neurorvq-eeg-pretrained
+
+architecture:
+  framework: pytorch
+  params: 5_869_088
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.neurorvq.adapter
+  class: NeuroRVQAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/neurorvq-eeg-pretrained
+    revision: 56ce74ce061428ec7829a648c29a462e8ca254ff
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: CC-BY-NC-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 19
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 4
+preprocessing:
+  scaling: per_channel_p95_absolute
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

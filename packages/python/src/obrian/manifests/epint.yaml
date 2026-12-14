@@ -1,0 +1,75 @@
+id: epint
+name: EpiNT
+description: >-
+  EpiNT (Zhang et al. 2025, arXiv:2506.17068): cross-modal epileptic signal
+  harmonization transformer pretrained on scalp EEG and iEEG. Channel-
+  independent — any montage works; each channel is encoded alone and class
+  tokens averaged. EEG only in this runtime, 256 Hz, 12 s windows.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/epint-pretrained
+
+architecture:
+  framework: pytorch
+  params: 19_194_884
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.epint.adapter
+  class: EpiNTAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/epint-pretrained
+    revision: 2cac9ae06e91d100bed9ff7acf0d8326dd25435b
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 256
+  channels:
+    requirement: any
+  window:
+    duration_seconds: 12
+preprocessing:
+  scaling: volts_to_microvolts
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

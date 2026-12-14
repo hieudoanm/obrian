@@ -1,0 +1,1 @@
+"""STEEGFormer model adapter."""

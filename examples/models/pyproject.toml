@@ -1,0 +1,16 @@
+[project]
+name = "open-brain-examples"
+version = "0.0.1"
+description = "Runnable Jupyter notebook examples for OBrian — one per supported model."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "obrian[hf,models,braindecode,universal-brain,brainof,brainlm]",
+    "jupyterlab",
+    "nbclient",
+    "nbformat",
+    "ipykernel",
+]
+
+[tool.uv.sources]
+obrian = { path = "../../packages/python", editable = true }

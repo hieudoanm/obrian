@@ -1,0 +1,100 @@
+id: universal-brain-small
+name: Universal Brain Small
+description: >-
+  Meta Universal Brain Small encoder. This package pins the Small checkpoint;
+  same upstream processor/encoder pipeline as universal-brain-base.
+version: small
+provider: facebookresearch
+
+source:
+  repository: https://github.com/facebookresearch/universal-brain
+  model_hub: https://huggingface.co/facebook/universal-brain-small
+
+architecture:
+  framework: pytorch
+  params_encoder: 66_150_336
+
+modalities:
+  - eeg
+  - meg
+  - ieeg
+  - fnirs
+  - fmri
+
+published_modalities:
+  - eeg
+  - meg
+  - ieeg
+  - fnirs
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.universal_brain.adapter
+  class: UniversalBrainAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: facebook/universal-brain-small
+    revision: 06466d9424becca14997151837f888865ccfa0f7
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'universal-brain (git+https://github.com/facebookresearch/universal-brain)'
+    - torch
+    - mne
+    - neuroai
+
+license:
+  code: MIT
+  weights: CC-BY-NC-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  window:
+    duration_seconds_electrophysiology: 8
+    duration_seconds_fnirs_fmri: 16
+preprocessing:
+  resampling: delegated_to_upstream_processor
+  normalization: model_defined_upstream
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]
+  meg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []
+  fnirs:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []
