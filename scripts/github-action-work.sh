@@ -3,13 +3,13 @@
 # the examples/benchmark notebooks end-to-end on real checkpoints.
 #
 # Usage:
-#   ./scripts/work.sh            # run both EEG + MEG benchmark notebooks
-#   ./scripts/work.sh eeg        # EEG notebook only (all EEG-contract models)
-#   ./scripts/work.sh meg        # MEG notebook only (megxl, bbl)
-#   ./scripts/work.sh ieeg       # iEEG notebook only (16 models)
-#   ./scripts/work.sh fnirs      # fNIRS notebook only (4 models)
-#   ./scripts/work.sh fmri       # fMRI notebook only (brainlm)
-#   ./scripts/work.sh all --watch# also watch the run until it finishes
+#   ./scripts/github-action-work.sh            # run both EEG + MEG benchmark notebooks
+#   ./scripts/github-action-work.sh eeg        # EEG notebook only (all EEG-contract models)
+#   ./scripts/github-action-work.sh meg        # MEG notebook only (megxl, bbl)
+#   ./scripts/github-action-work.sh ieeg       # iEEG notebook only (16 models)
+#   ./scripts/github-action-work.sh fnirs      # fNIRS notebook only (4 models)
+#   ./scripts/github-action-work.sh fmri       # fMRI notebook only (brainlm)
+#   ./scripts/github-action-work.sh all --watch# also watch the run until it finishes
 #
 # Requires: gh CLI authenticated against hieudoanm/obrian.
 set -euo pipefail

@@ -2,7 +2,7 @@
 
 Run brain foundation models locally — the omni runtime for open brain foundation models. Discover, pull and run open brain models on your own EEG, MEG, iEEG, fMRI and fNIRS recordings.
 
-One runtime behind a CLI (`obrian`), a Python SDK (`BrainRuntime` / `BrainClient`) and a local REST API (`obrian serve`). The legacy `obr` command remains as a compatibility alias.
+One runtime behind a CLI (`obrian`), a Python SDK (`BrainRuntime` / `BrainClient`) and a local REST API (`obrian serve`).
 
 ## Install
 

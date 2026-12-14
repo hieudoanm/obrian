@@ -111,9 +111,9 @@ The benchmark unloads a model **only if it loaded it** — models you already ha
 `.github/workflows/workers.yaml` executes the benchmark notebooks end-to-end on real checkpoints (CPU) — manual `workflow_dispatch` only, results + figures uploaded as artifacts. Trigger locally:
 
 ```bash
-./scripts/work.sh          # both EEG + MEG notebooks
-./scripts/work.sh eeg      # EEG only (cbramod, eegpt, labram)
-./scripts/work.sh meg      # MEG only (megxl, bbl)
+./scripts/github-action-work.sh          # both EEG + MEG notebooks
+./scripts/github-action-work.sh eeg      # EEG only (cbramod, eegpt, labram)
+./scripts/github-action-work.sh meg      # MEG only (megxl, bbl)
 ```
 
 Notebooks live in `examples/benchmark/` (`compare_models_eeg.ipynb`, `compare_models_meg.ipynb`).
