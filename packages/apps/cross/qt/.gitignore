@@ -1,0 +1,19 @@
+.venv
+dist
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+
+# Generated offscreen capture artifacts
+# contents ignored; README-embedded captures stay committed
+# (regenerate: uv run python e2e/capture.py --record)
+e2e/screenshots/*
+!e2e/screenshots/light/
+!e2e/screenshots/dark/
+e2e/screenshots/light/*
+e2e/screenshots/dark/*
+!e2e/screenshots/light/demo.gif
+!e2e/screenshots/light/01-models.png
+!e2e/screenshots/dark/demo.gif
+!e2e/screenshots/dark/01-models.png

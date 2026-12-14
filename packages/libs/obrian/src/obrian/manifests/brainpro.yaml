@@ -1,0 +1,85 @@
+id: brainpro
+name: BrainPro
+version: base
+provider: dycs
+
+description: >-
+  BrainPro (Ding et al., NeurIPS 2026, arXiv:2509.22050): process-conditioned
+  EEG foundation model combining temporal encoding with spatial filters
+  retrieved by channel/region identity. Four encoders — one shared plus three
+  process-specific (affective/motor/other) — trained with masked reconstruction
+  and a representation-separation loss on nine benchmarks. OBrian exposes the
+  shared encoder's contextual tokens (64-d, mean-pooled per 5-s window).
+  Non-commercial CBCR license.
+
+source:
+  repository: https://github.com/yi-ding-cs/BrainPro
+  model_hub: https://huggingface.co/dycs/BrainPro-V1
+
+architecture:
+  framework: pytorch
+  params: null
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brainpro.adapter
+  class: BrainproAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: dycs/BrainPro-V1
+    revision: 660a9c690f986526691d092cd7b8dae690952d05
+    filename: brainpro-base.pth
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - einops
+    - numpy
+    - scipy
+
+license:
+  code: other
+  weights: other
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    requirement: named_subset_of_predefined_montage
+    note: >-
+      channel names must match BrainPro's 64-name predefined 10-10 montage
+      (FP1..O2); unrecognized names are dropped, Z (midline) channels kept
+  window:
+    duration_seconds: 5
+    note:
+      1000 samples at 200 Hz = 50 temporal tokens of 20 samples; tail dropped
+preprocessing:
+  normalization: per_channel_mean_center_bandpass_uv_div100
+  sampling_rate: 200
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

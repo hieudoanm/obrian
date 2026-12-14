@@ -1,0 +1,103 @@
+id: brainharmony
+name: BrainHarmony
+version: harmonix-f
+
+description: >-
+  Brain-Harmony / BrainHarmonix (NeurIPS 2025): a multimodal brain foundation
+  model whose fMRI encoder is a ViT-Base JEPA transformer (12 layers, 768-d, 12
+  heads, ~85M params) over Schaefer-400 parcellated resting-state series.
+  Non-overlapping 48-timepoint patches are linearly embedded per ROI; positional
+  embeddings are purely spatial — sincos over the ROI index plus learned
+  projections of brain-gradient (30-d) and geometric-harmonics (200-d)
+  descriptors, min-max normalised — so the architecture is length-flexible
+  (pretraining used 864 timepoints = 7200 tokens). fMRI only. NOTE: weights are
+  the safetensors conversion by eugenehp/BrainHarmony; this adapter is a clean
+  PyTorch port of the encoder mirroring the hzlab/Brain-Harmony Python reference
+  and the benchmark-validated brainharmony-rs port (JEPA predictor unused).
+
+provider: hzlab / eugenehp
+
+source:
+  repository: https://github.com/hzlab/Brain-Harmony
+  model_hub: https://huggingface.co/eugenehp/BrainHarmony
+
+architecture:
+  framework: pytorch
+  params: 85182720
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.brainharmony.adapter
+  class: BrainHarmonyAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: eugenehp/BrainHarmony
+    revision: 510bb9ade07bad6d3d408ecc745e310f381c7495
+    filename: harmonix-f.safetensors
+  - name: gradient-map
+    source: huggingface
+    repository: eugenehp/BrainHarmony
+    revision: 510bb9ade07bad6d3d408ecc745e310f381c7495
+    filename: gradient_mapping_400.csv
+  - name: geoh-eigenmodes
+    source: huggingface
+    repository: eugenehp/BrainHarmony
+    revision: 510bb9ade07bad6d3d408ecc745e310f381c7495
+    filename: schaefer400_roi_eigenmodes.csv
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - numpy
+    - safetensors
+
+license:
+  code: mit
+  weights: CC-BY-NC-SA-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  channels:
+    kind: fmri
+    rois: 400 (Schaefer-400 cortical atlas, canonical order)
+  sampling_rate_hz: null
+  units: raw BOLD (z-scored per ROI by the adapter)
+  window:
+    window_seconds: null
+    note:
+      whole recording encoded as one sequence; n_times must be a multiple of 48
+
+preprocessing:
+  resampling: none
+  normalization: per_roi_zscore_over_time
+  scaling: zscore
+
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

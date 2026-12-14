@@ -41,3 +41,23 @@ Acceptance:
 Acceptance:
 
 - A YAML manifest in `obrian/manifests/` plus an adapter class implementing `BaseModelAdapter` is sufficient; `Registry` picks it up automatically. For braindecode-family EEG models, subclass `BraindecodeEegAdapter` and declare constants only.
+
+## US-6 — Researcher: inspect recordings without writing loader code
+
+**As** a neuroscience researcher, **I want** to browse my recordings in OBrian Desktop — see channels, events, sensor layout and signal — **so that** I can sanity-check data before spending GPU time on inference.
+
+Acceptance:
+
+- Import `.npy`/MNE files by picker, multi-select or drag & drop; metadata-only inspection never loads signal data into memory.
+- The signal viewer reads bounded, decimated windows; pan/zoom and channel toggles stay responsive on large files.
+- File-native events/annotations and user annotations appear on one timeline; annotations persist across sessions and survive file moves (relink).
+- Unsupported formats (CIFTI/GIFTI/MGZ, and volumes anywhere a `BrainRecording` is required) show an explicit reason, never a silent empty view; NIfTI files can additionally be browsed and slice-previewed from the Datasets page.
+
+## US-7 — Researcher: compare two recordings before an experiment
+
+**As** a researcher running a benchmark, **I want** to line up two recordings' metadata side by side **so that** I don't accidentally compare incompatible montages or sampling rates.
+
+Acceptance:
+
+- The Compare tab shows factual per-field differences (modality, format, sfreq, channels, duration, units, …) with differing rows highlighted.
+- The UI states that matching formats do not imply scientific comparability — comparison is metadata, not inference.

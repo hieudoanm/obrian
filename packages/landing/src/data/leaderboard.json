@@ -1,0 +1,3061 @@
+{
+  "schema": "obrian-leaderboard/1",
+  "generated_at": "2026-12-16T16:06:51.040218+00:00",
+  "obrian_version": "0.0.1",
+  "device": "mixed",
+  "tasks": {
+    "eeg-alex-mi": {
+      "modality": "eeg",
+      "n_samples": 480,
+      "n_classes": 5
+    },
+    "eeg-bnci2014-001-mi": {
+      "modality": "eeg",
+      "n_samples": 5184,
+      "n_classes": 4
+    },
+    "eeg-bnci2014-009-p300": {
+      "modality": "eeg",
+      "n_samples": 17280,
+      "n_classes": 2
+    },
+    "eeg-zhou2016-mi": {
+      "modality": "eeg",
+      "n_samples": 1800,
+      "n_classes": 3
+    },
+    "fmri-haxby-schaefer400": {
+      "modality": "fmri",
+      "n_samples": 796,
+      "n_classes": 8
+    },
+    "fnirs-nback-ds007554": {
+      "modality": "fnirs",
+      "n_samples": 2678,
+      "n_classes": 2
+    },
+    "ieeg-graphoelements-nm000182": {
+      "modality": "ieeg",
+      "n_samples": 25036,
+      "n_classes": 4
+    },
+    "meg-somatomotor-ds006035": {
+      "modality": "meg",
+      "n_samples": 809,
+      "n_classes": 2
+    }
+  },
+  "task_errors": {},
+  "models": {
+    "bendr": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'bendr' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 20. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 20. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'bendr' failed on eeg recording <in-memory>: After channel selection got 22 channels, model expects 20. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 22 channels, model expects 20. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'bendr' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 20. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 20. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'bendr' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 20. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 20. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "cbramod": {
+      "params": 4920000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'cbramod' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 19. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 19. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'cbramod' failed on eeg recording <in-memory>: After channel selection got 22 channels, model expects 19. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 22 channels, model expects 19. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'cbramod' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 19. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 19. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'cbramod' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 19. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 19. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "luna": {
+      "params": 7000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        }
+      }
+    },
+    "neurolm-l": {
+      "params": 800000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.4236111111111111,
+              "balanced_accuracy": 0.4236111111111111,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.34500000000000003,
+              "balanced_accuracy": 0.34500000000000003,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.32005141388174807,
+              "balanced_accuracy": 0.32005141388174807,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.28177083333333336,
+              "balanced_accuracy": 0.2817708333333333,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: 'neurolm-l' needs at least 1 s of EEG at 200 Hz; got 0.8 s."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.5388888888888889,
+              "balanced_accuracy": 0.5388888888888889,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.4868154727842787,
+              "balanced_accuracy": 0.48683212904356266,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 768,
+          "error": null
+        }
+      }
+    },
+    "signaljepa-contextual": {
+      "params": 3456156,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-contextual' failed on eeg recording <in-memory>: Model 'signaljepa-contextual' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'signaljepa-contextual' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-contextual' failed on eeg recording <in-memory>: Model 'signaljepa-contextual' requires channels ['Fp1', 'Fp2', 'F3', 'F4', 'P3', 'P4', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'signaljepa-contextual' requires channels ['Fp1', 'Fp2', 'F3', 'F4', 'P3', 'P4', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-contextual' failed on eeg recording <in-memory>: Model 'signaljepa-contextual' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'signaljepa-contextual' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-contextual' failed on eeg recording <in-memory>: Model 'signaljepa-contextual' requires channels ['F3', 'F4', 'P3', 'P4', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6', 'Fz', 'Pz'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'signaljepa-contextual' requires channels ['F3', 'F4', 'P3', 'P4', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6', 'Fz', 'Pz'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "steegformer-largev2": {
+      "params": 302596100,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-largev2' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-largev2' failed on eeg recording <in-memory>: Recording too short: need >= 1000 samples (7.8 s at 128.0 Hz). | caused by ValidationError: Recording too short: need >= 1000 samples (7.8 s at 128.0 Hz)."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-largev2' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-largev2' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "biot-prest": {
+      "params": 3442690,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-prest' failed on eeg recording <in-memory>: Recording too short: need >= 1000 samples (5.0 s at 200 Hz). | caused by ValidationError: Recording too short: need >= 1000 samples (5.0 s at 200 Hz)."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-prest' failed on eeg recording <in-memory>: After channel selection got 22 channels, model expects 16. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 22 channels, model expects 16. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-prest' failed on eeg recording <in-memory>: Recording too short: need >= 1000 samples (5.0 s at 200 Hz). | caused by ValidationError: Recording too short: need >= 1000 samples (5.0 s at 200 Hz)."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-prest' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 16. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 16. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "codebrain": {
+      "params": 106557802,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'codebrain' failed on eeg recording <in-memory>: Model 'codebrain' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'codebrain' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'codebrain' failed on eeg recording <in-memory>: Model 'codebrain' requires channels ['F3', 'F4', 'Fp1', 'Fp2', 'F7', 'F8', 'O1', 'O2', 'P3', 'P4', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'codebrain' requires channels ['F3', 'F4', 'Fp1', 'Fp2', 'F7', 'F8', 'O1', 'O2', 'P3', 'P4', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'codebrain' failed on eeg recording <in-memory>: Model 'codebrain' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'codebrain' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'codebrain' failed on eeg recording <in-memory>: Model 'codebrain' requires channels ['F3', 'F4', 'F7', 'F8', 'Fz', 'P3', 'P4', 'Pz', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'codebrain' requires channels ['F3', 'F4', 'F7', 'F8', 'Fz', 'P3', 'P4', 'Pz', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "luna-huge": {
+      "params": 311000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna-huge' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna-huge' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna-huge' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna-huge' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        }
+      }
+    },
+    "neurolm-xl": {
+      "params": 1700000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.4236111111111111,
+              "balanced_accuracy": 0.4236111111111111,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.3466666666666667,
+              "balanced_accuracy": 0.3466666666666667,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.32005141388174807,
+              "balanced_accuracy": 0.32005141388174807,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.28177083333333336,
+              "balanced_accuracy": 0.2817708333333333,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: 'neurolm-xl' needs at least 1 s of EEG at 200 Hz; got 0.8 s."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.5388888888888889,
+              "balanced_accuracy": 0.5388888888888889,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.4868154727842787,
+              "balanced_accuracy": 0.48683212904356266,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 768,
+          "error": null
+        }
+      }
+    },
+    "signaljepa-postlocal": {
+      "params": 14434,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-postlocal' failed on eeg recording <in-memory>: SignalJEPA_PostLocal was built for n_chans=19 and got 16 channels (input shape (1, 16, 256)). Rebuild it with n_chans=16, or map the montage with model.adapt_input(chs_info=...). | caused by ValueError: SignalJEPA_PostLocal was built for n_chans=19 and got 16 channels (input shape (1, 16, 256)). Rebuild it with n_chans=16, or map the montage with model.adapt_input(chs_info=...)."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-postlocal' failed on eeg recording <in-memory>: SignalJEPA_PostLocal was built for n_chans=19 and got 22 channels (input shape (2, 22, 256)). Rebuild it with n_chans=22, or map the montage with model.adapt_input(chs_info=...). | caused by ValueError: SignalJEPA_PostLocal was built for n_chans=19 and got 22 channels (input shape (2, 22, 256)). Rebuild it with n_chans=22, or map the montage with model.adapt_input(chs_info=...)."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-postlocal' failed on eeg recording <in-memory>: Recording too short: need >= 256 samples (2.0 s at 128.0 Hz). | caused by ValidationError: Recording too short: need >= 256 samples (2.0 s at 128.0 Hz)."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-postlocal' failed on eeg recording <in-memory>: SignalJEPA_PostLocal was built for n_chans=19 and got 14 channels (input shape (2, 14, 256)). Rebuild it with n_chans=14, or map the montage with model.adapt_input(chs_info=...). | caused by ValueError: SignalJEPA_PostLocal was built for n_chans=19 and got 14 channels (input shape (2, 14, 256)). Rebuild it with n_chans=14, or map the montage with model.adapt_input(chs_info=...)."
+        }
+      }
+    },
+    "steegformer-small": {
+      "params": 25305604,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-small' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-small' failed on eeg recording <in-memory>: Recording too short: need >= 1000 samples (7.8 s at 128.0 Hz). | caused by ValidationError: Recording too short: need >= 1000 samples (7.8 s at 128.0 Hz)."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-small' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-small' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "biot-shhs": {
+      "params": 3443202,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-shhs' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-shhs' failed on eeg recording <in-memory>: After channel selection got 22 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 22 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-shhs' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-shhs' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "eeg-vjepa-vit-b": {
+      "params": 85000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: EEG-VJEPA needs exactly the 19-channel 10-20 subset; missing channels: ['Fp1', 'Fp2', 'T5', 'O1', 'O2', 'T6']. Found: ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: EEG-VJEPA needs exactly the 19-channel 10-20 subset; missing channels: ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T3', 'T5', 'O1', 'O2', 'T4', 'T6', 'P3', 'P4']. Found: ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: EEG-VJEPA needs exactly the 19-channel 10-20 subset; missing channels: ['Fp1', 'Fp2', 'F7', 'F8', 'T3', 'T5', 'O1', 'O2', 'T4', 'T6']. Found: ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: EEG-VJEPA needs exactly the 19-channel 10-20 subset; missing channels: ['F7', 'F3', 'Fz', 'F4', 'F8', 'T3', 'T5', 'T4', 'T6', 'P3', 'Pz', 'P4']. Found: ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "luna-large": {
+      "params": 43000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna-large' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna-large' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna-large' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: 'luna-large' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        }
+      }
+    },
+    "neurorvq": {
+      "params": 5869088,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'neurorvq' failed on eeg recording <in-memory>: Model 'neurorvq' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'neurorvq' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'neurorvq' failed on eeg recording <in-memory>: Model 'neurorvq' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'neurorvq' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'neurorvq' failed on eeg recording <in-memory>: Model 'neurorvq' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'neurorvq' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'neurorvq' failed on eeg recording <in-memory>: Model 'neurorvq' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'neurorvq' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "signaljepa-prelocal": {
+      "params": 14434,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-prelocal' failed on eeg recording <in-memory>: Model 'signaljepa-prelocal' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'signaljepa-prelocal' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-prelocal' failed on eeg recording <in-memory>: Model 'signaljepa-prelocal' requires channels ['Fp1', 'Fp2', 'F3', 'F4', 'P3', 'P4', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'signaljepa-prelocal' requires channels ['Fp1', 'Fp2', 'F3', 'F4', 'P3', 'P4', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-prelocal' failed on eeg recording <in-memory>: Model 'signaljepa-prelocal' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'signaljepa-prelocal' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-prelocal' failed on eeg recording <in-memory>: Model 'signaljepa-prelocal' requires channels ['F3', 'F4', 'P3', 'P4', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6', 'Fz', 'Pz'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'signaljepa-prelocal' requires channels ['F3', 'F4', 'P3', 'P4', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6', 'Fz', 'Pz'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "universal-brain-base": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "fnirs-nback-ds007554": {
+          "splits": {},
+          "n_samples": 2678,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "meg-somatomotor-ds006035": {
+          "splits": {},
+          "n_samples": 809,
+          "embedding_dim": null,
+          "error": "TypeError: float() argument must be a string or a real number, not 'dict'"
+        }
+      }
+    },
+    "biot-six-datasets": {
+      "params": 3440000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-six-datasets' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-six-datasets' failed on eeg recording <in-memory>: After channel selection got 22 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 22 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-six-datasets' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'biot-six-datasets' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 18. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "eeg-vjepa-vit-m": {
+      "params": 21000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: EEG-VJEPA needs exactly the 19-channel 10-20 subset; missing channels: ['Fp1', 'Fp2', 'T5', 'O1', 'O2', 'T6']. Found: ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: EEG-VJEPA needs exactly the 19-channel 10-20 subset; missing channels: ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T3', 'T5', 'O1', 'O2', 'T4', 'T6', 'P3', 'P4']. Found: ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: EEG-VJEPA needs exactly the 19-channel 10-20 subset; missing channels: ['Fp1', 'Fp2', 'F7', 'F8', 'T3', 'T5', 'O1', 'O2', 'T4', 'T6']. Found: ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: EEG-VJEPA needs exactly the 19-channel 10-20 subset; missing channels: ['F7', 'F3', 'Fz', 'F4', 'F8', 'T3', 'T5', 'T4', 'T6', 'P3', 'Pz', 'P4']. Found: ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "mendr": {
+      "params": 2000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mendr' failed on eeg recording <in-memory>: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs). | caused by ValidationError: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs)."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mendr' failed on eeg recording <in-memory>: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs). | caused by ValidationError: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs)."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mendr' failed on eeg recording <in-memory>: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs). | caused by ValidationError: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs)."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mendr' failed on eeg recording <in-memory>: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs). | caused by ValidationError: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs)."
+        },
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mendr' failed on ieeg recording <in-memory>: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs). | caused by ValidationError: Recording too short: need >= 1200 samples at 200 Hz (6 s epochs)."
+        }
+      }
+    },
+    "panluna": {
+      "params": 5400000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.3611111111111111,
+              "balanced_accuracy": 0.3611111111111111,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.33666666666666667,
+              "balanced_accuracy": 0.33666666666666667,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.32069408740359895,
+              "balanced_accuracy": 0.32069408740359895,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.2798611111111111,
+              "balanced_accuracy": 0.2798611111111111,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.6244212962962963,
+              "balanced_accuracy": 0.6001157407407407,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.619212962962963,
+              "balanced_accuracy": 0.590138888888889,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 17280,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.5574074074074075,
+              "balanced_accuracy": 0.5574074074074074,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.5033443040826309,
+              "balanced_accuracy": 0.5032170444763768,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 256,
+          "error": null
+        }
+      }
+    },
+    "signaljepa-pretrained": {
+      "params": 3455562,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-pretrained' failed on eeg recording <in-memory>: Model 'signaljepa-pretrained' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'signaljepa-pretrained' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-pretrained' failed on eeg recording <in-memory>: Model 'signaljepa-pretrained' requires channels ['Fp1', 'Fp2', 'F3', 'F4', 'P3', 'P4', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'signaljepa-pretrained' requires channels ['Fp1', 'Fp2', 'F3', 'F4', 'P3', 'P4', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-pretrained' failed on eeg recording <in-memory>: Model 'signaljepa-pretrained' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'signaljepa-pretrained' requires channels ['Fp1', 'Fp2', 'O1', 'O2', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signaljepa-pretrained' failed on eeg recording <in-memory>: Model 'signaljepa-pretrained' requires channels ['F3', 'F4', 'P3', 'P4', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6', 'Fz', 'Pz'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'signaljepa-pretrained' requires channels ['F3', 'F4', 'P3', 'P4', 'F7', 'F8', 'T3', 'T4', 'T5', 'T6', 'Fz', 'Pz'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "universal-brain-small": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "fnirs-nback-ds007554": {
+          "splits": {},
+          "n_samples": 2678,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "meg-somatomotor-ds006035": {
+          "splits": {},
+          "n_samples": 809,
+          "embedding_dim": null,
+          "error": "TypeError: float() argument must be a string or a real number, not 'dict'"
+        }
+      }
+    },
+    "brainof": {
+      "params": 47500000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.4097222222222222,
+              "balanced_accuracy": 0.40972222222222215,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.3616666666666667,
+              "balanced_accuracy": 0.3616666666666667,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.2962724935732648,
+              "balanced_accuracy": 0.2962724935732648,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.2717013888888889,
+              "balanced_accuracy": 0.2717013888888889,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.5954861111111112,
+              "balanced_accuracy": 0.5721064814814816,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.6002893518518517,
+              "balanced_accuracy": 0.5750347222222223,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 17280,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.44814814814814813,
+              "balanced_accuracy": 0.44814814814814813,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.43130460666652726,
+              "balanced_accuracy": 0.431186393883424,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'brainof' failed on fmri recording <in-memory>: 400 channels exceed the 2048-token budget; max 2048 channels. | caused by ValidationError: 400 channels exceed the 2048-token budget; max 2048 channels."
+        },
+        "meg-somatomotor-ds006035": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.6625514403292181,
+              "balanced_accuracy": 0.6626016260162602,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.5847353832507945,
+              "balanced_accuracy": 0.5846262958811993,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 809,
+          "embedding_dim": 256,
+          "error": null
+        }
+      }
+    },
+    "eeg-x": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eeg-x' failed on eeg recording <in-memory>: Recording too short: need >= 1280 samples at 128 Hz (after resampling), got 384. | caused by ValidationError: Recording too short: need >= 1280 samples at 128 Hz (after resampling), got 384."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eeg-x' failed on eeg recording <in-memory>: Recording too short: need >= 1280 samples at 128 Hz (after resampling), got 513. | caused by ValidationError: Recording too short: need >= 1280 samples at 128 Hz (after resampling), got 513."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eeg-x' failed on eeg recording <in-memory>: Recording too short: need >= 1280 samples at 128 Hz (after resampling), got 103. | caused by ValidationError: Recording too short: need >= 1280 samples at 128 Hz (after resampling), got 103."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eeg-x' failed on eeg recording <in-memory>: Recording too short: need >= 1280 samples at 128 Hz (after resampling), got 641. | caused by ValidationError: Recording too short: need >= 1280 samples at 128 Hz (after resampling), got 641."
+        }
+      }
+    },
+    "mirepnet": {
+      "params": 5143299,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mirepnet' failed on eeg recording <in-memory>: Model 'mirepnet' requires channels ['F5', 'F1', 'F2', 'F6', 'FT7', 'FC5', 'FC3', 'FC1', 'FCZ', 'FC2', 'FC4', 'FC6', 'FT8', 'C5', 'C1', 'C2', 'C6', 'TP7', 'CP5', 'CP3', 'CP1', 'CPZ', 'CP2', 'CP4', 'CP6', 'TP8', 'P5', 'P1', 'P2', 'P6'] (of its fixed 45-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'mirepnet' requires channels ['F5', 'F1', 'F2', 'F6', 'FT7', 'FC5', 'FC3', 'FC1', 'FCZ', 'FC2', 'FC4', 'FC6', 'FT8', 'C5', 'C1', 'C2', 'C6', 'TP7', 'CP5', 'CP3', 'CP1', 'CPZ', 'CP2', 'CP4', 'CP6', 'TP8', 'P5', 'P1', 'P2', 'P6'] (of its fixed 45-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mirepnet' failed on eeg recording <in-memory>: Model 'mirepnet' requires channels ['F7', 'F5', 'F3', 'F1', 'F2', 'F4', 'F6', 'F8', 'FT7', 'FC5', 'FC6', 'FT8', 'T7', 'T8', 'TP7', 'CP5', 'CP6', 'TP8', 'P7', 'P5', 'P3', 'P4', 'P6', 'P8'] (of its fixed 45-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'mirepnet' requires channels ['F7', 'F5', 'F3', 'F1', 'F2', 'F4', 'F6', 'F8', 'FT7', 'FC5', 'FC6', 'FT8', 'T7', 'T8', 'TP7', 'CP5', 'CP6', 'TP8', 'P7', 'P5', 'P3', 'P4', 'P6', 'P8'] (of its fixed 45-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mirepnet' failed on eeg recording <in-memory>: Model 'mirepnet' requires channels ['F7', 'F5', 'F1', 'F2', 'F6', 'F8', 'FT7', 'FC5', 'FC3', 'FC1', 'FC2', 'FC4', 'FC6', 'FT8', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'P7', 'P5', 'P1', 'P2', 'P6', 'P8'] (of its fixed 45-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'mirepnet' requires channels ['F7', 'F5', 'F1', 'F2', 'F6', 'F8', 'FT7', 'FC5', 'FC3', 'FC1', 'FC2', 'FC4', 'FC6', 'FT8', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'P7', 'P5', 'P1', 'P2', 'P6', 'P8'] (of its fixed 45-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mirepnet' failed on eeg recording <in-memory>: Model 'mirepnet' requires channels ['F7', 'F5', 'F3', 'F1', 'FZ', 'F2', 'F4', 'F6', 'F8', 'FT7', 'FC5', 'FC1', 'FC2', 'FC6', 'FT8', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'P7', 'P5', 'P3', 'P1', 'PZ', 'P2', 'P4', 'P6', 'P8'] (of its fixed 45-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'mirepnet' requires channels ['F7', 'F5', 'F3', 'F1', 'FZ', 'F2', 'F4', 'F6', 'F8', 'FT7', 'FC5', 'FC1', 'FC2', 'FC6', 'FT8', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'P7', 'P5', 'P3', 'P1', 'PZ', 'P2', 'P4', 'P6', 'P8'] (of its fixed 45-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "pratibha2": {
+      "params": 92813824,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'pratibha2' failed on eeg recording <in-memory>: Model 'pratibha2' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'pratibha2' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'pratibha2' failed on eeg recording <in-memory>: Model 'pratibha2' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'pratibha2' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'pratibha2' failed on eeg recording <in-memory>: Model 'pratibha2' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'pratibha2' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'pratibha2' failed on eeg recording <in-memory>: Model 'pratibha2' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'pratibha2' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "sleepfm": {
+      "params": 4848550,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'sleepfm' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'sleepfm' failed on eeg recording <in-memory>: After channel selection got 22 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 22 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'sleepfm' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'sleepfm' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "universal-brain-tiny": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "fnirs-nback-ds007554": {
+          "splits": {},
+          "n_samples": 2678,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "meg-somatomotor-ds006035": {
+          "splits": {},
+          "n_samples": 809,
+          "embedding_dim": null,
+          "error": "TypeError: float() argument must be a string or a real number, not 'dict'"
+        }
+      }
+    },
+    "brainof-large": {
+      "params": 331000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.3611111111111111,
+              "balanced_accuracy": 0.3611111111111111,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.3466666666666666,
+              "balanced_accuracy": 0.3466666666666666,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 512,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.3001285347043702,
+              "balanced_accuracy": 0.3001285347043702,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.2682291666666667,
+              "balanced_accuracy": 0.2682291666666667,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 512,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.6649305555555556,
+              "balanced_accuracy": 0.6401620370370371,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.6652777777777779,
+              "balanced_accuracy": 0.622638888888889,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 17280,
+          "embedding_dim": 512,
+          "error": null
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.4962962962962963,
+              "balanced_accuracy": 0.4962962962962963,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.42117568240492187,
+              "balanced_accuracy": 0.4210560129391133,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 512,
+          "error": null
+        },
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'brainof-large' failed on fmri recording <in-memory>: 400 channels exceed the 2048-token budget; max 2048 channels. | caused by ValidationError: 400 channels exceed the 2048-token budget; max 2048 channels."
+        },
+        "meg-somatomotor-ds006035": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.6831275720164609,
+              "balanced_accuracy": 0.6835365853658537,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.6068952805085372,
+              "balanced_accuracy": 0.6049082376015691,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 809,
+          "embedding_dim": 512,
+          "error": null
+        }
+      }
+    },
+    "eegdino-medium": {
+      "params": 34445250,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegdino-medium' failed on eeg recording <in-memory>: Model 'eegdino-medium' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'eegdino-medium' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegdino-medium' failed on eeg recording <in-memory>: Model 'eegdino-medium' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'eegdino-medium' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegdino-medium' failed on eeg recording <in-memory>: Model 'eegdino-medium' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'eegdino-medium' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegdino-medium' failed on eeg recording <in-memory>: Model 'eegdino-medium' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'eegdino-medium' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "neuralace-codec": {
+      "params": 9400000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.3819444444444444,
+              "balanced_accuracy": 0.3819444444444444,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.39666666666666667,
+              "balanced_accuracy": 0.39666666666666667,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.33676092544987146,
+              "balanced_accuracy": 0.33676092544987146,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.31197916666666664,
+              "balanced_accuracy": 0.31197916666666664,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.6253858024691358,
+              "balanced_accuracy": 0.5928240740740741,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.6164351851851851,
+              "balanced_accuracy": 0.5931944444444445,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 17280,
+          "embedding_dim": 256,
+          "error": null
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.6481481481481481,
+              "balanced_accuracy": 0.6481481481481481,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.5877003928218876,
+              "balanced_accuracy": 0.5875853482925224,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 256,
+          "error": null
+        }
+      }
+    },
+    "reve": {
+      "params": 69000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: 'reve' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: 'reve' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: 'reve' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: 'reve' needs an MNE file: electrode positions come from the file header, .npy arrays have none."
+        }
+      }
+    },
+    "sleepfmstager": {
+      "params": 6590891,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'sleepfmstager' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'sleepfmstager' failed on eeg recording <in-memory>: After channel selection got 22 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 22 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'sleepfmstager' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'sleepfmstager' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "universal-brain-xtiny": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "fnirs-nback-ds007554": {
+          "splits": {},
+          "n_samples": 2678,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ValidationError: Universal Brain requires a recording file path readable by MNE (e.g. .fif, .edf, BIDS). In-memory arrays are not yet supported."
+        },
+        "meg-somatomotor-ds006035": {
+          "splits": {},
+          "n_samples": 809,
+          "embedding_dim": null,
+          "error": "TypeError: float() argument must be a string or a real number, not 'dict'"
+        }
+      }
+    },
+    "brainomni-base": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainOmni requires a recording file readable by MNE with sensor positions (e.g. .fif). In-memory arrays are not supported: the montage is needed for adapt_input."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainOmni requires a recording file readable by MNE with sensor positions (e.g. .fif). In-memory arrays are not supported: the montage is needed for adapt_input."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainOmni requires a recording file readable by MNE with sensor positions (e.g. .fif). In-memory arrays are not supported: the montage is needed for adapt_input."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainOmni requires a recording file readable by MNE with sensor positions (e.g. .fif). In-memory arrays are not supported: the montage is needed for adapt_input."
+        }
+      }
+    },
+    "eegdino-small": {
+      "params": 4539596,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegdino-small' failed on eeg recording <in-memory>: Model 'eegdino-small' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'eegdino-small' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegdino-small' failed on eeg recording <in-memory>: Model 'eegdino-small' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'eegdino-small' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegdino-small' failed on eeg recording <in-memory>: Model 'eegdino-small' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'eegdino-small' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegdino-small' failed on eeg recording <in-memory>: Model 'eegdino-small' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'eegdino-small' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "neuralace-eeg": {
+      "params": 114000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.4861111111111111,
+              "balanced_accuracy": 0.4861111111111111,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.39,
+              "balanced_accuracy": 0.39,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.577120822622108,
+              "balanced_accuracy": 0.577120822622108,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.3897569444444445,
+              "balanced_accuracy": 0.3897569444444445,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7214506172839507,
+              "balanced_accuracy": 0.6675925925925926,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.719849537037037,
+              "balanced_accuracy": 0.6619097222222222,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 17280,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.8185185185185185,
+              "balanced_accuracy": 0.8185185185185185,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.7323279766131866,
+              "balanced_accuracy": 0.7320961078173271,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 768,
+          "error": null
+        }
+      }
+    },
+    "samba-100s": {
+      "params": 391987,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'samba-100s' failed on eeg recording <in-memory>: Model 'samba-100s' requires channels ['Fp1', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F5', 'F1', 'F2', 'F6', 'F10', 'FT9', 'FT7', 'FC5', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'FC6', 'FT8', 'FT10', 'T9', 'C5', 'C1', 'C2', 'C6', 'T10', 'TP9', 'TP7', 'CP5', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'CP6', 'TP8', 'TP10', 'P9', 'P5', 'P1', 'P2', 'P6', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O1', 'Oz', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'samba-100s' requires channels ['Fp1', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F5', 'F1', 'F2', 'F6', 'F10', 'FT9', 'FT7', 'FC5', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'FC6', 'FT8', 'FT10', 'T9', 'C5', 'C1', 'C2', 'C6', 'T10', 'TP9', 'TP7', 'CP5', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'CP6', 'TP8', 'TP10', 'P9', 'P5', 'P1', 'P2', 'P6', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O1', 'Oz', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'samba-100s' failed on eeg recording <in-memory>: Model 'samba-100s' requires channels ['Fp1', 'Fpz', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F3', 'F1', 'F2', 'F4', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P3', 'P4', 'P6', 'P8', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O1', 'Oz', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'samba-100s' requires channels ['Fp1', 'Fpz', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F3', 'F1', 'F2', 'F4', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P3', 'P4', 'P6', 'P8', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O1', 'Oz', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'samba-100s' failed on eeg recording <in-memory>: Model 'samba-100s' requires channels ['Fp1', 'Fpz', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F1', 'F2', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC3', 'FC1', 'FC2', 'FC4', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P1', 'P2', 'P6', 'P8', 'P10', 'PO9', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO10', 'O1', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'samba-100s' requires channels ['Fp1', 'Fpz', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F1', 'F2', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC3', 'FC1', 'FC2', 'FC4', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P1', 'P2', 'P6', 'P8', 'P10', 'PO9', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO10', 'O1', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'samba-100s' failed on eeg recording <in-memory>: Model 'samba-100s' requires channels ['Fpz', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F3', 'F1', 'Fz', 'F2', 'F4', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC1', 'FC2', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P3', 'P1', 'Pz', 'P2', 'P4', 'P6', 'P8', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'samba-100s' requires channels ['Fpz', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F3', 'F1', 'Fz', 'F2', 'F4', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC1', 'FC2', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P3', 'P1', 'Pz', 'P2', 'P4', 'P6', 'P8', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "spera-eeg": {
+      "params": 194000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.3472222222222222,
+              "balanced_accuracy": 0.34722222222222227,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.3016666666666667,
+              "balanced_accuracy": 0.30166666666666664,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 896,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.30848329048843187,
+              "balanced_accuracy": 0.30848329048843187,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.2928819444444445,
+              "balanced_accuracy": 0.2928819444444445,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 896,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: SPERA needs at least 200 samples at 200 Hz (1 s); got 206 samples at 256.0 Hz."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.5851851851851851,
+              "balanced_accuracy": 0.5851851851851851,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.5272639880245963,
+              "balanced_accuracy": 0.5271191729825453,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 896,
+          "error": null
+        }
+      }
+    },
+    "zuna": {
+      "params": 172101664,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'zuna' failed on eeg recording <in-memory>: Model 'zuna' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'zuna' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'zuna' failed on eeg recording <in-memory>: Model 'zuna' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'zuna' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'zuna' failed on eeg recording <in-memory>: Model 'zuna' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'zuna' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'zuna' failed on eeg recording <in-memory>: Model 'zuna' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'zuna' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "brainomni-tiny": {
+      "params": 15417832,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainOmni requires a recording file readable by MNE with sensor positions (e.g. .fif). In-memory arrays are not supported: the montage is needed for adapt_input."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainOmni requires a recording file readable by MNE with sensor positions (e.g. .fif). In-memory arrays are not supported: the montage is needed for adapt_input."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainOmni requires a recording file readable by MNE with sensor positions (e.g. .fif). In-memory arrays are not supported: the montage is needed for adapt_input."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainOmni requires a recording file readable by MNE with sensor positions (e.g. .fif). In-memory arrays are not supported: the montage is needed for adapt_input."
+        }
+      }
+    },
+    "eegpt": {
+      "params": 25287168,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegpt' failed on eeg recording <in-memory>: Model 'eegpt' requires channels ['FP1', 'FP2', 'AF7', 'AF3', 'AF4', 'AF8', 'F5', 'F1', 'F2', 'F6', 'FT7', 'FC5', 'FC3', 'FC1', 'FCZ', 'FC2', 'FC4', 'FC6', 'FT8', 'C5', 'C1', 'C2', 'C6', 'TP7', 'CP5', 'CP3', 'CP1', 'CPZ', 'CP2', 'CP4', 'CP6', 'TP8', 'P5', 'P1', 'P2', 'P6', 'PO7', 'PO5', 'PO3', 'POZ', 'PO4', 'PO6', 'PO8', 'O1', 'OZ', 'O2'] (of its fixed 62-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'eegpt' requires channels ['FP1', 'FP2', 'AF7', 'AF3', 'AF4', 'AF8', 'F5', 'F1', 'F2', 'F6', 'FT7', 'FC5', 'FC3', 'FC1', 'FCZ', 'FC2', 'FC4', 'FC6', 'FT8', 'C5', 'C1', 'C2', 'C6', 'TP7', 'CP5', 'CP3', 'CP1', 'CPZ', 'CP2', 'CP4', 'CP6', 'TP8', 'P5', 'P1', 'P2', 'P6', 'PO7', 'PO5', 'PO3', 'POZ', 'PO4', 'PO6', 'PO8', 'O1', 'OZ', 'O2'] (of its fixed 62-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegpt' failed on eeg recording <in-memory>: Model 'eegpt' requires channels ['FP1', 'FPZ', 'FP2', 'AF7', 'AF3', 'AF4', 'AF8', 'F7', 'F5', 'F3', 'F1', 'F2', 'F4', 'F6', 'F8', 'FT7', 'FC5', 'FC6', 'FT8', 'T7', 'T8', 'TP7', 'CP5', 'CP6', 'TP8', 'P7', 'P5', 'P3', 'P4', 'P6', 'P8', 'PO7', 'PO5', 'PO3', 'PO4', 'PO6', 'PO8', 'O1', 'OZ', 'O2'] (of its fixed 62-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'eegpt' requires channels ['FP1', 'FPZ', 'FP2', 'AF7', 'AF3', 'AF4', 'AF8', 'F7', 'F5', 'F3', 'F1', 'F2', 'F4', 'F6', 'F8', 'FT7', 'FC5', 'FC6', 'FT8', 'T7', 'T8', 'TP7', 'CP5', 'CP6', 'TP8', 'P7', 'P5', 'P3', 'P4', 'P6', 'P8', 'PO7', 'PO5', 'PO3', 'PO4', 'PO6', 'PO8', 'O1', 'OZ', 'O2'] (of its fixed 62-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegpt' failed on eeg recording <in-memory>: Model 'eegpt' requires channels ['FP1', 'FPZ', 'FP2', 'AF7', 'AF3', 'AF4', 'AF8', 'F7', 'F5', 'F1', 'F2', 'F6', 'F8', 'FT7', 'FC5', 'FC3', 'FC1', 'FC2', 'FC4', 'FC6', 'FT8', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'P7', 'P5', 'P1', 'P2', 'P6', 'P8', 'PO5', 'PO3', 'POZ', 'PO4', 'PO6', 'O1', 'O2'] (of its fixed 62-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'eegpt' requires channels ['FP1', 'FPZ', 'FP2', 'AF7', 'AF3', 'AF4', 'AF8', 'F7', 'F5', 'F1', 'F2', 'F6', 'F8', 'FT7', 'FC5', 'FC3', 'FC1', 'FC2', 'FC4', 'FC6', 'FT8', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'P7', 'P5', 'P1', 'P2', 'P6', 'P8', 'PO5', 'PO3', 'POZ', 'PO4', 'PO6', 'O1', 'O2'] (of its fixed 62-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'eegpt' failed on eeg recording <in-memory>: Model 'eegpt' requires channels ['FPZ', 'AF7', 'AF3', 'AF4', 'AF8', 'F7', 'F5', 'F3', 'F1', 'FZ', 'F2', 'F4', 'F6', 'F8', 'FT7', 'FC5', 'FC1', 'FC2', 'FC6', 'FT8', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'P7', 'P5', 'P3', 'P1', 'PZ', 'P2', 'P4', 'P6', 'P8', 'PO7', 'PO5', 'PO3', 'POZ', 'PO4', 'PO6', 'PO8'] (of its fixed 62-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'eegpt' requires channels ['FPZ', 'AF7', 'AF3', 'AF4', 'AF8', 'F7', 'F5', 'F3', 'F1', 'FZ', 'F2', 'F4', 'F6', 'F8', 'FT7', 'FC5', 'FC1', 'FC2', 'FC6', 'FT8', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'P7', 'P5', 'P3', 'P1', 'PZ', 'P2', 'P4', 'P6', 'P8', 'PO7', 'PO5', 'PO3', 'POZ', 'PO4', 'PO6', 'PO8'] (of its fixed 62-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "neuralace-eeg-raw": {
+      "params": 114000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.5138888888888888,
+              "balanced_accuracy": 0.5138888888888888,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.43500000000000005,
+              "balanced_accuracy": 0.43499999999999994,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.5173521850899743,
+              "balanced_accuracy": 0.5173521850899743,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.35989583333333336,
+              "balanced_accuracy": 0.35989583333333336,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7245370370370371,
+              "balanced_accuracy": 0.6833333333333333,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.7087962962962964,
+              "balanced_accuracy": 0.6683333333333332,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 17280,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7944444444444444,
+              "balanced_accuracy": 0.7944444444444444,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.6949712876458743,
+              "balanced_accuracy": 0.694901993020577,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 768,
+          "error": null
+        }
+      }
+    },
+    "samba-2s": {
+      "params": 391987,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'samba-2s' failed on eeg recording <in-memory>: Model 'samba-2s' requires channels ['Fp1', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F5', 'F1', 'F2', 'F6', 'F10', 'FT9', 'FT7', 'FC5', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'FC6', 'FT8', 'FT10', 'T9', 'C5', 'C1', 'C2', 'C6', 'T10', 'TP9', 'TP7', 'CP5', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'CP6', 'TP8', 'TP10', 'P9', 'P5', 'P1', 'P2', 'P6', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O1', 'Oz', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'samba-2s' requires channels ['Fp1', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F5', 'F1', 'F2', 'F6', 'F10', 'FT9', 'FT7', 'FC5', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'FC6', 'FT8', 'FT10', 'T9', 'C5', 'C1', 'C2', 'C6', 'T10', 'TP9', 'TP7', 'CP5', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'CP6', 'TP8', 'TP10', 'P9', 'P5', 'P1', 'P2', 'P6', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O1', 'Oz', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'samba-2s' failed on eeg recording <in-memory>: Model 'samba-2s' requires channels ['Fp1', 'Fpz', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F3', 'F1', 'F2', 'F4', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P3', 'P4', 'P6', 'P8', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O1', 'Oz', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'samba-2s' requires channels ['Fp1', 'Fpz', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F3', 'F1', 'F2', 'F4', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P3', 'P4', 'P6', 'P8', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O1', 'Oz', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'samba-2s' failed on eeg recording <in-memory>: Model 'samba-2s' requires channels ['Fp1', 'Fpz', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F1', 'F2', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC3', 'FC1', 'FC2', 'FC4', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P1', 'P2', 'P6', 'P8', 'P10', 'PO9', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO10', 'O1', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'samba-2s' requires channels ['Fp1', 'Fpz', 'Fp2', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F1', 'F2', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC3', 'FC1', 'FC2', 'FC4', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P1', 'P2', 'P6', 'P8', 'P10', 'PO9', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO10', 'O1', 'O2', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'samba-2s' failed on eeg recording <in-memory>: Model 'samba-2s' requires channels ['Fpz', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F3', 'F1', 'Fz', 'F2', 'F4', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC1', 'FC2', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P3', 'P1', 'Pz', 'P2', 'P4', 'P6', 'P8', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'samba-2s' requires channels ['Fpz', 'AF9', 'AF7', 'AF5', 'AF3', 'AF1', 'AFz', 'AF2', 'AF4', 'AF6', 'AF8', 'AF10', 'F9', 'F7', 'F5', 'F3', 'F1', 'Fz', 'F2', 'F4', 'F6', 'F8', 'F10', 'FT9', 'FT7', 'FC5', 'FC1', 'FC2', 'FC6', 'FT8', 'FT10', 'T9', 'T7', 'C5', 'C1', 'C2', 'C6', 'T8', 'T10', 'TP9', 'TP7', 'CP5', 'CP1', 'CP2', 'CP6', 'TP8', 'TP10', 'P9', 'P7', 'P5', 'P3', 'P1', 'Pz', 'P2', 'P4', 'P6', 'P8', 'P10', 'PO9', 'PO7', 'PO5', 'PO3', 'PO1', 'POz', 'PO2', 'PO4', 'PO6', 'PO8', 'PO10', 'O9', 'Iz', 'O10', 'T3', 'T5', 'T4', 'T6', 'M1', 'M2', 'A1', 'A2'] (of its fixed 94-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "spotr": {
+      "params": 62470000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.3680555555555556,
+              "balanced_accuracy": 0.3680555555555555,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.3083333333333333,
+              "balanced_accuracy": 0.30833333333333335,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 512,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.30398457583547556,
+              "balanced_accuracy": 0.30398457583547556,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.28732638888888884,
+              "balanced_accuracy": 0.28732638888888884,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 512,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'spotr' failed on eeg recording <in-memory>: Recording too short: need >= 200 samples at 200 Hz. | caused by ValidationError: Recording too short: need >= 200 samples at 200 Hz."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.4388888888888889,
+              "balanced_accuracy": 0.4388888888888889,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.44593894189280564,
+              "balanced_accuracy": 0.44582646420188216,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 512,
+          "error": null
+        },
+        "ieeg-graphoelements-nm000182": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.6699507389162561,
+              "balanced_accuracy": 0.6963131684158665,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.5595233132996207,
+              "balanced_accuracy": 0.6040528646883516,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 25036,
+          "embedding_dim": 512,
+          "error": null
+        }
+      }
+    },
+    "brainpro": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'brainpro' failed on eeg recording <in-memory>: Recording too short: need >= 1000 samples at 200 Hz (after resampling), got 600. | caused by ValidationError: Recording too short: need >= 1000 samples at 200 Hz (after resampling), got 600."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'brainpro' failed on eeg recording <in-memory>: Recording too short: need >= 1000 samples at 200 Hz (after resampling), got 801. | caused by ValidationError: Recording too short: need >= 1000 samples at 200 Hz (after resampling), got 801."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'brainpro' failed on eeg recording <in-memory>: Recording too short: need >= 1000 samples at 200 Hz (after resampling), got 161. | caused by ValidationError: Recording too short: need >= 1000 samples at 200 Hz (after resampling), got 161."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.6277777777777778,
+              "balanced_accuracy": 0.6277777777777778,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.5688007777584991,
+              "balanced_accuracy": 0.568792707134968,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 64,
+          "error": null
+        }
+      }
+    },
+    "epint": {
+      "params": 19194884,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'epint' failed on eeg recording <in-memory>: Recording too short: need >= 3072 samples (12.0 s at 256 Hz). | caused by ValidationError: Recording too short: need >= 3072 samples (12.0 s at 256 Hz)."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'epint' failed on eeg recording <in-memory>: Recording too short: need >= 3072 samples (12.0 s at 256 Hz). | caused by ValidationError: Recording too short: need >= 3072 samples (12.0 s at 256 Hz)."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'epint' failed on eeg recording <in-memory>: Recording too short: need >= 3072 samples (12.0 s at 256 Hz). | caused by ValidationError: Recording too short: need >= 3072 samples (12.0 s at 256 Hz)."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'epint' failed on eeg recording <in-memory>: Recording too short: need >= 3072 samples (12.0 s at 256 Hz). | caused by ValidationError: Recording too short: need >= 3072 samples (12.0 s at 256 Hz)."
+        }
+      }
+    },
+    "neuro-gpt": {
+      "params": 15000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ValidationError: Neuro-GPT needs its fixed 22-channel montage; missing channels: ['FP1', 'FP2', 'T1', 'T3', 'T4', 'T2', 'T5', 'T6', 'O1', 'OZ', 'O2']. Found: ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ValidationError: Neuro-GPT needs its fixed 22-channel montage; missing channels: ['FP1', 'FP2', 'F7', 'F3', 'F4', 'F8', 'T1', 'T3', 'T4', 'T2', 'T5', 'P3', 'P4', 'T6', 'O1', 'OZ', 'O2']. Found: ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: Neuro-GPT needs its fixed 22-channel montage; missing channels: ['FP1', 'FP2', 'F7', 'F8', 'T1', 'T3', 'T4', 'T2', 'T5', 'T6', 'O1', 'O2']. Found: ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ValidationError: Neuro-GPT needs its fixed 22-channel montage; missing channels: ['F7', 'F3', 'FZ', 'F4', 'F8', 'T1', 'T3', 'T4', 'T2', 'T5', 'P3', 'PZ', 'P4', 'T6']. Found: ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "signal-jepa": {
+      "params": 3456852,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signal-jepa' failed on eeg recording <in-memory>: Model 'signal-jepa' requires channels ['Fp1', 'Fp2', 'FC5', 'FC1', 'FC2', 'FC6', 'TP9', 'CP5', 'CP1', 'CP2', 'CP6', 'TP10', 'PO9', 'O1', 'Oz', 'O2', 'PO10', 'FC3', 'FC4', 'C5', 'C1', 'C2', 'C6', 'CP3', 'CPz', 'CP4', 'P1', 'P2', 'POz', 'FT9', 'FTT9h', 'TTP7h', 'TP7', 'TPP9h', 'FT10', 'FTT10h', 'TPP8h', 'TP8', 'TPP10h', 'F9', 'F10', 'AF7', 'AF3', 'AF4', 'AF8', 'PO3', 'PO4'] (of its fixed 62-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'signal-jepa' requires channels ['Fp1', 'Fp2', 'FC5', 'FC1', 'FC2', 'FC6', 'TP9', 'CP5', 'CP1', 'CP2', 'CP6', 'TP10', 'PO9', 'O1', 'Oz', 'O2', 'PO10', 'FC3', 'FC4', 'C5', 'C1', 'C2', 'C6', 'CP3', 'CPz', 'CP4', 'P1', 'P2', 'POz', 'FT9', 'FTT9h', 'TTP7h', 'TP7', 'TPP9h', 'FT10', 'FTT10h', 'TPP8h', 'TP8', 'TPP10h', 'F9', 'F10', 'AF7', 'AF3', 'AF4', 'AF8', 'PO3', 'PO4'] (of its fixed 62-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signal-jepa' failed on eeg recording <in-memory>: Model 'signal-jepa' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'FC5', 'FC6', 'T7', 'T8', 'TP9', 'CP5', 'CP6', 'TP10', 'P7', 'P3', 'P4', 'P8', 'PO9', 'O1', 'Oz', 'O2', 'PO10', 'FT9', 'FTT9h', 'TTP7h', 'TP7', 'TPP9h', 'FT10', 'FTT10h', 'TPP8h', 'TP8', 'TPP10h', 'F9', 'F10', 'AF7', 'AF3', 'AF4', 'AF8', 'PO3', 'PO4'] (of its fixed 62-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'signal-jepa' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'FC5', 'FC6', 'T7', 'T8', 'TP9', 'CP5', 'CP6', 'TP10', 'P7', 'P3', 'P4', 'P8', 'PO9', 'O1', 'Oz', 'O2', 'PO10', 'FT9', 'FTT9h', 'TTP7h', 'TP7', 'TPP9h', 'FT10', 'FTT10h', 'TPP8h', 'TP8', 'TPP10h', 'F9', 'F10', 'AF7', 'AF3', 'AF4', 'AF8', 'PO3', 'PO4'] (of its fixed 62-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signal-jepa' failed on eeg recording <in-memory>: Model 'signal-jepa' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'FC5', 'FC1', 'FC2', 'FC6', 'T7', 'T8', 'TP9', 'CP5', 'CP1', 'CP2', 'CP6', 'TP10', 'P7', 'P8', 'PO9', 'O1', 'O2', 'PO10', 'FC3', 'FC4', 'C5', 'C1', 'C2', 'C6', 'P1', 'P2', 'POz', 'FT9', 'FTT9h', 'TTP7h', 'TP7', 'TPP9h', 'FT10', 'FTT10h', 'TPP8h', 'TP8', 'TPP10h', 'F9', 'F10', 'AF7', 'AF3', 'AF4', 'AF8', 'PO3', 'PO4'] (of its fixed 62-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'signal-jepa' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'FC5', 'FC1', 'FC2', 'FC6', 'T7', 'T8', 'TP9', 'CP5', 'CP1', 'CP2', 'CP6', 'TP10', 'P7', 'P8', 'PO9', 'O1', 'O2', 'PO10', 'FC3', 'FC4', 'C5', 'C1', 'C2', 'C6', 'P1', 'P2', 'POz', 'FT9', 'FTT9h', 'TTP7h', 'TP7', 'TPP9h', 'FT10', 'FTT10h', 'TPP8h', 'TP8', 'TPP10h', 'F9', 'F10', 'AF7', 'AF3', 'AF4', 'AF8', 'PO3', 'PO4'] (of its fixed 62-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signal-jepa' failed on eeg recording <in-memory>: Model 'signal-jepa' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'FC5', 'FC1', 'FC2', 'FC6', 'T7', 'T8', 'TP9', 'CP5', 'CP1', 'CP2', 'CP6', 'TP10', 'P7', 'P3', 'Pz', 'P4', 'P8', 'PO9', 'PO10', 'C5', 'C1', 'C2', 'C6', 'P1', 'P2', 'POz', 'FT9', 'FTT9h', 'TTP7h', 'TP7', 'TPP9h', 'FT10', 'FTT10h', 'TPP8h', 'TP8', 'TPP10h', 'F9', 'F10', 'AF7', 'AF3', 'AF4', 'AF8', 'PO3', 'PO4'] (of its fixed 62-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'signal-jepa' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'FC5', 'FC1', 'FC2', 'FC6', 'T7', 'T8', 'TP9', 'CP5', 'CP1', 'CP2', 'CP6', 'TP10', 'P7', 'P3', 'Pz', 'P4', 'P8', 'PO9', 'PO10', 'C5', 'C1', 'C2', 'C6', 'P1', 'P2', 'POz', 'FT9', 'FTT9h', 'TTP7h', 'TP7', 'TPP9h', 'FT10', 'FTT10h', 'TPP8h', 'TP8', 'TPP10h', 'F9', 'F10', 'AF7', 'AF3', 'AF4', 'AF8', 'PO3', 'PO4'] (of its fixed 62-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "steegformer-base": {
+      "params": 85184260,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-base' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-base' failed on eeg recording <in-memory>: Recording too short: need >= 1000 samples (7.8 s at 128.0 Hz). | caused by ValidationError: Recording too short: need >= 1000 samples (7.8 s at 128.0 Hz)."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-base' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-base' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "braintokenizer": {
+      "params": 6100966,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'braintokenizer' failed on eeg recording <in-memory>: Model 'braintokenizer' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'braintokenizer' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'braintokenizer' failed on eeg recording <in-memory>: Model 'braintokenizer' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'braintokenizer' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'braintokenizer' failed on eeg recording <in-memory>: Model 'braintokenizer' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'braintokenizer' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'braintokenizer' failed on eeg recording <in-memory>: Model 'braintokenizer' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'braintokenizer' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "labram": {
+      "params": 5820000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'labram' failed on eeg recording <in-memory>: Recording too short: need >= 3000 samples (15.0 s at 200 Hz). | caused by ValidationError: Recording too short: need >= 3000 samples (15.0 s at 200 Hz)."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'labram' failed on eeg recording <in-memory>: Recording too short: need >= 3000 samples (15.0 s at 200 Hz). | caused by ValidationError: Recording too short: need >= 3000 samples (15.0 s at 200 Hz)."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'labram' failed on eeg recording <in-memory>: Recording too short: need >= 3000 samples (15.0 s at 200 Hz). | caused by ValidationError: Recording too short: need >= 3000 samples (15.0 s at 200 Hz)."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'labram' failed on eeg recording <in-memory>: Recording too short: need >= 3000 samples (15.0 s at 200 Hz). | caused by ValidationError: Recording too short: need >= 3000 samples (15.0 s at 200 Hz)."
+        }
+      }
+    },
+    "neurolm-b": {
+      "params": 355000000,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.4236111111111111,
+              "balanced_accuracy": 0.4236111111111111,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.3433333333333334,
+              "balanced_accuracy": 0.3433333333333334,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 480,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.32005141388174807,
+              "balanced_accuracy": 0.32005141388174807,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.28177083333333336,
+              "balanced_accuracy": 0.2817708333333333,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 5184,
+          "embedding_dim": 768,
+          "error": null
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ValidationError: 'neurolm-b' needs at least 1 s of EEG at 200 Hz; got 0.8 s."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.5388888888888889,
+              "balanced_accuracy": 0.5388888888888889,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.4868154727842787,
+              "balanced_accuracy": 0.48683212904356266,
+              "n_splits": 4
+            }
+          },
+          "n_samples": 1800,
+          "embedding_dim": 768,
+          "error": null
+        }
+      }
+    },
+    "signal-jepa-without-chans": {
+      "params": 3454992,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signal-jepa-without-chans' failed on eeg recording <in-memory>: Model 'signal-jepa-without-chans' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']. | caused by ValidationError: Model 'signal-jepa-without-chans' requires channels ['Fp1', 'Fp2', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fpz', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8']."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signal-jepa-without-chans' failed on eeg recording <in-memory>: Model 'signal-jepa-without-chans' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']. | caused by ValidationError: Model 'signal-jepa-without-chans' requires channels ['Fp1', 'Fp2', 'F7', 'F3', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'P4', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'FC3', 'FC1', 'FCz', 'FC2', 'FC4', 'C5', 'C3', 'C1', 'Cz', 'C2', 'C4', 'C6', 'CP3', 'CP1', 'CPz', 'CP2', 'CP4', 'P1', 'Pz', 'P2', 'POz']."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signal-jepa-without-chans' failed on eeg recording <in-memory>: Model 'signal-jepa-without-chans' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']. | caused by ValidationError: Model 'signal-jepa-without-chans' requires channels ['Fp1', 'Fp2', 'F7', 'F8', 'T7', 'T8', 'P7', 'P8', 'O1', 'O2'] (of its fixed 19-channel montage); recording has ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8', 'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'signal-jepa-without-chans' failed on eeg recording <in-memory>: Model 'signal-jepa-without-chans' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']. | caused by ValidationError: Model 'signal-jepa-without-chans' requires channels ['F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8'] (of its fixed 19-channel montage); recording has ['Fp1', 'Fp2', 'FC3', 'FCz', 'FC4', 'C3', 'Cz', 'C4', 'CP3', 'CPz', 'CP4', 'O1', 'Oz', 'O2']."
+        }
+      }
+    },
+    "steegformer-large": {
+      "params": 302482436,
+      "checkpoint": null,
+      "tasks": {
+        "eeg-alex-mi": {
+          "splits": {},
+          "n_samples": 480,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-large' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-bnci2014-001-mi": {
+          "splits": {},
+          "n_samples": 5184,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-large' failed on eeg recording <in-memory>: Recording too short: need >= 1000 samples (7.8 s at 128.0 Hz). | caused by ValidationError: Recording too short: need >= 1000 samples (7.8 s at 128.0 Hz)."
+        },
+        "eeg-bnci2014-009-p300": {
+          "splits": {},
+          "n_samples": 17280,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-large' failed on eeg recording <in-memory>: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 16 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        },
+        "eeg-zhou2016-mi": {
+          "splits": {},
+          "n_samples": 1800,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'steegformer-large' failed on eeg recording <in-memory>: After channel selection got 14 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 14 channels, model expects 22. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "brain-jepa": {
+      "params": 86000000,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: Expected (450, T) or (T, 450) fMRI ROI series, got (400, 20)."
+        }
+      }
+    },
+    "braindit": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: 'braindit' expects 424 ROI channels (AA424 atlas), got 400."
+        }
+      }
+    },
+    "braingfm": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainGFM expects a square (N, N) connectivity matrix, got shape (400, 20)."
+        }
+      }
+    },
+    "brainlm": {
+      "params": 111000000,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: BrainLM expects a (424, n_timepoints) array of A424-parcellated BOLD timeseries, got shape (400, 20)."
+        }
+      }
+    },
+    "brainsemantoks": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: Brain-Semantoks expects a (457, n_timepoints) array of Schaefer-400(7n)+Tian-3+Buckner-7 parcellated BOLD timeseries, got shape (400, 20)."
+        }
+      }
+    },
+    "cortexmae": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.10460251046025104,
+              "balanced_accuracy": 0.10456351965146458,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.12298198927841412,
+              "balanced_accuracy": 0.12176931015861955,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 796,
+          "embedding_dim": 768,
+          "error": null
+        }
+      }
+    },
+    "fbert-1m": {
+      "params": 851000,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: Expected (450, T) or (T, 450) fMRI ROI series, got (400, 20)."
+        }
+      }
+    },
+    "fbert-8m": {
+      "params": 8070000,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: Expected (450, T) or (T, 450) fMRI ROI series, got (400, 20)."
+        }
+      }
+    },
+    "fmri-lm": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: fMRI-LM expects a (450, n_timepoints) array of Schaefer-400 + Tian-S3 parcellated BOLD timeseries, got shape (400, 20)."
+        }
+      }
+    },
+    "neurostorm": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: 'neurostorm' expects a (96, 96, 96, T) fMRI volume (.npy or from_array), got shape (400, 20)."
+        }
+      }
+    },
+    "omnifmri": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "fmri-haxby-schaefer400": {
+          "splits": {},
+          "n_samples": 796,
+          "embedding_dim": null,
+          "error": "ValidationError: 'omnifmri' expects a (96, 96, 96, T) fMRI volume (.npy/.npz or from_array), got shape (400, 20)."
+        }
+      }
+    },
+    "geonirs-base": {
+      "params": 4443456,
+      "checkpoint": null,
+      "tasks": {
+        "fnirs-nback-ds007554": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.722636815920398,
+              "balanced_accuracy": 0.48312992199455085,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.5993527508090615,
+              "balanced_accuracy": 0.506159090909091,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 2678,
+          "embedding_dim": 30720,
+          "error": null
+        }
+      }
+    },
+    "geonirs-large": {
+      "params": 24394304,
+      "checkpoint": null,
+      "tasks": {
+        "fnirs-nback-ds007554": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7176616915422885,
+              "balanced_accuracy": 0.4873101183144851,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.686925566343042,
+              "balanced_accuracy": 0.4951010101010101,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 2678,
+          "embedding_dim": 61440,
+          "error": null
+        }
+      }
+    },
+    "jungmae": {
+      "params": 1783872,
+      "checkpoint": null,
+      "tasks": {
+        "fnirs-nback-ds007554": {
+          "splits": {},
+          "n_samples": 2678,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'jungmae' failed on fnirs recording <in-memory>: After HbO/HbR pairing got 32 channels (16 pairs), model expects 40. Pass channels=[...names...] to select pairs explicitly. | caused by ValidationError: After HbO/HbR pairing got 32 channels (16 pairs), model expects 40. Pass channels=[...names...] to select pairs explicitly."
+        }
+      }
+    },
+    "mtrenirs": {
+      "params": 1226368,
+      "checkpoint": null,
+      "tasks": {
+        "fnirs-nback-ds007554": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7475124378109452,
+              "balanced_accuracy": 0.5225058784010749,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.7127508090614888,
+              "balanced_accuracy": 0.4868030303030303,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 2678,
+          "embedding_dim": 4096,
+          "error": null
+        }
+      }
+    },
+    "brainbert": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7217414458793769,
+              "balanced_accuracy": 0.7431982103604989,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.6102406218894056,
+              "balanced_accuracy": 0.6569975895602422,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 25036,
+          "embedding_dim": 768,
+          "error": null
+        }
+      }
+    },
+    "brant": {
+      "params": 508000000,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'brant' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 16. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 16. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "corteg-small": {
+      "params": 25315328,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'corteg-small' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 8. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 8. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "corteg-stanford-pooled": {
+      "params": 25459988,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'corteg-stanford-pooled' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 8. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 8. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "diver-01s-tiny": {
+      "params": 12660546,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7299960058580748,
+              "balanced_accuracy": 0.7481639258638406,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.5781273554713044,
+              "balanced_accuracy": 0.6254690996657223,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 25036,
+          "embedding_dim": 256,
+          "error": null
+        }
+      }
+    },
+    "diver-1s-small": {
+      "params": 50640964,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7013713220609772,
+              "balanced_accuracy": 0.715206679380087,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.5555224464668701,
+              "balanced_accuracy": 0.605983057629085,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 25036,
+          "embedding_dim": 512,
+          "error": null
+        }
+      }
+    },
+    "duin": {
+      "params": 104584000,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'duin' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 10. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 10. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "mapa": {
+      "params": 21338498,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mapa' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 4. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "mvpformer-m-pretrained": {
+      "params": 1239089714,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mvpformer-m-pretrained' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "mvpformer-m-swec": {
+      "params": 1239089714,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mvpformer-m-swec' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "mvpformer-s": {
+      "params": 73579314,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mvpformer-s' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "mvpformer-s-fnusa": {
+      "params": 73579314,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mvpformer-s-fnusa' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "mvpformer-s-mayo": {
+      "params": 73579314,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mvpformer-s-mayo' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "mvpformer-s-swec": {
+      "params": 73579314,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {},
+          "n_samples": 25036,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'mvpformer-s-swec' failed on ieeg recording <in-memory>: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly. | caused by ValidationError: After channel selection got 1 channels, model expects 32. Pass channels=[...names...] to select a subset explicitly."
+        }
+      }
+    },
+    "popt": {
+      "params": 20000000,
+      "checkpoint": null,
+      "tasks": {
+        "ieeg-graphoelements-nm000182": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7196112368526162,
+              "balanced_accuracy": 0.7508140750090487,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.6171709059694036,
+              "balanced_accuracy": 0.6676447665279159,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 25036,
+          "embedding_dim": 512,
+          "error": null
+        }
+      }
+    },
+    "bbl": {
+      "params": 41351330,
+      "checkpoint": null,
+      "tasks": {
+        "meg-somatomotor-ds006035": {
+          "splits": {
+            "within-subject": {
+              "accuracy": 0.7942386831275721,
+              "balanced_accuracy": 0.7948170731707317,
+              "n_splits": 1
+            },
+            "cross-subject": {
+              "accuracy": 0.7147826890383622,
+              "balanced_accuracy": 0.7144851499019333,
+              "n_splits": 5
+            }
+          },
+          "n_samples": 809,
+          "embedding_dim": 2048,
+          "error": null
+        }
+      }
+    },
+    "meggpt": {
+      "params": null,
+      "checkpoint": null,
+      "tasks": {
+        "meg-somatomotor-ds006035": {
+          "splits": {},
+          "n_samples": 809,
+          "embedding_dim": null,
+          "error": "ValueError: This file contains pickled (object) data. If you trust the file you can load it unsafely using the `allow_pickle=` keyword argument or `pickle.load()`."
+        }
+      }
+    },
+    "megxl": {
+      "params": 24219758,
+      "checkpoint": null,
+      "tasks": {
+        "meg-somatomotor-ds006035": {
+          "splits": {},
+          "n_samples": 809,
+          "embedding_dim": null,
+          "error": "ModelExecutionError: Model 'megxl' failed on meg recording /home/runner/.cache/obrian-bench/ds006035/sub-sm04/ses-meeg/meg/sub-sm04_ses-meeg_task-somatomotor_run-1_meg.fif: Recording too short: need >= 7500 samples (150.0 s at 50.0 Hz). | caused by ValidationError: Recording too short: need >= 7500 samples (150.0 s at 50.0 Hz)."
+        }
+      }
+    }
+  },
+  "rankings": {
+    "tasks": {
+      "eeg-alex-mi": {
+        "neuralace-eeg-raw": 1,
+        "neuralace-codec": 2,
+        "neuralace-eeg": 3,
+        "brainof": 4,
+        "neurolm-xl": 5,
+        "brainof-large": 6,
+        "neurolm-l": 7,
+        "neurolm-b": 8,
+        "panluna": 9,
+        "spotr": 10,
+        "spera-eeg": 11
+      },
+      "eeg-bnci2014-001-mi": {
+        "neuralace-eeg": 1,
+        "neuralace-eeg-raw": 2,
+        "neuralace-codec": 3,
+        "spera-eeg": 4,
+        "spotr": 5,
+        "neurolm-l": 6,
+        "neurolm-xl": 7,
+        "neurolm-b": 8,
+        "panluna": 9,
+        "brainof": 10,
+        "brainof-large": 11
+      },
+      "eeg-zhou2016-mi": {
+        "neuralace-eeg": 1,
+        "neuralace-eeg-raw": 2,
+        "neuralace-codec": 3,
+        "brainpro": 4,
+        "spera-eeg": 5,
+        "panluna": 6,
+        "neurolm-l": 7,
+        "neurolm-xl": 8,
+        "neurolm-b": 9,
+        "spotr": 10,
+        "brainof": 11,
+        "brainof-large": 12
+      },
+      "eeg-bnci2014-009-p300": {
+        "neuralace-eeg-raw": 1,
+        "neuralace-eeg": 2,
+        "brainof-large": 3,
+        "neuralace-codec": 4,
+        "panluna": 5,
+        "brainof": 6
+      },
+      "meg-somatomotor-ds006035": {
+        "bbl": 1,
+        "brainof-large": 2,
+        "brainof": 3
+      },
+      "ieeg-graphoelements-nm000182": {
+        "popt": 1,
+        "brainbert": 2,
+        "diver-01s-tiny": 3,
+        "diver-1s-small": 4,
+        "spotr": 5
+      },
+      "fmri-haxby-schaefer400": {
+        "cortexmae": 1
+      },
+      "fnirs-nback-ds007554": {
+        "geonirs-base": 1,
+        "geonirs-large": 2,
+        "mtrenirs": 3
+      }
+    },
+    "overall": [
+      {
+        "model": "cortexmae",
+        "avg_rank": 1.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "geonirs-base",
+        "avg_rank": 1.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "popt",
+        "avg_rank": 1.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "bbl",
+        "avg_rank": 1.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "neuralace-eeg-raw",
+        "avg_rank": 1.5,
+        "top5_count": 4,
+        "n_tasks_ranked": 4
+      },
+      {
+        "model": "neuralace-eeg",
+        "avg_rank": 1.75,
+        "top5_count": 4,
+        "n_tasks_ranked": 4
+      },
+      {
+        "model": "geonirs-large",
+        "avg_rank": 2.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "brainbert",
+        "avg_rank": 2.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "neuralace-codec",
+        "avg_rank": 3.0,
+        "top5_count": 4,
+        "n_tasks_ranked": 4
+      },
+      {
+        "model": "mtrenirs",
+        "avg_rank": 3.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "diver-01s-tiny",
+        "avg_rank": 3.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "brainpro",
+        "avg_rank": 4.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "diver-1s-small",
+        "avg_rank": 4.0,
+        "top5_count": 1,
+        "n_tasks_ranked": 1
+      },
+      {
+        "model": "neurolm-l",
+        "avg_rank": 6.666666666666667,
+        "top5_count": 0,
+        "n_tasks_ranked": 3
+      },
+      {
+        "model": "neurolm-xl",
+        "avg_rank": 6.666666666666667,
+        "top5_count": 1,
+        "n_tasks_ranked": 3
+      },
+      {
+        "model": "spera-eeg",
+        "avg_rank": 6.666666666666667,
+        "top5_count": 2,
+        "n_tasks_ranked": 3
+      },
+      {
+        "model": "brainof",
+        "avg_rank": 6.8,
+        "top5_count": 2,
+        "n_tasks_ranked": 5
+      },
+      {
+        "model": "brainof-large",
+        "avg_rank": 6.8,
+        "top5_count": 2,
+        "n_tasks_ranked": 5
+      },
+      {
+        "model": "panluna",
+        "avg_rank": 7.25,
+        "top5_count": 1,
+        "n_tasks_ranked": 4
+      },
+      {
+        "model": "spotr",
+        "avg_rank": 7.5,
+        "top5_count": 2,
+        "n_tasks_ranked": 4
+      },
+      {
+        "model": "neurolm-b",
+        "avg_rank": 8.333333333333334,
+        "top5_count": 0,
+        "n_tasks_ranked": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # uv projects. examples/models historically could not resolve (the
+  # neuralfetch[quickstart] -> awscli chain backtracked to awscli 0.8.0,
+  # which does not build on Python 3.12+); the docutils/lightning
+  # override-dependencies in each pyproject keep resolution on modern
+  # awscli, so all four projects are covered.
+  - package-ecosystem: 'uv'
+    directory: '/packages/libs/obrian'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'uv'
+    directory: '/packages/apps/cross/qt'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'uv'
+    directory: '/examples/benchmark'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'uv'
+    directory: '/examples/models'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'

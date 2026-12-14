@@ -1,0 +1,92 @@
+id: neuralace-eeg-raw
+name: Neuralace EEG Encoder 41ch-120Hz
+version: base
+description: >-
+  Neuralace EEG Encoder (114M params): a HuBERT-style EEG foundation model that
+  reads any scalp montage through a frozen SEANet+RVQ codec onto 41 predefined
+  sites. The vendored upstream feature extractor performs notch 50/60 Hz, 0.1-75
+  Hz band-pass, resampling to 120 Hz and name/position-based site mapping
+  (missing sites zeroed). Input must be microvolts; OBrian volt recordings are
+  converted. Returns 768-d frame embeddings (30 fps) mean-pooled per recording.
+  EEG only.
+provider: Neuralace-AI
+
+source:
+  repository: https://huggingface.co/Neuralace-AI/eeg-encoder-41ch-120hz
+  model_hub: https://huggingface.co/Neuralace-AI/eeg-encoder-41ch-120hz
+
+architecture:
+  framework: pytorch
+  params: 114000000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.neuralace-eeg.adapter
+  class: NeuralaceEegRawAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: Neuralace-AI/eeg-encoder-41ch-120hz-raw
+    filename: model.safetensors
+  - name: config
+    source: huggingface
+    repository: Neuralace-AI/eeg-encoder-41ch-120hz-raw
+    filename: config.json
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'mne>=1.8'
+    - 'safetensors>=0.4'
+    - 'transformers>=4.40'
+    - torch
+    - numpy
+    - scipy
+
+license:
+  code: cc-by-nc-4.0
+  weights: cc-by-nc-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    kind: eeg
+    count: 41
+    montage: any (mapped to 41 sites by the upstream extractor)
+  sampling_rate_hz: 120
+  units: microvolts
+
+preprocessing:
+  resampling: upstream_extractor_to_120hz
+  normalization: upstream_codec_internal
+  filters:
+    - notch 50/60 Hz
+    - bandpass 0.1-75 Hz
+
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

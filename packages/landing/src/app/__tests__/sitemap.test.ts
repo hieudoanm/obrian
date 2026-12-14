@@ -14,7 +14,7 @@ describe('sitemap', () => {
       'https://hieudoanm.github.io/obrian/docs/interfaces/cli/'
     );
     expect(urls).toContain(
-      'https://hieudoanm.github.io/obrian/docs/examples/bendr/'
+      'https://hieudoanm.github.io/obrian/docs/examples/braindecode/bendr/'
     );
     expect(new Set(urls).size).toBe(urls.length);
   });

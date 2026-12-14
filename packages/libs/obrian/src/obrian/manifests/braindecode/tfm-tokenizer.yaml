@@ -1,0 +1,80 @@
+id: tfm-tokenizer
+name: TFM-Tokenizer
+description: >-
+  Time-Frequency Motif tokenizer (Pradeepkumar et al., ICLR 2026): VQ-VAE that
+  tokenizes each EEG channel independently into motif embeddings; the adapter
+  mean-pools the pre-quantization token embeddings over frames and channels. Any
+  channel count; 200 Hz, 10 s windows (19 tokens per channel).
+version: pretrained
+provider: huggingface
+
+source:
+  model_hub: https://huggingface.co/Jathurshan/TFM-Tokenizer
+  paper: https://openreview.net/forum?id=2sPmWHZ8Ir
+
+architecture:
+  framework: pytorch
+  params: 641_812
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.tfm_tokenizer.adapter
+  class: TfmTokenizerAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: Jathurshan/TFM-Tokenizer
+    filename: pretrained/tfm_tokenizer_last.pth
+    revision: 85c97ea4f85df27155db12ebd9d35fb34efaa5bd
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - braindecode
+    - 'huggingface_hub>=0.26'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: any
+    requirement: any
+  window:
+    duration_seconds: 10
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: per_channel_p95_abs
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

@@ -1,0 +1,80 @@
+id: tablet
+name: TABLeT
+description: >-
+  TABLeT (CVPR 2026, beotborry/TABLeT): voxel-level fMRI foundation model.
+  Volumes are tokenised slice-wise along all three anatomical axes by a frozen
+  DC-AE image autoencoder and the latent sequence processed by a RoPE/GQA
+  transformer (12 layers, 896-d, 14 heads, 129.5M params) pretrained with masked
+  autoencoding on HCP. Input: 4-D (T, <=96^3) voxel array .npy; pretrained at
+  256 frames per clip, length-flexible via RoPE. Inference cost is dominated by
+  3x96 DC-AE slice encodings per frame. Apache-2.0 code and weights.
+version: pretrained
+provider: tablet
+
+source:
+  repository: https://github.com/beotborry/TABLeT
+  model_hub: https://huggingface.co/beotborry/TABLeT_pretrained
+
+architecture:
+  framework: pytorch
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.tablet.adapter
+  class: TabletAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: beotborry/TABLeT_pretrained
+    revision: 6007417e734b20d9e381e6feff862000c761a61d
+    filename: pytorch_model.bin
+  - name: dcae
+    source: huggingface
+    repository: mit-han-lab/dc-ae-f32c32-in-1.0-diffusers
+    revision: ebe8371e61a765c302011a444e183fe81b6af1d6
+    filename: diffusion_pytorch_model.safetensors
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - 'diffusers>=0.32'
+    - numpy
+
+license:
+  code: Apache-2.0
+  weights: Apache-2.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: voxel_volume
+  volumes:
+    spatial: [96, 96, 96]
+    frames: 256
+preprocessing:
+  scaling: zero_pad_96_clamp_global_max_pm1
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []
