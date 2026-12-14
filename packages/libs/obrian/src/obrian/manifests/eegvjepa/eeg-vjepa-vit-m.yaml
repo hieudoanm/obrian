@@ -1,0 +1,93 @@
+id: eeg-vjepa-vit-m
+name: EEG-VJEPA ViT-M
+description: >-
+  EEG-VJEPA ViT-Medium (Hojjati et al., arXiv:2507.03633): a joint-embedding
+  predictive EEG foundation model treating EEG as video — 19 channels x 500
+  samples (5 s @ 100 Hz) frames stacked num_frames=32 deep. Backbone is a ViT
+  with patch (4, 30) and tubelet 4 over the frame axis (512 tokens, d=384, 21M
+  params). Input must be exactly the 19-channel 10-20 subset, resampled to 100
+  Hz, 1-40 Hz band-passed and channel-wise z-scored; the adapter forms
+  overlapping 5-s windows (2.5-s hop) and groups them into 32-frame samples
+  (~160 s per sample). Returns a 384-d mean-pooled embedding plus per-token
+  features. EEG only.
+provider: amir-hlp
+version: vit-m-4x30x4
+
+source:
+  repository: https://github.com/amir-hojjati/eeg-vjepa
+  model_hub: https://huggingface.co/amir-hlp/EEG-VJEPA
+
+architecture:
+  framework: pytorch
+  params: 21000000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.eegvjepa.adapter
+  class: EegVjepaMAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: amir-hlp/EEG-VJEPA
+    filename: eeg_vjepa_ViT-M_4×30×4.pth.tar
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - mne
+    - torch
+    - numpy
+    - scipy
+
+license:
+  code: mit
+  weights: mit
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    kind: eeg
+    montage:
+      19-channel 10-20 subset (Fp1 Fp2 F7 F3 Fz F4 F8 T3 T5 O1 O2 T4 T6 C3 Cz C4
+      P3 Pz P4)
+  sampling_rate_hz: 100
+  units: z-scored EEG (1-40 Hz band-passed)
+  window:
+    window_seconds: 5.0
+    hop_seconds: 2.5
+    frames_per_sample: 32
+
+preprocessing:
+  resampling: to_100hz_fft
+  normalization: bandpass_1_40hz_then_per_channel_zscore
+  filters:
+    - 'bandpass 1-40 Hz, 4th-order Butterworth, zero-phase (sosfiltfilt)'
+  scaling: zscore
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']

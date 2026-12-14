@@ -1,0 +1,91 @@
+id: fbert-1m
+name: F-BERT-1M
+description: >-
+  F-BERT-1M (Marraffini et al.): a compact Transformer encoder for parcellated
+  fMRI time series, pretrained by kernel alignment to filtered connectomes on
+  ~4,000 h of resting-state and task fMRI from 162 datasets. Input is a (450, T)
+  ROI series — Schaefer-400 cortex + Tian-S3 subcortical, band-passed 0.01-0.08
+  Hz and z-scored per ROI. A linear projection embeds each timepoint, a
+  learnable summary token is prepended, sinusoidal positional encoding allows
+  arbitrary recording lengths, and a 4-layer TransformerEncoder produces a 128-d
+  summary-token embedding usable with frozen linear probes. fMRI only. NOTE:
+  upstream code is not public — this adapter is a clean-room reimplementation
+  validated against the released state dict (GELU FFN, post-norm blocks,
+  sinusoidal PE on all positions assumed).
+provider: Marraffini-Giovanni
+version: hf-1m
+
+source:
+  repository: https://huggingface.co/Marraffini-Giovanni/fbert-1m
+  model_hub: https://huggingface.co/Marraffini-Giovanni/fbert-1m
+
+architecture:
+  framework: pytorch
+  params: 851000
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.fbert.adapter
+  class: Fbert1MAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: Marraffini-Giovanni/fbert-1m
+    filename: fbert_1m.pth
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - numpy
+    - scipy
+
+license:
+  code: other
+  weights: other
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  channels:
+    kind: fmri
+    rois: 450 (Schaefer-400 + Tian-S3 canonical order)
+  sampling_rate_hz: null
+  units: z-scored ROI BOLD
+  window:
+    window_seconds: null
+    note: whole recording encoded as one sequence (sinusoidal PE)
+
+preprocessing:
+  resampling: none
+  normalization: bandpass_0.01_0.08hz_then_per_roi_zscore
+  filters:
+    - 'bandpass 0.01-0.08 Hz, 4th-order Butterworth, zero-phase'
+  scaling: zscore
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']

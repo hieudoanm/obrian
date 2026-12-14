@@ -1,0 +1,90 @@
+id: popt
+name: PopT (PopulationTransformer)
+version: pretrained
+description: >-
+  PopT (Chau et al., 2024): a self-supervised population model for intracranial
+  recordings (sEEG/iEEG). It does not encode raw signals — each electrode is
+  represented by a frozen per-channel foundation-model feature (here the
+  released BrainBERT STFT embedding, 768-d) and a Transformer aggregates across
+  the electrode population with spatial position encodings from integer
+  coordinates. This adapter runs the two-stage pipeline: per-electrode BrainBERT
+  features at 2048 Hz over 1 s windows, then PopT, mean-pooled over windows.
+  iEEG only. Electrode coordinates come from the recording; MNE head-frame
+  positions are converted to relative-mm integer indices — a documented
+  deviation from the upstream Brain Treebank coordinate space.
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/braindecode/popt-pretrained
+  repository: https://github.com/autoresearch-fm/popt
+
+architecture:
+  framework: pytorch
+  params: 20000000
+
+modalities:
+  - ieeg
+
+published_modalities:
+  - ieeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.popt.adapter
+  class: PoptAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/popt-pretrained
+  - name: feature-extractor
+    source: huggingface
+    repository: braindecode/brainbert-pretrained
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: unstated-on-hf-card
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 2048
+  channels:
+    count: any
+    kind: ieeg
+  window:
+    duration_seconds: 1
+
+preprocessing:
+  resampling: fft_to_2048hz
+  scaling: none_stft_zscore_inside_brainbert
+  filters: []
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

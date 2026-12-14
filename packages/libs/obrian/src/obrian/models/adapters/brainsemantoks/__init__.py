@@ -1,0 +1,1 @@
+"""Brain-Semantoks model adapter."""
