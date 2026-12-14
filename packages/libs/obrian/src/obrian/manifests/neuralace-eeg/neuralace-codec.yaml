@@ -1,0 +1,84 @@
+id: neuralace-codec
+name: Neuralace EEG Codec
+description: >-
+  Neuralace EEG Codec 41ch-120Hz (Neuralace-AI, CC BY-NC 4.0): causal SEANet +
+  transformer neural codec with a 16-level residual vector quantizer for 41-site
+  scalp EEG at 120 Hz. Turns (41, T) microvolts into discrete codes (16 x 1024
+  entries, 30 fps, 0.3-4.8 kbps) plus the continuous 256-d pre-quantizer latent.
+  9.4M parameters; designed as the input layer of the Neuralace EEG encoder.
+version: pretrained
+provider: Neuralace-AI
+
+source:
+  repository: https://github.com/Neuralace-AI/neuralace
+  model_hub: https://huggingface.co/Neuralace-AI/eeg-codec-41ch-120hz
+
+architecture:
+  framework: pytorch
+  params: 9_400_000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.neuralace-eeg.adapter
+  class: NeuralaceCodecAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: Neuralace-AI/eeg-codec-41ch-120hz
+    revision: 16b9c913dc3f65d2dd8242ebaca5221efbdd69a7
+    filename: model.safetensors
+  - name: config
+    source: huggingface
+    repository: Neuralace-AI/eeg-codec-41ch-120hz
+    revision: 16b9c913dc3f65d2dd8242ebaca5221efbdd69a7
+    filename: config.json
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - mne>=1.8
+    - safetensors>=0.4
+    - transformers>=4.40
+    - torch>=2.4
+    - numpy>=1.26
+    - scipy>=1.11
+
+license:
+  code: CC-BY-NC-4.0
+  weights: CC-BY-NC-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    count: any
+    note: any montage mapped to 41 sites by the upstream extractor
+  window:
+    note: causal codec; long inputs processed in one pass
+preprocessing:
+  normalization: upstream_eegfeatureextractor_41site_120hz
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

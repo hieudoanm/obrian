@@ -52,8 +52,10 @@ async function resolveFile(urlPath) {
   let file = normalize(join(OUT_DIR, p));
   if (!file.startsWith(OUT_DIR)) return null;
   const s = await stat(file).catch(() => null);
-  if (s?.isDirectory()) file = join(file, 'index.html');
-  else if (!extname(file)) file += '.html';
+  if (s?.isDirectory()) {
+    const idx = join(file, 'index.html');
+    file = (await stat(idx).catch(() => null))?.isFile() ? idx : `${file}.html`;
+  } else if (!extname(file)) file += '.html';
   return (await stat(file).catch(() => null))?.isFile() ? file : null;
 }
 

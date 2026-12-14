@@ -15,8 +15,8 @@ describe('getDocSlugs', () => {
       'reference/provenance',
       'reference/config',
       'reference/errors',
-      'examples/bendr',
-      'examples/brainof',
+      'examples/braindecode/bendr',
+      'examples/brainof/brainof',
     ]) {
       expect(slugs).toContain(slug);
     }
@@ -35,7 +35,7 @@ describe('readDoc', () => {
   });
 
   it('reads a nested doc', () => {
-    expect(readDoc('examples/bendr')).toContain('BENDR');
+    expect(readDoc('examples/braindecode/bendr')).toContain('BENDR');
   });
 });
 

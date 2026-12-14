@@ -6,12 +6,14 @@
 | --- | --- | --- |
 | `.npy`, `.npz` | NumPy loader | `[models]` extra (numpy) |
 | `.fif`, `.edf`, `.bdf`, `.vhdr`, `.snirf`, `.nir`, `.hdr` | `mne.io.read_raw` (auto-detect) | `[models]` extra (mne) |
+| `.nii`, `.nii.gz` | nibabel — 3-D/4-D volumes | `[nifti]` extra |
+| `.dtseries.nii` | nibabel — CIFTI-2 dense time series | `[nifti]` extra |
 
-Anything else raises `ValidationError` listing the supported set. Missing deps raise `ValidationError` naming the extra to install.
+Anything else raises `ValidationError` listing the supported set. GIFTI surfaces (`.gii`), FreeSurfer volumes (`.mgz`) and CIFTI dense scalars (`.dscalar.nii`) are recognised but rejected with an explanation. Missing deps raise `ValidationError` naming the extra to install.
 
 ## NumPy (.npy / .npz)
 
-- Arrays must be **2D or 3D** — anything else is rejected.
+- Arrays must be **2D, 3D or 4D** — anything else is rejected.
 - `.npz` archives load their first array member.
 - Modality defaults to `eeg` unless overridden with `-m/--modality` or `modality=`.
 - Channel names are synthetic (`ch0…chN`); sampling rate comes from an optional sidecar — a JSON file next to the array with the same name plus `.json` containing `{"sampling_rate": 250.0}`.
@@ -23,6 +25,34 @@ Anything else raises `ValidationError` listing the supported set. Missing deps r
 - Modality is **guessed from channel types** when not overridden: fNIRS channels → `fnirs`; sEEG/ECoG/DBS → `ieeg`; MEG → `meg`; otherwise `eeg`.
 - Units inferred per type: V (eeg/seeg/ecog), T (meg), M (fnirs).
 - Metadata captured: `n_times`, `duration_s`, `sfreq`.
+
+## NIfTI volumes (.nii / .nii.gz)
+
+- 4-D volumes load as voxel-space fMRI recordings `(X, Y, Z, T)`; 3-D single volumes get a singleton time axis.
+- The scanner **affine** and **TR** (from the header zooms) are preserved in metadata — adapters and the parcellation engine rely on them.
+- Modality is `fmri`; overriding to anything else is rejected.
+- Voxel-clip models (NeuroSTORM, Omni-fMRI, TABLeT) consume these directly; parcellated-series models need the parcellation step below.
+
+## CIFTI dense series (.dtseries.nii)
+
+- The data matrix `(T, n_grayordinates)` is transposed to `(n_grayordinates, T)` — matching the channel-first contract of every other format.
+- TR is read from the series axis (converted ms → s) and the brain-structure breakdown (cortex left/right plus subcortical structures) is recorded in metadata.
+- Universal Brain's upstream processor consumes CIFTI natively.
+
+## Parcellation (the `[parcellate]` extra)
+
+Voxel volumes become atlas ROI series — the input contract of most fMRI foundation models — via nilearn's `NiftiLabelsMasker` (mean signal per label, resampling when atlas and volume grids disagree):
+
+```bash
+obrian run cortexmae -i bold.nii.gz --parcellate schaefer400
+```
+
+```python
+from obrian.data.parcellate import parcellate_recording
+roi_rec = parcellate_recording(recording, "schaefer400")
+```
+
+Fetchable schemes: `schaefer100` (BrainMass/BrainGFM), `schaefer400` (CortexMAE/BrainHarmony), `schaefer1000`. Atlases are fetched once by nilearn into `~/nilearn_data` — nothing is bundled. Schemes volumetric relabelling cannot honestly produce are rejected with an explanation: BrainLM's A424 (label map not published in fetchable form), the Schaefer+Tian 450-ROI fusion, and Gordon-333 (surface parcellation). The parcellation is recorded in [provenance](/docs/reference/provenance/) `metadata["operations"]`.
 
 ## BrainRecording
 

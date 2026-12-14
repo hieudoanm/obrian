@@ -1,0 +1,1 @@
+"""SingLEM model adapter."""

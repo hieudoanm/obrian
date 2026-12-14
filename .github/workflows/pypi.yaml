@@ -33,7 +33,7 @@ jobs:
 
       - name: Read package version
         id: version
-        working-directory: packages/python
+        working-directory: packages/libs/obrian
         run: |
           version="$(grep -m1 '^version = ' pyproject.toml | sed -E 's/.*"([^"]+)".*/\1/')"
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -55,7 +55,7 @@ jobs:
         if: steps.guard.outputs.exists == 'false'
         run: |
           mkdir -p dist
-          (cd packages/python && uv build --out-dir ../../dist)
+          (cd packages/libs/obrian && uv build --out-dir ../../dist)
 
       - name: Publish to PyPI
         if: steps.guard.outputs.exists == 'false'

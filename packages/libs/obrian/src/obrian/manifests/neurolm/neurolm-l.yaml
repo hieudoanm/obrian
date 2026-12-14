@@ -1,0 +1,93 @@
+id: neurolm-l
+name: NeuroLM-L
+description: >-
+  NeuroLM-L (Jiang et al., ICLR 2025): a multimodal EEG+language foundation
+  model that treats EEG as a foreign language. This adapter exposes the frozen
+  neural tokenizer only — a 12-layer transformer (n_embd=768) that embeds 1-s
+  (200-sample @200 Hz) channel segments into 768-d tokens using channel identity
+  and time embeddings over upstream's standard_1020 electrode list. Input is
+  converted to microvolts, band-passed 0.1-75 Hz, notch-filtered at 50/60 Hz and
+  resampled to 200 Hz; each (channel, second) pair is one token row (max 1024
+  rows per forward, longer signals are chunked). Returns per-token EEG
+  embeddings plus a mean-pooled embedding. EEG only.
+provider: Weibang
+version: iclr2025-l
+
+source:
+  repository: https://github.com/935963004/NeuroLM
+  model_hub: https://huggingface.co/Weibang/NeuroLM
+
+architecture:
+  framework: pytorch
+  params: 800000000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.neurolm.adapter
+  class: NeuroLmLAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: Weibang/NeuroLM
+    filename: checkpoints/NeuroLM-L.pt
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - mne
+    - einops
+    - torch
+    - numpy
+    - scipy
+
+license:
+  code: mit
+  weights: cc-by-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    kind: eeg
+    montage:
+      any (names mapped to upstream standard_1020 indices; unknown -> pad)
+  sampling_rate_hz: 200
+  units: microvolts (x100 scale per upstream dataset convention)
+  window:
+    segment_seconds: 1.0
+    max_token_rows: 1024
+
+preprocessing:
+  resampling: to_200hz_fft
+  normalization: bandpass_0.1_75hz_notch_50_60hz_uv_div100
+  filters:
+    - 'bandpass 0.1-75 Hz, 4th-order Butterworth, zero-phase'
+    - 'notch 50 Hz + 60 Hz'
+  scaling: uv_div100
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

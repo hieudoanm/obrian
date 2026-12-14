@@ -1,0 +1,84 @@
+id: scerebro
+name: S-CEReBrO
+description: >-
+  S-CEReBrO: compact (2.4M) self-supervised masked-autoencoding EEG foundation
+  model with windowed alternating spatial/temporal attention (Ingolfsson et al.,
+  pulp-bio/biofoundation), pretrained on TUEG plus 16 public corpora at 200 Hz.
+  Convolutional 1-s patch tokenizer, geometry-derived channel embeddings;
+  montage-agnostic up to 64 channels, windows up to 30 s. Weights CC BY-ND 4.0 —
+  usable unmodified for inference, no derivatives redistribution.
+version: pretrained
+provider: pulp-bio
+
+source:
+  repository: https://github.com/pulp-bio/biofoundation
+  model_hub: https://huggingface.co/PulpBio/S-CEReBrO
+
+architecture:
+  framework: pytorch
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.scerebro.adapter
+  class: ScerebroAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: PulpBio/S-CEReBrO
+    revision: 3126060b18f64cbdcdbac7c6dd86a49ac4824f9e
+    filename: S_CEReBrO.safetensors
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - einops
+    - mne
+    - numpy
+    - scipy
+    - safetensors
+
+license:
+  code: Apache-2.0
+  weights: CC-BY-ND-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 64
+    montage: model_specific_positional
+    flexible: true
+  window:
+    duration_seconds: 30
+preprocessing:
+  filtering:
+    notch_hz: 60
+    bandpass_hz: [0.3, 75.0]
+  scaling: per_channel_minmax_pm1_per_window
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]

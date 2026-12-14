@@ -70,7 +70,7 @@ const Downloads: FC = () => (
             label="terminal"
             lines={[
               `$ git clone ${GITHUB}.git`,
-              '$ cd obrian/packages/python && uv sync --extra dev',
+              '$ cd obrian/packages/libs/obrian && uv sync --extra dev',
             ]}
           />
         </div>
@@ -78,9 +78,13 @@ const Downloads: FC = () => (
       <p className="text-base-content/50 mt-6 mb-0 text-sm">
         Extras: <code>[hf]</code> Hugging Face downloads · <code>[models]</code>{' '}
         torch + MNE for FIF/EDF inputs and inference · <code>[serve]</code> REST
-        API · <code>[sdk]</code> HTTP client · <code>[braindecode]</code> the
-        nine braindecode-family adapters · <code>[universal-brain]</code>,{' '}
-        <code>[brainof]</code> and <code>[brainlm]</code> model-family extras.{' '}
+        API · <code>[sdk]</code> HTTP client · <code>[nifti]</code> NIfTI/CIFTI
+        fMRI ingestion · <code>[parcellate]</code> atlas parcellation ·{' '}
+        <code>[benchmark]</code> the Benchmark Lab · <code>[braindecode]</code>{' '}
+        the braindecode-family adapters · <code>[universal-brain]</code>,{' '}
+        <code>[brainof]</code> and <code>[brainlm]</code> model-family extras —
+        every model family ships its own extra, see{' '}
+        <code>obrian show &lt;model&gt;</code>.{' '}
         <a
           href={PYPI}
           target="_blank"

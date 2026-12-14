@@ -28,7 +28,7 @@ describe('DocPager', () => {
   });
 
   it('renders only previous on the last page', () => {
-    pathname = '/docs/examples/zuna/';
+    pathname = '/docs/examples/braindecode/zuna/';
     render(<DocPager />);
     expect(screen.getByText('← Previous')).toBeInTheDocument();
     expect(screen.queryByText('Next →')).not.toBeInTheDocument();
