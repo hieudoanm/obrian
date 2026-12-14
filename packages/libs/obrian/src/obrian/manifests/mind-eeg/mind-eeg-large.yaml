@@ -1,0 +1,74 @@
+id: mind-eeg-large
+name: MIND-EEG Large
+description:
+  'MIND-EEG large (OrangeP0P 2026): Masked modeling with INtegrated
+  Decomposition — a 22-layer transformer (10 heads, 640-d) pretrained with
+  masked reconstruction on EEG. Montage-agnostic: mono- and bipolar channels are
+  resolved to endpoint positions on a shared 95 mm head sphere through a montage
+  fallback chain (10-20/10-10/10-5, biosemi, easycap, EGI), with temporal RoPE —
+  one set of weights serves any resolvable montage. EEG only, 200 Hz, 0.5-99.5
+  Hz band-pass, per-channel recording z-score clipped to +/-15, 4 s windows,
+  output learned-query attention-pooled embedding. Non-commercial weights (CC
+  BY-NC 4.0).'
+version: pretrained
+provider: OrangeP0P
+source:
+  repository: https://github.com/OrangeP0P/mind-eeg
+  model_hub: https://huggingface.co/OrangeJuicy/mind-eeg
+architecture:
+  framework: pytorch
+  params: 108181632
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.mindeeg.adapter
+  class: MINDEEGAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: OrangeJuicy/mind-eeg
+    revision: dc02c9be036120c66f0bcf046879004fa4ec4b32
+    filename: mind-large.safetensors
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - einops>=0.8
+    - safetensors>=0.4
+    - numpy
+    - scipy
+license:
+  code: MIT
+  weights: CC-BY-NC-4.0
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    requirement: resolvable_electrode_names_or_bipolar_pairs
+  window:
+    duration_seconds: 4
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: per_channel_zscore_clip15
+  bandpass_hz:
+    - 0.5
+    - 99.5
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

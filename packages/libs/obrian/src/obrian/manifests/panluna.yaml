@@ -1,0 +1,99 @@
+id: panluna
+name: PanLUNA
+description: >-
+  PanLUNA (Zelic et al. 2026, arXiv:2604.04297): query-unified multimodal
+  biosignal model pretrained on ~40k hours of EEG/ECG/PPG with masked-patch
+  reconstruction. Learned queries cross-attend channel-wise patch features
+  (temporal conv + FFT magnitude/phase embeddings + NeRF-style electrode
+  positional encodings + sensor-type embeddings) into a fixed latent refined by
+  a RoPE transformer. EEG only here — 5.4M params, 256-d patch latents, 256 Hz,
+  5-s windows.
+version: base
+provider: pulp-bio
+
+source:
+  repository: https://github.com/pulp-bio/biofoundation
+  model_hub: https://huggingface.co/PulpBio/PanLUNA
+
+architecture:
+  framework: pytorch
+  params: 5_400_000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+  - ecg
+  - ppg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.panluna.adapter
+  class: PanlunaAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: PulpBio/PanLUNA
+    revision: 25d4c3cf549786b5e117162f2a182ea1ecf93f9c
+    filename: PanLUNA.safetensors
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - mne
+    - einops
+    - timm
+    - rotary-embedding-torch
+    - safetensors
+    - numpy
+    - scipy
+
+license:
+  code: Apache-2.0
+  weights: CC-BY-ND-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    requirement: electrode_positions_from_names
+    note: >-
+      positions resolved from channel names via MNE standard_1005 (monopolar
+      names or bipolar A-B pairs); .npy inputs need channel_names
+  window:
+    duration_seconds: 5
+    note: 1280 samples at 256 Hz = 40 patches of 32; tail dropped
+preprocessing:
+  normalization: per_channel_zscore
+  sampling_rate: 256
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: [mps]
+  ecg:
+    implemented: false
+    tested: false
+    inference_verified: false
+    hardware_verified: []
+  ppg:
+    implemented: false
+    tested: false
+    inference_verified: false
+    hardware_verified: []

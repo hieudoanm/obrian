@@ -1,0 +1,1 @@
+"""EEGMamba model adapter."""

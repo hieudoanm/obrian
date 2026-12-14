@@ -1,0 +1,84 @@
+id: mendr
+name: MENDR
+description: >-
+  MENDR (NeurIPS 2026): Manifold-Embedded Neural Data Representations — a
+  channel-agnostic EEG foundation model mapping any channel count to 32 virtual
+  electrodes, 4 learnable frequency bands, windowed-covariance Log-Euclidean SPD
+  tokens through a transformer (spatial path) plus a convolutional temporal
+  path. Pretrained on the TUH EEG Corpus (30 epochs). EEG/iEEG, 200 Hz, 6 s
+  epochs; 192-d feature embeddings.
+version: pretrained
+provider: MatthewChen37
+
+source:
+  repository: https://github.com/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations
+  model_hub: https://huggingface.co/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations
+
+architecture:
+  framework: pytorch
+  params: 2_000_000
+
+modalities:
+  - eeg
+  - ieeg
+
+published_modalities:
+  - eeg
+  - ieeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.mendr.adapter
+  class: MendrAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations
+    revision: 33edbaadf8a3ed1b4cbeb0d6b145cc97a363e980
+    filename: pretrained.pth
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  channels:
+    count: '1-128'
+    note: arbitrary channel count; slot-based learned projection
+  window:
+    note: 6 s epochs (1200 samples at 200 Hz)
+preprocessing:
+  normalization: notch60_bandpass0.1-75_scale1e4
+hardware:
+  cpu: unverified
+  mps: verified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: true
+    hardware_verified: ['mps']
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

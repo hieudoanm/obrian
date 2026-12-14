@@ -1,0 +1,85 @@
+id: legend
+name: LEGEND
+description: >-
+  LEGEND (Gui et al., MICCAI 2026, MIT): channel-adaptive STFT encoder with
+  channel-attention pooling feeding 8 Mamba2 blocks, pretrained with
+  signal-language alignment + flow-matching latent denoising on ~63k h of EEG.
+  EEG only, 200 Hz, 0.1-70 Hz band-pass + 50/60 Hz notch per the paper recipe;
+  the model z-scores per channel per window internally. Variable channel counts;
+  10 s windows (~55 signal tokens, under the 256 cap).
+version: pretrained
+provider: 5GYYYYY
+
+source:
+  repository: https://github.com/5GYYYYY/LEGEND
+  model_hub: https://huggingface.co/5gyyyyy/LEGEND
+
+architecture:
+  framework: pytorch
+  params: 43_246_784
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.legend.adapter
+  class: LegendAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: 5gyyyyy/LEGEND
+    filename: LEGEND.pt
+    revision: 879d8d4d5a12332ee1e78b3cefe42f7d46e81c67
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'einops>=0.7'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    kind: eeg
+    count: any
+    montage: any (channel-attention pooling)
+  window:
+    duration_seconds: 10
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: none_model_internal_zscore
+  filters:
+    - bandpass 0.1-70 Hz
+    - notch 50/60 Hz
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

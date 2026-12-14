@@ -1,0 +1,1 @@
+"""HEAR adapter package."""
