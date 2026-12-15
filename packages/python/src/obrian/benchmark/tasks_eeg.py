@@ -50,7 +50,10 @@ def _samples_from_moabb(paradigm_name: str, dataset_id: str) -> tuple[list[Bench
         if "subject" in meta.columns
         else np.array([str(i) for i in range(len(data))])
     )
-    labels = np.asarray(y).astype(int)
+    raw_labels = np.asarray(y)
+    class_names = [str(c) for c in sorted(set(raw_labels.tolist()), key=str)]
+    label_map = {c: i for i, c in enumerate(class_names)}
+    labels = np.array([label_map[str(v)] for v in raw_labels])
 
     samples: list[BenchSample] = []
     for i in range(len(data)):
@@ -68,7 +71,6 @@ def _samples_from_moabb(paradigm_name: str, dataset_id: str) -> tuple[list[Bench
             )
         )
 
-    class_names = [str(c) for c in sorted(set(labels.tolist()))]
     return samples, class_names
 
 
