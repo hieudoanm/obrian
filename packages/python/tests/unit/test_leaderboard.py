@@ -235,3 +235,89 @@ def test_runner_models_all_filtered_by_task_modality():
     board = LeaderboardRunner(rt, tasks=["t-runner-eeg2"], models="all").run()
     assert rt.loaded == ["eeg-m"]
     assert "fmri-m" not in board.to_dict()["models"]
+
+
+def test_merge_boards_unions_and_recomputes_ranks():
+    from obrian.benchmark.leaderboard import merge_boards
+
+    part_a = {
+        "schema": "obrian-leaderboard/1",
+        "generated_at": "2026-01-01T00:00:00+00:00",
+        "obrian_version": "0.1.0",
+        "device": "cpu",
+        "tasks": {"t-eeg": {"modality": "eeg", "n_samples": 10, "n_classes": 2}},
+        "models": {
+            "m1": {
+                "params": 100,
+                "checkpoint": None,
+                "tasks": {
+                    "t-eeg": {
+                        "splits": {"cross-subject": {"balanced_accuracy": 0.9}},
+                        "n_samples": 10,
+                        "embedding_dim": 8,
+                        "error": None,
+                    }
+                },
+            },
+            "m2": {
+                "params": None,
+                "checkpoint": None,
+                "tasks": {
+                    "t-eeg": {
+                        "splits": {"cross-subject": {"balanced_accuracy": 0.5}},
+                        "n_samples": 10,
+                        "embedding_dim": 8,
+                        "error": None,
+                    }
+                },
+            },
+        },
+        "rankings": {},
+    }
+    part_b = {
+        "schema": "obrian-leaderboard/1",
+        "generated_at": "2026-01-02T00:00:00+00:00",
+        "obrian_version": "0.1.0",
+        "device": "cpu",
+        "tasks": {"t-meg": {"modality": "meg", "n_samples": 5, "n_classes": 2}},
+        "models": {
+            "m1": {
+                "params": 100,
+                "checkpoint": None,
+                "tasks": {
+                    "t-meg": {
+                        "splits": {"cross-subject": {"balanced_accuracy": 0.7}},
+                        "n_samples": 5,
+                        "embedding_dim": 8,
+                        "error": None,
+                    }
+                },
+            },
+            "m3": {
+                "params": 200,
+                "checkpoint": None,
+                "tasks": {
+                    "t-meg": {
+                        "splits": {"cross-subject": {"balanced_accuracy": 0.8}},
+                        "n_samples": 5,
+                        "embedding_dim": 8,
+                        "error": None,
+                    }
+                },
+            },
+        },
+        "rankings": {},
+    }
+    merged = merge_boards([part_a, part_b])
+    assert set(merged["tasks"]) == {"t-eeg", "t-meg"}
+    assert set(merged["models"]) == {"m1", "m2", "m3"}
+    assert merged["models"]["m1"]["tasks"].keys() == {"t-eeg", "t-meg"}
+    # m1 ranked on both tasks → n_tasks_ranked=2; m3 only t-meg
+    overall = {r["model"]: r for r in merged["rankings"]["overall"]}
+    assert overall["m1"]["n_tasks_ranked"] == 2
+    assert overall["m3"]["n_tasks_ranked"] == 1
+    # t-meg ranks: m3 (0.8) > m1 (0.7)
+    assert merged["rankings"]["tasks"]["t-meg"] == {"m3": 1, "m1": 2}
+    assert merged["generated_at"] == "2026-01-02T00:00:00+00:00"
+    with pytest.raises(ValueError):
+        merge_boards([])

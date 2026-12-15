@@ -408,6 +408,35 @@ def bench(
             console.print(f"  {i:>2}. {row['model']:<28} avg-rank {row['avg_rank']:.2f}")
 
 
+@app.command("bench-merge")
+def bench_merge(
+    inputs: list[Path] = typer.Argument(..., help="Partial leaderboard JSON files to merge"),
+    output: Path = typer.Option(
+        Path("leaderboard.json"), "--output", "-o", help="Merged leaderboard JSON path"
+    ),
+) -> None:
+    """Merge partial leaderboard JSONs (e.g. per-modality CI legs) into one."""
+    try:
+        import json as _json
+
+        from obrian.benchmark.leaderboard import merge_boards
+
+        parts = [_json.loads(p.read_text()) for p in inputs]
+        merged = merge_boards(parts)
+    except OpenBrainError as e:
+        _fail(e)
+    except Exception as e:
+        _fail(OpenBrainError(f"Leaderboard merge failed: {e}"))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(_json.dumps(merged, indent=2) + "\n")
+    n_models = len(merged.get("models") or {})
+    n_tasks = len(merged.get("tasks") or {})
+    console.print(
+        f"[green]leaderboard[/green] merged {len(parts)} parts "
+        f"({n_models} models, {n_tasks} tasks) -> {output}"
+    )
+
+
 @app.command()
 def serve(
     host: str = typer.Option("127.0.0.1", "--host", help="Bind address"),

@@ -130,6 +130,36 @@ class Leaderboard:
         return path
 
 
+def merge_boards(parts: list[dict[str, Any]]) -> dict[str, Any]:
+    """Merge partial leaderboard dicts (e.g. per-modality CI legs) into one.
+
+    Tasks and model entries are unioned; rankings are recomputed over the
+    merged task set so ``avg_rank``/``top5_count`` reflect all tasks.
+    """
+    if not parts:
+        raise ValueError("merge_boards requires at least one leaderboard dict")
+    board = Leaderboard(
+        device="mixed",
+        obrian_version=str(parts[0].get("obrian_version") or "unknown"),
+    )
+    board.generated_at = max(str(p.get("generated_at") or "") for p in parts)
+    for part in parts:
+        board.tasks.update(part.get("tasks") or {})
+        for model_id, m in (part.get("models") or {}).items():
+            entry = board.models.setdefault(
+                model_id,
+                {
+                    "params": m.get("params"),
+                    "checkpoint": m.get("checkpoint"),
+                    "tasks": {},
+                },
+            )
+            if m.get("params") is not None:
+                entry["params"] = m["params"]
+            entry["tasks"].update(m.get("tasks") or {})
+    return board.to_dict()
+
+
 def _score_of(task_entry: dict[str, Any]) -> float | None:
     splits = task_entry.get("splits") or {}
     cs = splits.get("cross-subject")

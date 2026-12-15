@@ -120,9 +120,13 @@ jobs:
           overwrite: true
 
   leaderboard:
-    name: Build leaderboard JSON
+    name: Build leaderboard (${{ matrix.modality }})
     runs-on: ubuntu-latest
     timeout-minutes: 720
+    strategy:
+      fail-fast: false
+      matrix:
+        modality: [eeg, meg, ieeg, fnirs, fmri]
     defaults:
       run:
         working-directory: packages/python
@@ -168,7 +172,7 @@ jobs:
           set -e
           # Same model selection `obrian bench` uses: registry models whose
           # modalities intersect the registered benchmark tasks.
-          MODELS=$(uv run python -c "from obrian.benchmark.tasks import ensure_tasks, list_tasks; from obrian.core.registry import Registry; ensure_tasks(); mods = {t.modality for t in list_tasks()}; print(' '.join(m.id for m in Registry().list() if set(m.modalities) & mods))")
+          MODELS=$(uv run python -c "from obrian.benchmark.tasks import ensure_tasks, list_tasks; from obrian.core.registry import Registry; ensure_tasks(); mods = {t.modality for t in list_tasks('${{ matrix.modality }}')}; print(' '.join(m.id for m in Registry().list() if set(m.modalities) & mods))")
           echo "pulling: $MODELS"
           for m in $MODELS; do
             uv run obrian pull "$m" || echo "::warning::pull failed for $m"
@@ -178,8 +182,60 @@ jobs:
         # moabb/nilearn are provided ephemerally (--with) — they are not
         # obrian extras. mne comes from the `models` extra.
         run:
-          uv run --with "moabb,nilearn" obrian bench --device cpu --output
-          leaderboard.json
+          uv run --with "moabb,nilearn" obrian bench --device cpu --modalities
+          "${{ matrix.modality }}" --output "leaderboard-${{ matrix.modality
+          }}.json"
+
+      - name: Upload leaderboard part
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: leaderboard-part-${{ matrix.modality }}-${{ github.run_id }}
+          path: packages/python/leaderboard-${{ matrix.modality }}.json
+          if-no-files-found: warn
+          retention-days: 90
+          overwrite: true
+
+  leaderboard-merge:
+    name: Merge leaderboard JSON
+    needs: leaderboard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/python
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install environment
+        run: uv sync --frozen --extra benchmark
+
+      - name: Download leaderboard parts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: leaderboard-part-*-${{ github.run_id }}
+          path: /tmp/leaderboard-parts
+
+      - name: Merge leaderboard JSON
+        run: |
+          set -e
+          shopt -s nullglob
+          parts=(/tmp/leaderboard-parts/*/leaderboard-*.json)
+          if [ ${#parts[@]} -eq 0 ]; then
+            echo "::warning::no leaderboard parts produced — skipping merge"
+            exit 0
+          fi
+          uv run obrian bench-merge "${parts[@]}" --output leaderboard.json
 
       - name: Upload leaderboard
         if: always()
