@@ -121,7 +121,7 @@ def test_task_registry_tasks_registered():
     assert "fnirs-nback-ds007554" in ids
     assert "fmri-haxby-schaefer400" in ids
     assert "ieeg-graphoelements-nm000182" in ids
-    assert {t.modality for t in list_tasks()} >= {"eeg", "fnirs", "fmri", "ieeg"}
+    assert {t.modality for t in list_tasks()} >= {"eeg", "fnirs", "fmri", "ieeg", "meg"}
 
 
 # -- LeaderboardRunner ----------------------------------------------------

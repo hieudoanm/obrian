@@ -73,6 +73,7 @@ def _load_all() -> None:
         tasks_fmri,
         tasks_fnirs,
         tasks_ieeg,
+        tasks_meg,
     )
 
 

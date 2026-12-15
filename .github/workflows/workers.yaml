@@ -149,12 +149,17 @@ jobs:
 
   models:
     name: Execute model scripts (${{ matrix.device }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
-        device: [cpu, cuda]
+        include:
+          - os: ubuntu-latest
+            device: cpu
+          # macOS runners are Apple Silicon → MPS, not CUDA (no NVIDIA GPU).
+          - os: macos-latest
+            device: mps
     env:
       OBRIAN_DEVICE: ${{ matrix.device }}
     defaults:
