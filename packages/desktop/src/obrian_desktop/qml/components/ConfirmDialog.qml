@@ -48,7 +48,7 @@ Dialog {
                     horizontalAlignment: Text.AlignHCenter
                 }
                 background: Rectangle {
-                    radius: 7
+                    radius: height / 2
                     color: parent.hovered ? theme.hover : "transparent"
                     border.color: theme.border
                 }
@@ -64,7 +64,7 @@ Dialog {
                     horizontalAlignment: Text.AlignHCenter
                 }
                 background: Rectangle {
-                    radius: 7
+                    radius: height / 2
                     color: parent.hovered ? Qt.lighter(theme.error, 1.15) : theme.error
                 }
             }

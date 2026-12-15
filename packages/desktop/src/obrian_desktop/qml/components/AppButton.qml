@@ -44,7 +44,7 @@ Button {
     }
 
     background: Rectangle {
-        radius: 7
+        radius: height / 2
         color: root._bg
         border.color: root.kind === "ghost" ? theme.border : "transparent"
         border.width: root.kind === "ghost" ? 1 : 0

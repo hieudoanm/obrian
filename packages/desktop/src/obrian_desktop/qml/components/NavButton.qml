@@ -15,7 +15,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 7
+        radius: height / 2
         color: root.active ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.16)
             : area.containsMouse ? theme.hover : "transparent"
     }

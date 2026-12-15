@@ -40,8 +40,8 @@ DARK = Palette(
     accent_hover="#FFFFFF",
     accent_pressed="#D4D4D4",
     on_accent="#161616",
-    success="#5BB98A",
-    warning="#D9A85E",
+    success="#8A8A8A",
+    warning="#8A8A8A",
     error="#E5484D",
     selection="#333333",
 )
@@ -61,8 +61,8 @@ LIGHT = Palette(
     accent_hover="#000000",
     accent_pressed="#404040",
     on_accent="#FAFAFA",
-    success="#1E7F4F",
-    warning="#9A6B1F",
+    success="#737373",
+    warning="#737373",
     error="#D64545",
     selection="#E5E5E5",
 )
