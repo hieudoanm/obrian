@@ -103,8 +103,13 @@ def test_leaderboard_save_roundtrip(tmp_path):
     assert d["tasks"]["t1"]["modality"] == "eeg"
 
 
-def test_task_registry_eeg_tasks_registered():
+def test_task_registry_tasks_registered():
     ensure_tasks()
-    ids = {t.id for t in list_tasks(modality="eeg")}
+    ids = {t.id for t in list_tasks()}
     assert "eeg-bnci2014-001-mi" in ids
     assert get_task("eeg-bnci2014-001-mi").n_classes == 4
+    # non-EEG modalities registered (loaders fetch datasets lazily)
+    assert "fnirs-nback-ds007554" in ids
+    assert "fmri-haxby-schaefer400" in ids
+    assert "ieeg-graphoelements-nm000182" in ids
+    assert {t.modality for t in list_tasks()} >= {"eeg", "fnirs", "fmri", "ieeg"}

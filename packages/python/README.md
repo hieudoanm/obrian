@@ -78,13 +78,16 @@ obrian run biot-six-datasets -i sub-01.edf -m eeg -d auto \
 - `-o/--output` `.npz` export of array outputs; `--metadata` provenance JSON
 - `--task` currently only `encode`
 
-`obrian bench` runs the frozen-embedding probe benchmark (requires the `benchmark` extra plus the `moabb` package for EEG tasks):
+`obrian bench` runs the frozen-embedding probe benchmark (requires the `benchmark` extra plus dataset packages — `moabb` for EEG, `nilearn` for fMRI; fNIRS uses `mne` from the `models` extra):
 
 ```bash
-obrian bench --modalities eeg --device cpu -o leaderboard.json
+obrian bench --device cpu -o leaderboard.json                 # all registered tasks
+obrian bench --modalities eeg,fnirs,fmri -o leaderboard.json
 ```
 
-Each model's `encode()` embeddings are scored with a logistic-regression probe over public datasets (MOABB motor-imagery/P300 tasks), producing a versioned `leaderboard.json` (schema `obrian-leaderboard/1`) consumed by the landing `/leaderboard` page. CI runs this in `workers.yaml` and uploads the JSON as an artifact; the landing build fetches the latest artifact automatically.
+Registered tasks: MOABB motor-imagery/P300 (EEG), OpenNeuro ds007554 N-back (fNIRS), Haxby object-viewing parcellated to Schaefer-400 (fMRI), NEMAR nm000182 graphoelements (iEEG). MEG tasks are planned.
+
+Each model's `encode()` embeddings are scored with a logistic-regression probe over public datasets, producing a versioned `leaderboard.json` (schema `obrian-leaderboard/1`) consumed by the landing `/leaderboard` page. CI runs this in `workers.yaml` and uploads the JSON as an artifact; the landing build fetches the latest artifact automatically.
 
 Exit codes and error messages come from the shared `OpenBrainError` hierarchy; `--json` gives machine-readable output on `search`, `list`, `ps`, `run`.
 

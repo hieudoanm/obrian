@@ -79,9 +79,21 @@ class LeaderboardRunner:
         import obrian
 
         board = Leaderboard(device=self.device, obrian_version=obrian.__version__)
-        task_data = {tid: self._load_task(tid) for tid in self.task_ids}
+        task_data: dict[str, TaskData] = {}
+        failed_tasks: list[str] = []
+        for tid in self.task_ids:
+            try:
+                task_data[tid] = self._load_task(tid)
+            except Exception as e:
+                failed_tasks.append(tid)
+                print(f"[bench] task '{tid}' failed to load: {type(e).__name__}: {e}")
+        self.task_ids = list(task_data)
         for tid, td in task_data.items():
             board.add_task(tid, td.task.modality, len(td.samples), td.task.n_classes)
+        if failed_tasks:
+            print(f"[bench] skipped {len(failed_tasks)} task(s): {', '.join(failed_tasks)}")
+        if not self.task_ids:
+            return board
 
         manifests = {m.id: m for m in self.runtime.list_models()}
         for model_id in self.models:

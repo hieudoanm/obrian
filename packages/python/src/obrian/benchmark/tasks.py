@@ -68,7 +68,12 @@ def list_tasks(modality: str | None = None) -> list[BenchTask]:
 
 def _load_all() -> None:
     """Import task modules so the registry is populated."""
-    from obrian.benchmark import tasks_eeg  # noqa: F401
+    from obrian.benchmark import (  # noqa: F401
+        tasks_eeg,
+        tasks_fmri,
+        tasks_fnirs,
+        tasks_ieeg,
+    )
 
 
 def ensure_tasks() -> None:

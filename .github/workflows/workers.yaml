@@ -131,9 +131,10 @@ jobs:
           done
 
       - name: Run leaderboard benchmark
-        # moabb is provided ephemerally (--with) — it is not an obrian extra.
+        # moabb/nilearn are provided ephemerally (--with) — they are not
+        # obrian extras. mne comes from the `models` extra.
         run:
-          uv run --with moabb obrian bench --device cpu --output
+          uv run --with "moabb,nilearn" obrian bench --device cpu --output
           leaderboard.json
 
       - name: Upload leaderboard
