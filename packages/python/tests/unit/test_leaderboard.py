@@ -3,10 +3,19 @@
 import numpy as np
 import pytest
 
+from obrian.benchmark.bench import LeaderboardRunner
 from obrian.benchmark.leaderboard import Leaderboard, ModelTaskResult
 from obrian.benchmark.probe import evaluate_embeddings, make_splits
-from obrian.benchmark.tasks import BenchSample, BenchTask, ensure_tasks, get_task, list_tasks
+from obrian.benchmark.tasks import (
+    BenchSample,
+    BenchTask,
+    ensure_tasks,
+    get_task,
+    list_tasks,
+    register_task,
+)
 from obrian.data.recording import BrainRecording
+from obrian.models.manifest import ModelManifest
 
 
 def _rec(seed: int = 0) -> BrainRecording:
@@ -113,3 +122,116 @@ def test_task_registry_tasks_registered():
     assert "fmri-haxby-schaefer400" in ids
     assert "ieeg-graphoelements-nm000182" in ids
     assert {t.modality for t in list_tasks()} >= {"eeg", "fnirs", "fmri", "ieeg"}
+
+
+# -- LeaderboardRunner ----------------------------------------------------
+
+
+class _FakeHandle:
+    def __init__(self, emb):
+        self._emb = emb
+        self.unloaded = False
+
+    def encode(self, recording):
+        return {"output": {"embeddings": self._emb}}
+
+    def unload(self):
+        self.unloaded = True
+
+
+class _FakeRuntime:
+    def __init__(self, manifests, emb=None, fail_load=()):
+        self._manifests = manifests
+        self._emb = emb if emb is not None else np.zeros(8, dtype=np.float32)
+        self._fail_load = set(fail_load)
+        self.loaded: list[str] = []
+        self.handles: dict[str, _FakeHandle] = {}
+
+    def list_models(self):
+        return self._manifests
+
+    def load(self, model_id, device="auto"):
+        if model_id in self._fail_load:
+            raise RuntimeError("no weights")
+        self.loaded.append(model_id)
+        h = _FakeHandle(self._emb)
+        self.handles[model_id] = h
+        return h
+
+
+def _manifest(mid, modalities=("eeg",), params=1000):
+    return ModelManifest(
+        id=mid, name=mid, modalities=list(modalities), architecture={"params": params}
+    )
+
+
+def _register_synth_task(task_id="t-runner", modality="eeg", fail=False):
+    def loader():
+        if fail:
+            raise RuntimeError("dataset unavailable")
+        return _samples(n_per_class=12, n_classes=2, n_subjects=3), ["a", "b"]
+
+    register_task(
+        BenchTask(
+            id=task_id,
+            modality=modality,
+            description="synthetic runner task",
+            n_classes=2,
+            class_names=("a", "b"),
+            loader=loader,
+        )
+    )
+
+
+def test_runner_scores_models_and_ranks():
+    _register_synth_task("t-runner-ok")
+    rt = _FakeRuntime(
+        [_manifest("m1"), _manifest("m2")],
+        emb=np.tile(np.arange(8, dtype=np.float32), (1,)),
+    )
+    # give m2 a different (still constant) embedding → probe can't separate;
+    # scores still recorded, ranks produced
+    board = LeaderboardRunner(rt, tasks=["t-runner-ok"], models=["m1", "m2"]).run()
+    d = board.to_dict()
+    assert set(d["models"]) == {"m1", "m2"}
+    entry = d["models"]["m1"]["tasks"]["t-runner-ok"]
+    assert entry["error"] is None
+    assert entry["splits"]["within-subject"]["balanced_accuracy"] is not None
+    assert d["models"]["m1"]["params"] == 1000
+    assert rt.handles["m1"].unloaded
+    assert len(d["rankings"]["overall"]) == 2
+
+
+def test_runner_skips_modality_mismatch():
+    _register_synth_task("t-runner-fmri", modality="fmri")
+    rt = _FakeRuntime([_manifest("eeg-only", ("eeg",))])
+    board = LeaderboardRunner(rt, tasks=["t-runner-fmri"], models=["eeg-only"]).run()
+    entry = board.to_dict()["models"]["eeg-only"]["tasks"]["t-runner-fmri"]
+    assert "modality" in entry["error"]
+
+
+def test_runner_continues_on_load_failure():
+    _register_synth_task("t-runner-fail")
+    rt = _FakeRuntime([_manifest("bad"), _manifest("good")], fail_load={"bad"})
+    board = LeaderboardRunner(rt, tasks=["t-runner-fail"], models=["bad", "good"]).run()
+    d = board.to_dict()
+    assert "load failed" in d["models"]["bad"]["tasks"]["t-runner-fail"]["error"]
+    assert d["models"]["good"]["tasks"]["t-runner-fail"]["error"] is None
+
+
+def test_runner_tolerates_task_loader_failure():
+    _register_synth_task("t-runner-boom", fail=True)
+    _register_synth_task("t-runner-fine")
+    rt = _FakeRuntime([_manifest("m1")])
+    board = LeaderboardRunner(rt, tasks=["t-runner-boom", "t-runner-fine"], models=["m1"]).run()
+    d = board.to_dict()
+    assert "t-runner-boom" not in d["tasks"]
+    assert "t-runner-fine" in d["models"]["m1"]["tasks"]
+
+
+def test_runner_models_all_filtered_by_task_modality():
+    _register_synth_task("t-runner-eeg2")
+    rt = _FakeRuntime([_manifest("eeg-m", ("eeg",)), _manifest("fmri-m", ("fmri",))])
+    board = LeaderboardRunner(rt, tasks=["t-runner-eeg2"], models="all").run()
+    assert rt.loaded == ["eeg-m"]
+    assert "fmri-m" not in board.to_dict()["models"]

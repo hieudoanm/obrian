@@ -71,7 +71,11 @@ select = ["E", "F", "I", "UP", "B"]
 testpaths = ["tests"]
 
 [tool.coverage.run]
-omit = ["*/vendor/*", "*/models/adapters/*"]  # vendored upstream + adapters need real weights
+omit = [
+    "*/vendor/*",
+    "*/models/adapters/*",  # vendored upstream + adapters need real weights
+    "*/benchmark/tasks_*.py",  # dataset loaders need live downloads (MOABB/NEMAR/OpenNeuro)
+]
 
 [tool.coverage.report]
 fail_under = 90
