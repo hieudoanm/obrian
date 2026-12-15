@@ -97,6 +97,55 @@ jobs:
           retention-days: 30
           overwrite: true
 
+  leaderboard:
+    name: Build leaderboard JSON
+    runs-on: ubuntu-latest
+    timeout-minutes: 720
+    defaults:
+      run:
+        working-directory: packages/python
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install environment
+        run: uv sync --frozen --extra models --extra benchmark --extra hf
+
+      - name: Pull benchmarked model checkpoints
+        run: |
+          set -e
+          # Same model selection `obrian bench` uses: registry models whose
+          # modalities intersect the registered benchmark tasks.
+          MODELS=$(uv run python -c "from obrian.benchmark.tasks import ensure_tasks, list_tasks; from obrian.core.registry import Registry; ensure_tasks(); mods = {t.modality for t in list_tasks()}; print(' '.join(m.id for m in Registry().list() if set(m.modalities) & mods))")
+          echo "pulling: $MODELS"
+          for m in $MODELS; do
+            uv run obrian pull "$m" || echo "::warning::pull failed for $m"
+          done
+
+      - name: Run leaderboard benchmark
+        # moabb is provided ephemerally (--with) — it is not an obrian extra.
+        run:
+          uv run --with moabb obrian bench --device cpu --output
+          leaderboard.json
+
+      - name: Upload leaderboard
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: leaderboard-${{ github.run_id }}
+          path: packages/python/leaderboard.json
+          if-no-files-found: warn
+          retention-days: 90
+          overwrite: true
+
   models:
     name: Execute model scripts (${{ matrix.device }})
     runs-on: ubuntu-latest

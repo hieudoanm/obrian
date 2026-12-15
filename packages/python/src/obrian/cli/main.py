@@ -361,6 +361,54 @@ def run(
 
 
 @app.command()
+def bench(
+    tasks: str = typer.Option(
+        "", "--tasks", "-t", help="Comma-separated task ids (default: all registered)"
+    ),
+    models: str = typer.Option("all", "--models", "-m", help="'all' or comma-separated model ids"),
+    modalities: str = typer.Option(
+        "", "--modalities", help="Comma-separated modalities to benchmark (e.g. eeg,fmri)"
+    ),
+    device: str = typer.Option("auto", "--device", "-d", help="cpu | mps | cuda[:N] | auto"),
+    output: Path = typer.Option(
+        Path("leaderboard.json"), "--output", "-o", help="Leaderboard JSON path"
+    ),
+    json_out: bool = typer.Option(False, "--json", help="Print leaderboard JSON to stdout"),
+) -> None:
+    """Run frozen-embedding probes over benchmark tasks and write leaderboard.json."""
+    try:
+        from obrian.benchmark.bench import LeaderboardRunner
+
+        task_list = [t.strip() for t in tasks.split(",") if t.strip()] or None
+        model_list = (
+            "all"
+            if models.strip() == "all"
+            else [m.strip() for m in models.split(",") if m.strip()]
+        )
+        modality_list = [x.strip() for x in modalities.split(",") if x.strip()] or None
+        runtime = _runtime()
+        board = LeaderboardRunner(
+            runtime,
+            tasks=task_list,
+            models=model_list,
+            modalities=modality_list,
+            device=device,
+        ).run()
+    except OpenBrainError as e:
+        _fail(e)
+    except Exception as e:
+        _fail(OpenBrainError(f"Benchmark run failed: {e}"))
+    if json_out:
+        console.print_json(json.dumps(board.to_dict()))
+    else:
+        board.save(output)
+        top = board.rankings()["overall"][:10]
+        console.print(f"[green]leaderboard[/green] {len(board.models)} models -> {output}")
+        for i, row in enumerate(top, 1):
+            console.print(f"  {i:>2}. {row['model']:<28} avg-rank {row['avg_rank']:.2f}")
+
+
+@app.command()
 def serve(
     host: str = typer.Option("127.0.0.1", "--host", help="Bind address"),
     port: int = typer.Option(11435, "--port", "-p", help="Port"),

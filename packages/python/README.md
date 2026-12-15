@@ -59,6 +59,7 @@ obrian inspect <model> --runtime        # live diagnostics (loads weights, alway
 obrian run <model> -i rec.fif [options] # one-shot inference; unloads afterwards
 obrian ps [--json]                      # models held by live processes (pid-tagged)
 obrian rm <model> [-y]                  # delete model + checkpoints
+obrian bench [options]                  # frozen-embedding probe leaderboard → leaderboard.json
 obrian serve [options]                  # REST API (see below)
 ```
 
@@ -76,6 +77,14 @@ obrian run biot-six-datasets -i sub-01.edf -m eeg -d auto \
 - `-c/--channels` comma-separated subset (recordings whose channel count differs from the checkpoint)
 - `-o/--output` `.npz` export of array outputs; `--metadata` provenance JSON
 - `--task` currently only `encode`
+
+`obrian bench` runs the frozen-embedding probe benchmark (requires the `benchmark` extra plus the `moabb` package for EEG tasks):
+
+```bash
+obrian bench --modalities eeg --device cpu -o leaderboard.json
+```
+
+Each model's `encode()` embeddings are scored with a logistic-regression probe over public datasets (MOABB motor-imagery/P300 tasks), producing a versioned `leaderboard.json` (schema `obrian-leaderboard/1`) consumed by the landing `/leaderboard` page. CI runs this in `workers.yaml` and uploads the JSON as an artifact; the landing build fetches the latest artifact automatically.
 
 Exit codes and error messages come from the shared `OpenBrainError` hierarchy; `--json` gives machine-readable output on `search`, `list`, `ps`, `run`.
 

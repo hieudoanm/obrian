@@ -15,6 +15,7 @@ const LOGO =
 const NAV_LINKS = [
   { label: 'Downloads', href: '/downloads/' },
   { label: 'Models', href: '/models/' },
+  { label: 'Leaderboard', href: '/leaderboard/' },
   { label: 'Docs', href: '/docs/' },
 ];
 

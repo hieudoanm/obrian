@@ -65,6 +65,12 @@ src/
 │   │                        #   _shared.py and braindecode_base.py
 │   ├── pipeline.py          # BrainPipeline — file/recording/dataset → result
 │   ├── compare.py           # BrainComparator — factual multi-model comparison
+│   ├── benchmark/           # Benchmark Lab (latency) + leaderboard:
+│   │                        #   tasks*.py task registry (MOABB EEG loaders,
+│   │                        #   lazy deps), probe.py frozen-embedding
+│   │                        #   logistic probe, leaderboard.py ranked JSON
+│   │                        #   (schema obrian-leaderboard/1), bench.py
+│   │                        #   LeaderboardRunner behind `obrian bench`
 │   ├── sdk/client.py        # BrainClient + AsyncBrainClient over shared
 │   │                        #   _Endpoints; typed Remote* errors
 │   └── manifests/            # 90 model manifests in family subfolders — force-included in the wheel

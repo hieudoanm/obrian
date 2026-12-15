@@ -16,8 +16,10 @@ Quick start::
     results.save("benchmark.obrian")
 """
 
+from obrian.benchmark.bench import LeaderboardRunner
 from obrian.benchmark.config import BenchmarkConfig
 from obrian.benchmark.exceptions import BenchmarkCancelled, BenchmarkConfigError, BenchmarkError
+from obrian.benchmark.leaderboard import Leaderboard, ModelTaskResult
 from obrian.benchmark.measurements import (
     LatencyStats,
     MemorySample,
@@ -26,9 +28,18 @@ from obrian.benchmark.measurements import (
 )
 from obrian.benchmark.results import BenchmarkModelResult, BenchmarkResult, inspect_output
 from obrian.benchmark.runner import Benchmark
+from obrian.benchmark.tasks import BenchSample, BenchTask, ensure_tasks, get_task, list_tasks
 
 __all__ = [
     "Benchmark",
+    "BenchSample",
+    "BenchTask",
+    "Leaderboard",
+    "LeaderboardRunner",
+    "ModelTaskResult",
+    "ensure_tasks",
+    "get_task",
+    "list_tasks",
     "BenchmarkConfig",
     "BenchmarkError",
     "BenchmarkConfigError",
