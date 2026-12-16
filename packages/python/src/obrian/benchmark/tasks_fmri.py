@@ -43,9 +43,7 @@ def _haxby_samples() -> tuple[list[BenchSample], list[str]]:
     from nilearn import datasets
     from nilearn.maskers import NiftiLabelsMasker
 
-    haxby = datasets.fetch_haxby(
-        data_dir=_CACHE, subjects=list(range(12)), fetch_stimuli=False, verbose=0
-    )
+    haxby = datasets.fetch_haxby(data_dir=_CACHE, subjects=None, fetch_stimuli=False, verbose=0)
     atlas = datasets.fetch_atlas_schaefer_2018(
         n_rois=400, yeo_networks=7, resolution_mm=1, data_dir=_CACHE, verbose=0
     )
@@ -99,7 +97,7 @@ register_task(
         modality="fmri",
         description=(
             "Haxby object-viewing: 8-category decoding, Schaefer-400 parcellated "
-            "TR blocks, 12 subjects (nilearn fetch_haxby)."
+            "TR blocks, 6 subjects (nilearn fetch_haxby)."
         ),
         n_classes=8,
         class_names=(

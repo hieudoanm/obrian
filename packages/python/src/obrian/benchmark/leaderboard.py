@@ -41,6 +41,7 @@ class Leaderboard:
     obrian_version: str
     models: dict[str, dict[str, Any]] = field(default_factory=dict)
     tasks: dict[str, dict[str, Any]] = field(default_factory=dict)
+    task_errors: dict[str, str] = field(default_factory=dict)
     generated_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     def add_task(self, task_id: str, modality: str, n_samples: int, n_classes: int) -> None:
@@ -119,6 +120,7 @@ class Leaderboard:
             "obrian_version": self.obrian_version,
             "device": self.device,
             "tasks": self.tasks,
+            "task_errors": self.task_errors,
             "models": self.models,
             "rankings": self.rankings(),
         }
@@ -145,6 +147,7 @@ def merge_boards(parts: list[dict[str, Any]]) -> dict[str, Any]:
     board.generated_at = max(str(p.get("generated_at") or "") for p in parts)
     for part in parts:
         board.tasks.update(part.get("tasks") or {})
+        board.task_errors.update(part.get("task_errors") or {})
         for model_id, m in (part.get("models") or {}).items():
             entry = board.models.setdefault(
                 model_id,

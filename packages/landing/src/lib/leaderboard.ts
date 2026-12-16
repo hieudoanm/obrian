@@ -38,6 +38,8 @@ export interface LeaderboardData {
   obrian_version: string;
   device: string;
   tasks: Record<string, TaskMeta>;
+  /** Task ids whose dataset loader failed, mapped to the error message. */
+  task_errors?: Record<string, string>;
   models: Record<string, ModelEntry>;
   rankings: {
     tasks: Record<string, Record<string, number>>;

@@ -227,6 +227,8 @@ def test_runner_tolerates_task_loader_failure():
     d = board.to_dict()
     assert "t-runner-boom" not in d["tasks"]
     assert "t-runner-fine" in d["models"]["m1"]["tasks"]
+    assert "t-runner-boom" in d["task_errors"]
+    assert "dataset unavailable" in d["task_errors"]["t-runner-boom"]
 
 
 def test_runner_models_all_filtered_by_task_modality():
