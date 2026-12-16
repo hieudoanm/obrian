@@ -299,10 +299,14 @@ jobs:
       - name: Add swap (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo fallocate -l 8G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          # The image already ships an active /swapfile — only top up if total
+          # swap is below 8G, and use a distinct name to avoid ETXTBSY.
+          if [ "$(free -g | awk '/^Swap:/{print $2}')" -lt 8 ]; then
+            sudo fallocate -l 8G /swapfile-obrian
+            sudo chmod 600 /swapfile-obrian
+            sudo mkswap /swapfile-obrian
+            sudo swapon /swapfile-obrian
+          fi
           swapon --show
           free -h
 
@@ -499,10 +503,14 @@ jobs:
       - name: Add swap (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo fallocate -l 8G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          # The image already ships an active /swapfile — only top up if total
+          # swap is below 8G, and use a distinct name to avoid ETXTBSY.
+          if [ "$(free -g | awk '/^Swap:/{print $2}')" -lt 8 ]; then
+            sudo fallocate -l 8G /swapfile-obrian
+            sudo chmod 600 /swapfile-obrian
+            sudo mkswap /swapfile-obrian
+            sudo swapon /swapfile-obrian
+          fi
           swapon --show
           free -h
 
