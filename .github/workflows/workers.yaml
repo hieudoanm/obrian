@@ -294,8 +294,21 @@ jobs:
             done
           fi
           while IFS= read -r script; do
-            uv run python "$script" \
-              || { echo "::error::script failed: $script"; fail=1; }
+            if uv run python "$script"; then
+              continue
+            fi
+            # MPS can fail hard on hosted runners — OOM in one model can hang
+            # the paravirtual GPU and leave 'mps' unavailable to later
+            # processes. Retry the script once on CPU before failing the leg;
+            # the warning keeps the fallback visible.
+            if [ "$OBRIAN_DEVICE" != "cpu" ]; then
+              echo "::warning::$script failed on $OBRIAN_DEVICE; retrying on cpu"
+              if OBRIAN_DEVICE=cpu uv run python "$script"; then
+                echo "::warning::$script passed on cpu fallback"
+                continue
+              fi
+            fi
+            echo "::error::script failed: $script"; fail=1
           done < /tmp/shard-scripts.txt
           exit $fail
 
