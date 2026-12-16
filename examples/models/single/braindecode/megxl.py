@@ -46,7 +46,18 @@ runtime = BrainRuntime()
 handle = runtime.load("megxl", device=DEVICE)
 
 recording = load_recording(str(path), modality="meg")
-result = handle.encode(recording)
+try:
+    result = handle.encode(recording)
+except Exception as e:
+    # MEGXL's 306-channel transformer exceeds the MPS memory pool on hosted
+    # runners; fall back to CPU so the adapter is still verified end-to-end.
+    if DEVICE != "cpu" and "out of memory" in str(e).lower() and "mps" in str(e).lower():
+        print("::warning::megxl OOM on MPS; retrying on CPU")
+        handle.unload()
+        handle = runtime.load("megxl", device="cpu")
+        result = handle.encode(recording)
+    else:
+        raise
 
 out = result["output"]
 print("model:     ", result["model"], result["model_version"])

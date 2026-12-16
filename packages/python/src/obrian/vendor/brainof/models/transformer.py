@@ -37,6 +37,18 @@ def _apply_lora(base_out: torch.Tensor, lora: Optional[LoRALinear], lora_input: 
     return base_out + lora(lora_input)
 
 
+def _sdpa(query, key, value, attn_mask, scale, dropout_p):
+    # PyTorch <= 2.11 MPS backend returns the query/key head dim instead of the
+    # value head dim when they differ (DINT attention uses E_v = 2 * E_qk).
+    if query.device.type == "mps" and query.shape[-1] != value.shape[-1]:
+        scores = (query @ key.transpose(-2, -1)) * scale + attn_mask
+        scores = F.softmax(scores, dim=-1)
+        if dropout_p:
+            scores = F.dropout(scores, p=dropout_p)
+        return scores @ value
+    return F.scaled_dot_product_attention(query=query, key=key, value=value, attn_mask=attn_mask, scale=scale, dropout_p=dropout_p)
+
+
 class ARNESSAttention(nn.Module):
     def __init__(
             self,
@@ -148,7 +160,7 @@ class ARNESSAttention(nn.Module):
         lambda_full = lambda_value[0] - lambda_value[1] + self.lambda_init
 
         # Flash attention
-        x = F.scaled_dot_product_attention(query=q, key=k, value=v, attn_mask=attn_bias, scale=self.scale, dropout_p=(self.attn_drop if self.training else 0.0))
+        x = _sdpa(q, k, v, attn_bias, self.scale, self.attn_drop if self.training else 0.0)
         x = rearrange(x, 'b (h t) n1 n2 -> t b h n1 n2', t=2)
         valid_q = latent_masks[:, None, :, None].to(x.dtype)
         x_mean = (x[0] * valid_q).sum(dim=-2, keepdim=True) / valid_q.sum(dim=-2, keepdim=True).clamp(min=1)
@@ -415,7 +427,7 @@ class DintAttention(nn.Module):
         lambda_full = lambda_value[0] - lambda_value[1] + self.lambda_init
 
         # Flash attention
-        x = F.scaled_dot_product_attention(query=q, key=k, value=v, attn_mask=attn_bias, scale=self.scale, dropout_p=(self.attn_drop if self.training else 0.0))
+        x = _sdpa(q, k, v, attn_bias, self.scale, self.attn_drop if self.training else 0.0)
         x = rearrange(x, 'b (h t) n1 n2 -> t b h n1 n2', t=2)
         x = lambda_full * x[0].mean(dim=-2, keepdim=True) + x[0] - lambda_full * x[1]
 

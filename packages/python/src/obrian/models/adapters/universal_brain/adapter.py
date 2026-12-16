@@ -56,6 +56,7 @@ class UniversalBrainAdapter(BaseModelAdapter):
                 "Meta 'neuroai' packages (Python >= 3.12).\n"
                 f"    {install_hint('universal-brain')}"
             ) from e
+        _fix_neuraltrain_async_indices()
         return universal_brain
 
     # -- lifecycle --------------------------------------------------------
@@ -169,3 +170,57 @@ class UniversalBrainAdapter(BaseModelAdapter):
             return None
         ckpt = self._model_dir / "checkpoints" / "checkpoint"
         return ckpt if ckpt.is_dir() else None
+
+
+def _fix_neuraltrain_async_indices() -> None:
+    """Work around a neuraltrain/MPS race in patch-index host->device copies.
+
+    ``Patchifier._validated_patch_indices`` moves CPU index tensors with
+    ``non_blocking=True``; on MPS that copy is not ordered against the reads
+    that follow, so ``indices.min()/max()`` (and downstream gathers) can see
+    uninitialized memory — observed as spurious "out-of-bounds indices"
+    errors. Re-implement the method with a synchronous copy. Verified against
+    neuraltrain 0.5.0; the body mirrors upstream except ``non_blocking``.
+    """
+    try:
+        import torch
+        from neuraltrain.pretrain import patching as _patching
+        from neuraltrain.pretrain.named import BATCH
+    except ImportError:
+        return
+    if getattr(_patching.Patchifier._validated_patch_indices, "_obrian_sync_copy", False):
+        return
+
+    @torch.compiler.disable  # type: ignore[misc]
+    def _validated_patch_indices(self, data, positions, training):
+        dim_size = int(data.tensor.shape[-1])
+        indices = self.patch_indices(dim_size, positions, training).to(
+            device=data.tensor.device, dtype=torch.long
+        )
+        if indices.ndim not in (2, 3):
+            raise ValueError(
+                f"{type(self).__name__}.patch_indices must return a 2D or 3D "
+                f"tensor, got shape {tuple(indices.shape)}"
+            )
+        if indices.ndim == 3 and indices.shape[0] != data.size(BATCH):
+            raise ValueError("batched patch indices must match the data batch size")
+        if indices.numel() and indices.is_cuda:
+            # on the GPU: .item() would sync every step
+            torch._assert_async(
+                ((indices >= 0) & (indices < dim_size)).all(),
+                f"{type(self).__name__}.patch_indices returned out-of-bounds indices "
+                f"for dimension length {dim_size}",
+            )
+        elif indices.numel():
+            min_index = int(indices.min().item())
+            max_index = int(indices.max().item())
+            if min_index < 0 or max_index >= dim_size:
+                raise ValueError(
+                    f"{type(self).__name__}.patch_indices returned out-of-bounds "
+                    f"indices for dimension length {dim_size}: "
+                    f"[{min_index}, {max_index}]"
+                )
+        return indices
+
+    _validated_patch_indices._obrian_sync_copy = True  # type: ignore[attr-defined]
+    _patching.Patchifier._validated_patch_indices = _validated_patch_indices
