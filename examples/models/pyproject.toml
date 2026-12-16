@@ -5,7 +5,7 @@ description = "Runnable Jupyter notebook + script examples for OBrian — one pe
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "obrian[hf,models,braindecode,universal-brain,brainof,brainlm]",
+    "obrian[hf,models,bids,universal-brain,braindecode,brainlm,cortexmae,braingfm,brainsemantoks,fmri-lm,spera-eeg,neuralace-eeg,spotr,mendr,eeg-vjepa,neuro-gpt,neurolm,fbert,brainof,panluna,neurostorm,braindit,omnifmri,brainjepa]",
     "jupyterlab",
     "nbclient",
     "nbformat",
@@ -17,3 +17,8 @@ obrian = { path = "../../packages/python", editable = true }
 
 [tool.ruff]
 extend-exclude = ["single", "*.ipynb"]  # single/ = per-model scripts; notebooks are docs, not lint targets
+
+[tool.uv]
+# Match packages/python: torchaudio's native extension is built per torch
+# minor version — keep the matched 2.11 pair or libtorchaudio.so won't load.
+constraint-dependencies = ["torch<2.12", "torchaudio==2.11.0"]

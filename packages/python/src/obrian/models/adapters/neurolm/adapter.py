@@ -249,6 +249,10 @@ class _NeuroLMAdapter(BaseModelAdapter):
         ckpt_path = self._resolve_checkpoint()
         ckpt = torch.load(str(ckpt_path), map_location="cpu", weights_only=False)
         state = ckpt["model"] if "model" in ckpt else ckpt
+        # DDP-saved checkpoints (NeuroLM-L/XL) prefix every key with
+        # '_orig_mod.' — strip it before matching 'tokenizer.*' submodule
+        # weights, same as upstream model_neurolm.py.
+        state = {k.removeprefix("_orig_mod.").removeprefix("module."): v for k, v in state.items()}
         tok_state = {
             k.removeprefix("tokenizer."): v for k, v in state.items() if k.startswith("tokenizer.")
         }
