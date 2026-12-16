@@ -160,12 +160,17 @@ def _extract(
         sfreq = require_sfreq(data.sampling_rate, model_id=model_id)
         ct = list(data.channel_types)
         types = ct if ct and len(ct) == arr.shape[0] else None
+        positions = list(getattr(data, "channel_positions", None) or [])
+        if positions and len(positions) == arr.shape[0]:
+            locs = [np.asarray(p, dtype=np.float64) for p in positions]
         if channels is not None:
             idx = select_channels(names, channels)
             arr = arr[idx]
             names = [names[i] for i in idx]
             if types is not None:
                 types = [types[i] for i in idx]
+            if locs is not None:
+                locs = [locs[i] for i in idx]
 
     if n_chans is not None and arr.shape[0] != n_chans:
         raise ValidationError(

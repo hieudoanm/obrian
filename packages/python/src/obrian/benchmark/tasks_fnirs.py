@@ -112,6 +112,9 @@ def _nback_samples() -> tuple[list[BenchSample], list[str]]:
             raw = mne.io.read_raw_snirf(snirf, preload=True, verbose="error")
             data = raw.get_data().astype(np.float32)
             names, types = _channel_spec(raw.ch_names)
+            # MNE chs.loc carries fNIRS source/detector coords — GeoNIRS and
+            # MtReNIRS adapters require them for optode geometry.
+            positions = [[float(v) if v == v else 0.0 for v in ch["loc"]] for ch in raw.info["chs"]]
             sfreq = float(raw.info["sfreq"])
             n_times = data.shape[1]
             for onset, tt in events:
@@ -128,6 +131,7 @@ def _nback_samples() -> tuple[list[BenchSample], list[str]]:
                             sampling_rate=sfreq,
                             channel_names=names,
                             channel_types=types,
+                            channel_positions=positions,
                             metadata={
                                 "bench_task": "fnirs-nback-ds007554",
                                 "subject": subj,

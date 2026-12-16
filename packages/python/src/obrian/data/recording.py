@@ -62,6 +62,10 @@ class BrainRecording(BaseModel):
     # heterogeneous recordings (e.g. mixed fNIRS HbO/HbR + EEG); `units` is
     # only the scalar summary and is None when channels disagree.
     channel_units: list[str] = Field(default_factory=list)
+    # Per-channel position vectors aligned with channel_names — the MNE
+    # ``chs[].loc`` layout (fNIRS source/detector coords, EEG electrode pos).
+    # Required by adapters that consume geometry (GeoNIRS, MtReNIRS).
+    channel_positions: list[list[float]] = Field(default_factory=list)
     units: str | None = None
     source_path: Path | None = None
     source_format: str | None = None
@@ -86,6 +90,7 @@ class BrainRecording(BaseModel):
         channel_names: list[str] | None = None,
         channel_types: list[str] | None = None,
         channel_units: list[str] | None = None,
+        channel_positions: list[list[float]] | None = None,
         units: str | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> BrainRecording:
@@ -124,6 +129,11 @@ class BrainRecording(BaseModel):
             raise RecordingValidationError(
                 f"channel_units has {len(chan_units)} entries but the array has {n_ch} channels."
             )
+        positions = [list(map(float, p)) for p in channel_positions] if channel_positions else []
+        if positions and len(positions) != n_ch:
+            raise RecordingValidationError(
+                f"channel_positions has {len(positions)} entries but the array has {n_ch} channels."
+            )
         meta = {"shape": list(data.shape), "dtype": str(data.dtype), **(metadata or {})}
         return cls(
             data=data,
@@ -132,6 +142,7 @@ class BrainRecording(BaseModel):
             channel_names=names,
             channel_types=types,
             channel_units=chan_units,
+            channel_positions=positions,
             units=units,
             source_format="numpy",
             metadata=meta,
@@ -169,6 +180,7 @@ class BrainRecording(BaseModel):
         cls._check_modality(modality)
         data = raw.get_data(picks=picks)
         ch_units = _pick_channel_units(ch_types)
+        ch_positions = [[float(v) for v in raw.info["chs"][i]["loc"]] for i in picks]
         fnames = [f for f in (getattr(raw, "filenames", None) or []) if f]
         return cls(
             data=data,
@@ -177,6 +189,7 @@ class BrainRecording(BaseModel):
             channel_names=ch_names,
             channel_types=ch_types,
             channel_units=ch_units,
+            channel_positions=ch_positions,
             units=_pick_units(ch_units),
             source_path=Path(fnames[0]) if fnames else None,
             source_format="mne",
@@ -265,6 +278,7 @@ class BrainRecording(BaseModel):
         for field_name, values in (
             ("channel_types", self.channel_types),
             ("channel_units", self.channel_units),
+            ("channel_positions", self.channel_positions),
         ):
             if values and n_ch is not None and len(values) != n_ch:
                 raise RecordingValidationError(
@@ -322,6 +336,7 @@ class BrainRecording(BaseModel):
         for field_name, values in (
             ("channel_types", self.channel_types),
             ("channel_units", self.channel_units),
+            ("channel_positions", self.channel_positions),
         ):
             if values and n_ch is not None and len(values) != n_ch:
                 add(
