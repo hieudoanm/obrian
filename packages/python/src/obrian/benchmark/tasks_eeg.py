@@ -90,6 +90,34 @@ def _bnci2014001_p300() -> tuple[list[BenchSample], list[str]]:
     return _samples_from_moabb("P300", "BNCI2014_009")
 
 
+def _kaya2018_mi() -> tuple[list[BenchSample], list[str]]:
+    return _samples_from_moabb("MotorImagery", "Kaya2018")
+
+
+def _grossewentrup2009_mi() -> tuple[list[BenchSample], list[str]]:
+    return _samples_from_moabb("MotorImagery", "GrosseWentrup2009")
+
+
+def _weibo2014_mi() -> tuple[list[BenchSample], list[str]]:
+    return _samples_from_moabb("MotorImagery", "Weibo2014")
+
+
+def _zhou2020_mi() -> tuple[list[BenchSample], list[str]]:
+    return _samples_from_moabb("MotorImagery", "Zhou2020")
+
+
+def _epflp300() -> tuple[list[BenchSample], list[str]]:
+    return _samples_from_moabb("P300", "EPFLP300")
+
+
+def _nakanishi2015_ssvep() -> tuple[list[BenchSample], list[str]]:
+    return _samples_from_moabb("SSVEP", "Nakanishi2015")
+
+
+def _wang2016_ssvep() -> tuple[list[BenchSample], list[str]]:
+    return _samples_from_moabb("SSVEP", "Wang2016")
+
+
 register_task(
     BenchTask(
         id="eeg-bnci2014-001-mi",
@@ -131,5 +159,82 @@ register_task(
         n_classes=2,
         class_names=("non_target", "target"),
         loader=_bnci2014001_p300,
+    )
+)
+
+register_task(
+    BenchTask(
+        id="eeg-kaya2018-mi",
+        modality="eeg",
+        description="Kaya2018: 3-class motor imagery (left/right/rest), 19 channels, 7 subjects.",
+        n_classes=3,
+        class_names=("left_hand", "right_hand", "rest"),
+        loader=_kaya2018_mi,
+    )
+)
+
+register_task(
+    BenchTask(
+        id="eeg-grossewentrup2009-mi",
+        modality="eeg",
+        description="GrosseWentrup2009 (Munich): 2-class motor imagery, 128 channels, 10 subjects.",
+        n_classes=2,
+        class_names=("left_hand", "right_hand"),
+        loader=_grossewentrup2009_mi,
+    )
+)
+
+register_task(
+    BenchTask(
+        id="eeg-weibo2014-mi",
+        modality="eeg",
+        description="Weibo2014: 7-class motor imagery, 60 channels, 10 subjects.",
+        n_classes=7,
+        class_names=tuple(f"class_{i}" for i in range(7)),
+        loader=_weibo2014_mi,
+    )
+)
+
+register_task(
+    BenchTask(
+        id="eeg-zhou2020-mi",
+        modality="eeg",
+        description="Zhou2020: 4-class motor imagery, 26 channels, 20 subjects, 7 sessions.",
+        n_classes=4,
+        class_names=tuple(f"class_{i}" for i in range(4)),
+        loader=_zhou2020_mi,
+    )
+)
+
+register_task(
+    BenchTask(
+        id="eeg-epflp300",
+        modality="eeg",
+        description="EPFLP300 (Hoffmann 2008): P300 oddball, 32 channels, 8 subjects.",
+        n_classes=2,
+        class_names=("non_target", "target"),
+        loader=_epflp300,
+    )
+)
+
+register_task(
+    BenchTask(
+        id="eeg-nakanishi2015-ssvep",
+        modality="eeg",
+        description="Nakanishi2015: 12-class SSVEP, 8 channels, 9 subjects.",
+        n_classes=12,
+        class_names=tuple(f"freq_{i}" for i in range(12)),
+        loader=_nakanishi2015_ssvep,
+    )
+)
+
+register_task(
+    BenchTask(
+        id="eeg-wang2016-ssvep",
+        modality="eeg",
+        description="Wang2016: 40-class SSVEP, 64 channels, 34 subjects.",
+        n_classes=40,
+        class_names=tuple(f"freq_{i}" for i in range(40)),
+        loader=_wang2016_ssvep,
     )
 )

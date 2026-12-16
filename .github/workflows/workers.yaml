@@ -247,6 +247,436 @@ jobs:
               ns: 10,
             }
           - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-kaya2018-mi,
+              mod: EEG,
+              short: kaya2018-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-grossewentrup2009-mi,
+              mod: EEG,
+              short: grossewentrup2009-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-weibo2014-mi,
+              mod: EEG,
+              short: weibo2014-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2020-mi,
+              mod: EEG,
+              short: zhou2020-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 0, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 1, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 2, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 3, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 4, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 5, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 6, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 7, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 8, ns: 10 }
+          - { leg: eeg-epflp300, mod: EEG, short: epflp300, ms: 9, ns: 10 }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-nakanishi2015-ssvep,
+              mod: EEG,
+              short: nakanishi2015-ssvep,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-wang2016-ssvep,
+              mod: EEG,
+              short: wang2016-ssvep,
+              ms: 9,
+              ns: 10,
+            }
+          - {
               leg: meg-somatomotor-ds006035,
               mod: MEG,
               short: somatomotor-ds006035,
