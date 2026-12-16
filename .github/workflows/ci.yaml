@@ -152,15 +152,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set +e
-          RUN_ID=$(gh api "repos/${{ github.repository }}/actions/workflows/workers.yaml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty' 2>/dev/null)
-          if [ -n "$RUN_ID" ]; then
-            gh run download "$RUN_ID" --repo "${{ github.repository }}" \
-              -n "leaderboard-$RUN_ID" -D /tmp/leaderboard 2>/dev/null
-          fi
-          if [ -f /tmp/leaderboard/leaderboard.json ]; then
-            cp /tmp/leaderboard/leaderboard.json packages/landing/src/data/leaderboard.json
-            echo "leaderboard.json updated from workers run $RUN_ID"
-          else
+          # Try recent *completed* workers runs (not just successful ones — a
+          # run with some failed legs can still produce a valid merged board)
+          # until one yields the leaderboard artifact.
+          for RUN_ID in $(gh api "repos/${{ github.repository }}/actions/workflows/workers.yaml/runs?status=completed&per_page=5" --jq '.workflow_runs[].id' 2>/dev/null); do
+            if gh run download "$RUN_ID" --repo "${{ github.repository }}" \
+              -n "leaderboard-$RUN_ID" -D /tmp/leaderboard 2>/dev/null \
+              && [ -f /tmp/leaderboard/leaderboard.json ]; then
+              cp /tmp/leaderboard/leaderboard.json packages/landing/src/data/leaderboard.json
+              echo "leaderboard.json updated from workers run $RUN_ID"
+              break
+            fi
+            rm -rf /tmp/leaderboard
+          done
+          if [ ! -f /tmp/leaderboard/leaderboard.json ]; then
             echo "no leaderboard artifact found — using committed seed"
           fi
 
