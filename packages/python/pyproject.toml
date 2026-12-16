@@ -89,4 +89,4 @@ dev = [
 [tool.uv]
 # torchaudio's native extension is built per torch minor version; keep torch on
 # the 2.11 line so torchaudio 2.11.x (latest) stays ABI-compatible.
-constraint-dependencies = ["torch<2.12"]
+constraint-dependencies = ["torch<2.12", "torchaudio==2.11.0"]
