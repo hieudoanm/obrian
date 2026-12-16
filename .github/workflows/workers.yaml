@@ -12,13 +12,23 @@ on:
 
 jobs:
   leaderboard:
-    name: Build leaderboard (${{ matrix.modality }})
+    # One leg per benchmark task — the EEG modality alone exceeds the
+    # 6 h hosted-runner cap when run as a single job.
+    name: Build leaderboard (${{ matrix.leg }})
     runs-on: ubuntu-latest
-    timeout-minutes: 720
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
-        modality: [eeg, meg, ieeg, fnirs, fmri]
+        leg:
+          - eeg-bnci2014-001-mi
+          - eeg-zhou2016-mi
+          - eeg-alex-mi
+          - eeg-bnci2014-009-p300
+          - meg-somatomotor-ds006035
+          - ieeg-graphoelements-nm000182
+          - fnirs-nback-ds007554
+          - fmri-haxby-schaefer400
     defaults:
       run:
         working-directory: packages/python
@@ -66,7 +76,7 @@ jobs:
           set -e
           # Same model selection `obrian bench` uses: registry models whose
           # modalities intersect the registered benchmark tasks.
-          MODELS=$(uv run python -c "from obrian.benchmark.tasks import ensure_tasks, list_tasks; from obrian.core.registry import Registry; ensure_tasks(); mods = {t.modality for t in list_tasks('${{ matrix.modality }}')}; print(' '.join(m.id for m in Registry().list() if set(m.modalities) & mods))")
+          MODELS=$(uv run python -c "from obrian.benchmark.tasks import ensure_tasks, get_task; from obrian.core.registry import Registry; ensure_tasks(); t = get_task('${{ matrix.leg }}'); print(' '.join(m.id for m in Registry().list() if t.modality in m.modalities))")
           echo "pulling: $MODELS"
           for m in $MODELS; do
             uv run obrian pull "$m" || echo "::warning::pull failed for $m"
@@ -76,9 +86,8 @@ jobs:
         # moabb/nilearn are provided ephemerally (--with) — they are not
         # obrian extras. mne comes from the `models` extra.
         run:
-          uv run --with "moabb,nilearn" obrian bench --device cpu --modalities
-          "${{ matrix.modality }}" --output "leaderboard-${{ matrix.modality
-          }}.json"
+          uv run --with "moabb,nilearn" obrian bench --device cpu --tasks "${{
+          matrix.leg }}" --output "leaderboard-${{ matrix.leg }}.json"
 
       - name: Verify leaderboard output
         # Fail loudly instead of shipping an empty/degenerate board: every
@@ -87,7 +96,7 @@ jobs:
         run: |
           uv run python - <<'EOF'
           import json, sys
-          path = "leaderboard-${{ matrix.modality }}.json"
+          path = "leaderboard-${{ matrix.leg }}.json"
           d = json.load(open(path))
           tasks = d.get("tasks") or {}
           task_errors = d.get("task_errors") or {}
@@ -111,8 +120,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: leaderboard-part-${{ matrix.modality }}-${{ github.run_id }}
-          path: packages/python/leaderboard-${{ matrix.modality }}.json
+          name: leaderboard-part-${{ matrix.leg }}-${{ github.run_id }}
+          path: packages/python/leaderboard-${{ matrix.leg }}.json
           if-no-files-found: warn
           retention-days: 90
           overwrite: true
@@ -169,18 +178,22 @@ jobs:
           overwrite: true
 
   models:
-    name: Execute model scripts (${{ matrix.device }})
+    # device × shard: 90 checkpoints + scripts exceed what one runner can
+    # hold; each shard pulls only the checkpoints its scripts need.
+    name: Execute model scripts (${{ matrix.device }} shard ${{ matrix.shard }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            device: cpu
+          - { os: ubuntu-latest, device: cpu, shard: 0 }
+          - { os: ubuntu-latest, device: cpu, shard: 1 }
+          - { os: ubuntu-latest, device: cpu, shard: 2 }
           # macOS runners are Apple Silicon → MPS, not CUDA (no NVIDIA GPU).
-          - os: macos-latest
-            device: mps
+          - { os: macos-latest, device: mps, shard: 0 }
+          - { os: macos-latest, device: mps, shard: 1 }
+          - { os: macos-latest, device: mps, shard: 2 }
     env:
       OBRIAN_DEVICE: ${{ matrix.device }}
     defaults:
@@ -228,42 +241,61 @@ jobs:
           uv run python -m ipykernel install --user --name obr-examples
           --display-name "OBrian Examples"
 
-      - name: Pull all model checkpoints
+      - name: Select shard scripts
+        id: shard
         run: |
           set -e
-          MODELS=$(uv run python -c \
-            "from obrian.core.registry import Registry; print(' '.join(m.id for m in Registry().list()))")
-          echo "pulling: $MODELS"
-          # Tolerate individual pull failures — the matching notebook will
+          SHARD=${{ matrix.shard }}
+          i=0
+          : > /tmp/shard-scripts.txt
+          while IFS= read -r s; do
+            if [ $((i % 3)) -eq "$SHARD" ]; then echo "$s" >> /tmp/shard-scripts.txt; fi
+            i=$((i + 1))
+          done < <(find single -name '*.py' | sort)
+          echo "shard $SHARD scripts:"; cat /tmp/shard-scripts.txt
+          MODELS=$(sed 's|.*/||; s|\.py$||' /tmp/shard-scripts.txt | tr '\n' ' ')
+          # Top-level notebooks run on shard 0 only; their models must be pulled too.
+          if [ "$SHARD" = "0" ]; then
+            MODELS="$MODELS biot-six-datasets brainomni-base universal-brain-base universal-brain-small"
+          fi
+          echo "models=$MODELS" >> "$GITHUB_OUTPUT"
+
+      - name: Pull shard model checkpoints
+        run: |
+          set -e
+          echo "pulling: ${{ steps.shard.outputs.models }}"
+          # Tolerate individual pull failures — the matching script will
           # report the error itself instead of aborting the whole job here.
-          for m in $MODELS; do
+          for m in ${{ steps.shard.outputs.models }}; do
             uv run obrian pull "$m" || echo "::warning::pull failed for $m"
           done
 
       - name: Execute notebooks and model scripts
         run: |
           set -e
-          # Top-level notebooks stay as nbconvert executions; per-model
-          # coverage runs the .py scripts under single/ so failures surface
-          # as plain tracebacks on $OBRIAN_DEVICE. Each script runs
-          # independently — one failure doesn't block the others; report
-          # every failure at the end.
+          # Top-level notebooks stay as nbconvert executions (shard 0 only);
+          # per-model coverage runs this shard's .py scripts under single/
+          # so failures surface as plain tracebacks on $OBRIAN_DEVICE.
+          # Each script runs independently — one failure doesn't block the
+          # others; report every failure at the end.
           fail=0
-          for nb in all.ipynb sdk-tour.ipynb; do
-            uv run jupyter nbconvert --to notebook --execute --inplace "$nb" \
-              || { echo "::error::notebook failed: $nb"; fail=1; }
-          done
+          if [ "${{ matrix.shard }}" = "0" ]; then
+            for nb in all.ipynb sdk-tour.ipynb; do
+              uv run jupyter nbconvert --to notebook --execute --inplace "$nb" \
+                || { echo "::error::notebook failed: $nb"; fail=1; }
+            done
+          fi
           while IFS= read -r script; do
             uv run python "$script" \
               || { echo "::error::script failed: $script"; fail=1; }
-          done < <(find single -name '*.py' | sort)
+          done < /tmp/shard-scripts.txt
           exit $fail
 
       - name: Upload notebook outputs
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: model-outputs-${{ matrix.device }}
+          name: model-outputs-${{ matrix.device }}-shard${{ matrix.shard }}
           path: |
             examples/models/all.ipynb
             examples/models/sdk-tour.ipynb
