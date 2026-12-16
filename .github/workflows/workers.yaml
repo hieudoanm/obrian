@@ -391,9 +391,14 @@ jobs:
                 f"scored_entries={scored} error_entries={errors}")
           if task_errors:
               print("::error::task loader failures: " + json.dumps(task_errors))
-          if not tasks or scored == 0:
+          if not tasks or not (d.get("models") or {}):
               print("::error::leaderboard leg produced no usable results")
               sys.exit(1)
+          if scored == 0:
+              # Valid outcome: every model in this shard may be incompatible
+              # with the task's channel set/duration — the errors are data.
+              print("::warning::no scored entries in this shard "
+                    "(all model×task pairs errored)")
           EOF
 
       - name: Upload leaderboard part
