@@ -143,7 +143,7 @@ jobs:
         # universal-brain, brainof, ...) at load time.
         run: uv sync --frozen --all-extras
 
-      - name: Pull benchmarked model checkpoints
+      - name: Select benchmarked models
         id: models
         run: |
           set -e
@@ -162,6 +162,10 @@ jobs:
           print(f"models={' '.join(sel)}")
           print(f"bench_models={','.join(sel)}")
           EOF
+
+      - name: Pull benchmarked model checkpoints
+        run: |
+          set -e
           MODELS="${{ steps.models.outputs.models }}"
           echo "pulling: $MODELS"
           for m in $MODELS; do
