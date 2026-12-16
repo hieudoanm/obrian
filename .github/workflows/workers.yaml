@@ -14,29 +14,93 @@ jobs:
   leaderboard:
     # One leg per benchmark task — the EEG modality alone exceeds the
     # 6 h hosted-runner cap when run as a single job.
-    name: Build leaderboard (${{ matrix.mod }}) (${{ matrix.short }})
+    name:
+      Build leaderboard (${{ matrix.mod }}) (${{ matrix.short }})${{ matrix.ns >
+      1 && format(' m{0}', matrix.ms) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { leg: eeg-bnci2014-001-mi, mod: EEG, short: bnci2014-001-mi }
-          - { leg: eeg-zhou2016-mi, mod: EEG, short: zhou2016-mi }
-          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi }
-          - { leg: eeg-bnci2014-009-p300, mod: EEG, short: bnci2014-009-p300 }
+          # EEG legs shard models 3 ways: ~57 EEG checkpoints exceed the
+          # runner's free disk in a single leg. bench-merge unions the parts.
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 0,
+              ns: 3,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 1,
+              ns: 3,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 2,
+              ns: 3,
+            }
+          - { leg: eeg-zhou2016-mi, mod: EEG, short: zhou2016-mi, ms: 0, ns: 3 }
+          - { leg: eeg-zhou2016-mi, mod: EEG, short: zhou2016-mi, ms: 1, ns: 3 }
+          - { leg: eeg-zhou2016-mi, mod: EEG, short: zhou2016-mi, ms: 2, ns: 3 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 0, ns: 3 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 1, ns: 3 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 2, ns: 3 }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 0,
+              ns: 3,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 1,
+              ns: 3,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 2,
+              ns: 3,
+            }
           - {
               leg: meg-somatomotor-ds006035,
               mod: MEG,
               short: somatomotor-ds006035,
+              ms: 0,
+              ns: 1,
             }
           - {
               leg: ieeg-graphoelements-nm000182,
               mod: iEEG,
               short: graphoelements-nm000182,
+              ms: 0,
+              ns: 1,
             }
-          - { leg: fnirs-nback-ds007554, mod: fNIRS, short: nback-ds007554 }
-          - { leg: fmri-haxby-schaefer400, mod: fMRI, short: haxby-schaefer400 }
+          - {
+              leg: fnirs-nback-ds007554,
+              mod: fNIRS,
+              short: nback-ds007554,
+              ms: 0,
+              ns: 1,
+            }
+          - {
+              leg: fmri-haxby-schaefer400,
+              mod: fMRI,
+              short: haxby-schaefer400,
+              ms: 0,
+              ns: 1,
+            }
     defaults:
       run:
         working-directory: packages/python
@@ -80,11 +144,25 @@ jobs:
         run: uv sync --frozen --all-extras
 
       - name: Pull benchmarked model checkpoints
+        id: models
         run: |
           set -e
           # Same model selection `obrian bench` uses: registry models whose
-          # modalities intersect the registered benchmark tasks.
-          MODELS=$(uv run python -c "from obrian.benchmark.tasks import ensure_tasks, get_task; from obrian.core.registry import Registry; ensure_tasks(); t = get_task('${{ matrix.leg }}'); print(' '.join(m.id for m in Registry().list() if t.modality in m.modalities))")
+          # modalities intersect the registered benchmark tasks, then every
+          # ns-th model for this leg's shard (ns=1 keeps the full list).
+          uv run python - <<'EOF' >> "$GITHUB_OUTPUT"
+          from obrian.benchmark.tasks import ensure_tasks, get_task
+          from obrian.core.registry import Registry
+
+          ensure_tasks()
+          t = get_task("${{ matrix.leg }}")
+          ids = [m.id for m in Registry().list() if t.modality in m.modalities]
+          ms, ns = ${{ matrix.ms }}, ${{ matrix.ns }}
+          sel = [m for i, m in enumerate(ids) if ns == 1 or i % ns == ms]
+          print(f"models={' '.join(sel)}")
+          print(f"bench_models={','.join(sel)}")
+          EOF
+          MODELS="${{ steps.models.outputs.models }}"
           echo "pulling: $MODELS"
           for m in $MODELS; do
             uv run obrian pull "$m" || echo "::warning::pull failed for $m"
@@ -95,7 +173,8 @@ jobs:
         # obrian extras. mne comes from the `models` extra.
         run:
           uv run --with "moabb,nilearn" obrian bench --device cpu --tasks "${{
-          matrix.leg }}" --output "leaderboard-${{ matrix.leg }}.json"
+          matrix.leg }}" --models "${{ steps.models.outputs.bench_models }}"
+          --output "leaderboard-${{ matrix.leg }}.json"
 
       - name: Verify leaderboard output
         # Fail loudly instead of shipping an empty/degenerate board: every
@@ -128,7 +207,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: leaderboard-part-${{ matrix.leg }}-${{ github.run_id }}
+          name:
+            leaderboard-part-${{ matrix.leg }}${{ matrix.ns > 1 &&
+            format('-m{0}', matrix.ms) || '' }}-${{ github.run_id }}
           path: packages/python/leaderboard-${{ matrix.leg }}.json
           if-no-files-found: warn
           retention-days: 90
