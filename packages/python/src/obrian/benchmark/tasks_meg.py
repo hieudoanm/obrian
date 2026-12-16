@@ -102,6 +102,11 @@ def _somatomotor_samples() -> tuple[list[BenchSample], list[str]]:
                         subject=subj,
                     )
                 )
+    if not samples:
+        raise RuntimeError(
+            "meg-somatomotor-ds006035 produced no samples — dataset layout "
+            "or downloads may have changed"
+        )
     return samples, list(_CLASSES)
 
 

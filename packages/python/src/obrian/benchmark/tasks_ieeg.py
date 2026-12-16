@@ -131,6 +131,11 @@ def _graphoelement_samples() -> tuple[list[BenchSample], list[str]]:
                         subject=subj,
                     )
                 )
+    if not samples:
+        raise RuntimeError(
+            "ieeg-graphoelements-nm000182 produced no samples — dataset "
+            "layout or downloads may have changed"
+        )
     return samples, list(_CORE_CLASSES)
 
 

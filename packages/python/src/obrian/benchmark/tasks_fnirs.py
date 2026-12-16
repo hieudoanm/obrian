@@ -97,7 +97,7 @@ def _nback_samples() -> tuple[list[BenchSample], list[str]]:
     cache = _cache_dir()
     for subj in _subjects():
         for ses in _SESSIONS:
-            rel_dir = f"{_DS}/{subj}/{ses}/nirs"
+            rel_dir = f"{subj}/{ses}/nirs"  # _S3 already ends with /ds007554
             prefix = f"{subj}_{ses}_task-nback"
             try:
                 snirf = _download(f"{rel_dir}/{prefix}_nirs.snirf", cache / subj / ses)
@@ -136,6 +136,11 @@ def _nback_samples() -> tuple[list[BenchSample], list[str]]:
                         subject=subj,
                     )
                 )
+    if not samples:
+        raise RuntimeError(
+            "fnirs-nback-ds007554 produced no samples — dataset layout or "
+            "downloads may have changed"
+        )
     return samples, ["non_target", "target"]
 
 
