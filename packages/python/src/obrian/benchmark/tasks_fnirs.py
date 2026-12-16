@@ -6,7 +6,7 @@ BIDS on the public OpenNeuro S3 bucket; files are downloaded once into
 
 Task: ``fnirs-nback-ds007554`` — 2-class target vs non-target letter
 detection. Each stimulus event (``target``/``trigger`` in events.tsv) yields
-one 10 s epoch; hemodynamic responses overlap across the ~1.5 s ISI, which
+one 35 s epoch (GeoNIRS needs >=30 s); hemodynamic responses overlap across the ~1.5 s ISI, which
 is inherent to the paradigm and handled by the grouped probe splits.
 """
 
@@ -23,7 +23,9 @@ from obrian.data.recording import BrainRecording
 
 _DS = "ds007554"
 _S3 = f"https://s3.amazonaws.com/openneuro.org/{_DS}"
-_EPOCH_SECONDS = 10.0
+# 35 s epochs: the strictest fNIRS adapters (GeoNIRS) need >= 30 s of audio
+# after resampling to 5 Hz; shorter windows would fail every model.
+_EPOCH_SECONDS = 35.0
 _SESSIONS = ("ses-01",)  # one session per subject keeps runtime bounded
 _MIN_SAMPLES_PER_CLASS = 20
 
@@ -114,9 +116,9 @@ def _nback_samples() -> tuple[list[BenchSample], list[str]]:
             n_times = data.shape[1]
             for onset, tt in events:
                 i0 = int(round(onset * sfreq))
-                i1 = min(n_times, i0 + int(_EPOCH_SECONDS * sfreq))
-                if i1 - i0 < int(5 * sfreq):
-                    continue
+                i1 = i0 + int(_EPOCH_SECONDS * sfreq)
+                if i1 > n_times:
+                    continue  # truncated tail epoch — keep all samples uniform
                 epoch = data[:, i0:i1]
                 samples.append(
                     BenchSample(
@@ -150,7 +152,7 @@ register_task(
         modality="fnirs",
         description=(
             "OpenNeuro ds007554 N-back: target vs non-target letter detection, "
-            "30 subjects × 3 sessions, 10 s epochs per stimulus event."
+            "30 subjects × 3 sessions, 35 s epochs per stimulus event."
         ),
         n_classes=2,
         class_names=("non_target", "target"),
