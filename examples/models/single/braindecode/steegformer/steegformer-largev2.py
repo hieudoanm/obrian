@@ -46,7 +46,18 @@ runtime = BrainRuntime()
 handle = runtime.load("steegformer-largev2", device=DEVICE)
 
 recording = load_recording(str(path), modality="eeg")
-result = handle.encode(recording, channels=['Fp1', 'Fp2', 'F7', 'F3', 'Fz', 'F4', 'F8', 'FT9', 'FC5', 'FC1', 'FC2', 'FC6', 'FT10', 'T7', 'C3', 'Cz', 'C4', 'T8', 'TP9', 'TP10', 'P7', 'P8'])
+try:
+    result = handle.encode(recording, channels=['Fp1', 'Fp2', 'F7', 'F3', 'Fz', 'F4', 'F8', 'FT9', 'FC5', 'FC1', 'FC2', 'FC6', 'FT10', 'T7', 'C3', 'Cz', 'C4', 'T8', 'TP9', 'TP10', 'P7', 'P8'])
+except Exception as e:
+    # Large-v2 exceeds the MPS memory pool on hosted runners; fall back to
+    # CPU so the adapter is still verified end-to-end.
+    if DEVICE != "cpu" and "out of memory" in str(e).lower() and "mps" in str(e).lower():
+        print("::warning::steegformer-largev2 OOM on MPS; retrying on CPU")
+        handle.unload()
+        handle = runtime.load("steegformer-largev2", device="cpu")
+        result = handle.encode(recording, channels=['Fp1', 'Fp2', 'F7', 'F3', 'Fz', 'F4', 'F8', 'FT9', 'FC5', 'FC1', 'FC2', 'FC6', 'FT10', 'T7', 'C3', 'Cz', 'C4', 'T8', 'TP9', 'TP10', 'P7', 'P8'])
+    else:
+        raise
 
 out = result["output"]
 print("model:     ", result["model"], result["model_version"])

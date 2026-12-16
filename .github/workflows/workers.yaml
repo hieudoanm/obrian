@@ -14,21 +14,29 @@ jobs:
   leaderboard:
     # One leg per benchmark task — the EEG modality alone exceeds the
     # 6 h hosted-runner cap when run as a single job.
-    name: Build leaderboard (${{ matrix.leg }})
+    name: Build leaderboard (${{ matrix.mod }}) (${{ matrix.short }})
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
-        leg:
-          - eeg-bnci2014-001-mi
-          - eeg-zhou2016-mi
-          - eeg-alex-mi
-          - eeg-bnci2014-009-p300
-          - meg-somatomotor-ds006035
-          - ieeg-graphoelements-nm000182
-          - fnirs-nback-ds007554
-          - fmri-haxby-schaefer400
+        include:
+          - { leg: eeg-bnci2014-001-mi, mod: EEG, short: bnci2014-001-mi }
+          - { leg: eeg-zhou2016-mi, mod: EEG, short: zhou2016-mi }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi }
+          - { leg: eeg-bnci2014-009-p300, mod: EEG, short: bnci2014-009-p300 }
+          - {
+              leg: meg-somatomotor-ds006035,
+              mod: MEG,
+              short: somatomotor-ds006035,
+            }
+          - {
+              leg: ieeg-graphoelements-nm000182,
+              mod: iEEG,
+              short: graphoelements-nm000182,
+            }
+          - { leg: fnirs-nback-ds007554, mod: fNIRS, short: nback-ds007554 }
+          - { leg: fmri-haxby-schaefer400, mod: fMRI, short: haxby-schaefer400 }
     defaults:
       run:
         working-directory: packages/python
