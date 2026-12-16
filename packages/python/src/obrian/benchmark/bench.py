@@ -27,6 +27,23 @@ if TYPE_CHECKING:
     from obrian.core.runtime import BrainRuntime
 
 
+def _exc_text(exc: BaseException) -> str:
+    """Format an exception including its __cause__/__context__ chain.
+
+    Libraries like torchaudio wrap the real ``OSError`` from ``dlopen`` in a
+    generic ``RuntimeError``; without the chain the underlying missing shared
+    library is invisible in leaderboard JSON.
+    """
+    parts = [f"{type(exc).__name__}: {exc}"]
+    seen: set[int] = set()
+    cur = exc.__cause__ or exc.__context__
+    while cur is not None and id(cur) not in seen and len(parts) < 6:
+        seen.add(id(cur))
+        parts.append(f"caused by {type(cur).__name__}: {cur}")
+        cur = cur.__cause__ or cur.__context__
+    return " | ".join(parts)
+
+
 class LeaderboardRunner:
     """Runs frozen-embedding probes for models × tasks and aggregates ranks."""
 
@@ -85,7 +102,7 @@ class LeaderboardRunner:
             try:
                 task_data[tid] = self._load_task(tid)
             except Exception as e:
-                task_errors[tid] = f"{type(e).__name__}: {e}"
+                task_errors[tid] = _exc_text(e)
                 print(f"[bench] task '{tid}' failed to load: {task_errors[tid]}")
         board.task_errors = task_errors
         self.task_ids = list(task_data)
@@ -107,7 +124,11 @@ class LeaderboardRunner:
                     board.add_model_result(
                         model_id,
                         tid,
-                        ModelTaskResult(task_id=tid, modality="", error=f"load failed: {e}"),
+                        ModelTaskResult(
+                            task_id=tid,
+                            modality="",
+                            error=f"load failed: {_exc_text(e)}",
+                        ),
                         params=params,
                     )
                 if not self.continue_on_error:
@@ -151,7 +172,7 @@ class LeaderboardRunner:
                             ModelTaskResult(
                                 task_id=tid,
                                 modality=td.task.modality,
-                                error=f"{type(e).__name__}: {e}",
+                                error=_exc_text(e),
                                 n_samples=len(td.samples),
                             ),
                             params=params,
