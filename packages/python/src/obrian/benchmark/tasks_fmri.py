@@ -8,13 +8,16 @@ atlas (~250 MB) is fetched once for parcellation.
 Task: ``fmri-haxby-schaefer400`` — 8-class object/category decoding
 (bottle/cat/chair/face/house/scissors/scrambledpix/shoe; ``rest`` blocks
 dropped).
-Each contiguous block of same-label TRs (TR = 2.5 s) is one sample:
+Each sliding window of ``_WINDOW_TRS`` TRs (TR = 2.5 s) is one sample:
 parcellated mean timeseries over Schaefer-400 ROIs, matching the
-representation CortexMAE consumes.
+representation CortexMAE consumes. Windows are labelled by majority
+non-rest class — fMRI adapters require >= 16 timepoints, which raw
+~9-TR stimulus blocks cannot provide.
 """
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +27,9 @@ from obrian.data.recording import BrainRecording
 
 _CACHE = Path.home() / "nilearn_data"
 _DROP_LABELS = {"rest"}
-_MIN_BLOCK_TRS = 3
+_WINDOW_TRS = 20
+_STRIDE_TRS = 10
+_MIN_MAJORITY = 8  # window must have >= 8 TRs of the majority class
 
 
 def _require_nilearn():
@@ -62,31 +67,30 @@ def _haxby_samples() -> tuple[list[BenchSample], list[str]]:
         labels = [r[0] for r in rows]
         ts = masker.fit_transform(func_path).T.astype(np.float32)  # (400, n_trs)
 
-        # contiguous same-label blocks → one sample each
-        i = 0
-        while i < len(labels):
-            lab = labels[i]
-            j = i
-            while j < len(labels) and labels[j] == lab:
-                j += 1
-            n_trs = j - i
-            if lab not in _DROP_LABELS and n_trs >= _MIN_BLOCK_TRS:
-                if lab not in class_names:
-                    class_names.append(lab)
-                samples.append(
-                    BenchSample(
-                        recording=BrainRecording.from_array(
-                            ts[:, i:j],
-                            modality="fmri",
-                            sampling_rate=1.0 / 2.5,
-                            channel_names=[f"schaefer400_roi{k}" for k in range(ts.shape[0])],
-                            metadata={"bench_task": "fmri-haxby-schaefer400", "subject": subj},
-                        ),
-                        label=class_names.index(lab),
-                        subject=subj,
-                    )
+        # sliding windows → one sample each, majority-label
+        for i in range(0, len(labels) - _WINDOW_TRS + 1, _STRIDE_TRS):
+            window = labels[i : i + _WINDOW_TRS]
+            counts = Counter(lbl for lbl in window if lbl not in _DROP_LABELS)
+            if not counts:
+                continue
+            lab, n = counts.most_common(1)[0]
+            if n < _MIN_MAJORITY:
+                continue
+            if lab not in class_names:
+                class_names.append(lab)
+            samples.append(
+                BenchSample(
+                    recording=BrainRecording.from_array(
+                        ts[:, i : i + _WINDOW_TRS],
+                        modality="fmri",
+                        sampling_rate=1.0 / 2.5,
+                        channel_names=[f"schaefer400_roi{k}" for k in range(ts.shape[0])],
+                        metadata={"bench_task": "fmri-haxby-schaefer400", "subject": subj},
+                    ),
+                    label=class_names.index(lab),
+                    subject=subj,
                 )
-            i = j
+            )
 
     return samples, class_names
 
@@ -111,6 +115,6 @@ register_task(
             "shoe",
         ),
         loader=_haxby_samples,
-        min_samples_per_class=_MIN_BLOCK_TRS,
+        min_samples_per_class=_MIN_MAJORITY,
     )
 )

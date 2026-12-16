@@ -57,9 +57,7 @@ def _ieeg_files(subj: str) -> list[str]:
         children = _api(f"{subj}/ieeg/")["children"]
     except Exception:
         return []
-    runs = sorted(
-        c["name"].split("_")[-1].split(".")[0] for c in children if c["name"].endswith("_ieeg.eeg")
-    )
+    runs = sorted({c["name"].split("_")[-2] for c in children if c["name"].endswith("_ieeg.eeg")})
     return [f"{subj}/ieeg/{subj}_task-MachineLearningEEG_{r}_ieeg" for r in runs]
 
 
