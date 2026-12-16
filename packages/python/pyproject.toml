@@ -85,3 +85,8 @@ show_missing = true
 dev = [
     "pytest-cov>=7.1.0",
 ]
+
+[tool.uv]
+# torchaudio's native extension is built per torch minor version; keep torch on
+# the 2.11 line so torchaudio 2.11.x (latest) stays ABI-compatible.
+constraint-dependencies = ["torch<2.12"]
