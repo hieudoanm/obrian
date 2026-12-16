@@ -23,55 +23,228 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # EEG legs shard models 3 ways: ~57 EEG checkpoints exceed the
-          # runner's free disk in a single leg. bench-merge unions the parts.
+          # EEG legs shard models 10 ways (~6 checkpoints each): heavy
+          # models can OOM-kill a runner, and a smaller shard bounds the
+          # blast radius. bench-merge unions the parts.
           - {
               leg: eeg-bnci2014-001-mi,
               mod: EEG,
               short: bnci2014-001-mi,
               ms: 0,
-              ns: 3,
+              ns: 10,
             }
           - {
               leg: eeg-bnci2014-001-mi,
               mod: EEG,
               short: bnci2014-001-mi,
               ms: 1,
-              ns: 3,
+              ns: 10,
             }
           - {
               leg: eeg-bnci2014-001-mi,
               mod: EEG,
               short: bnci2014-001-mi,
               ms: 2,
-              ns: 3,
+              ns: 10,
             }
-          - { leg: eeg-zhou2016-mi, mod: EEG, short: zhou2016-mi, ms: 0, ns: 3 }
-          - { leg: eeg-zhou2016-mi, mod: EEG, short: zhou2016-mi, ms: 1, ns: 3 }
-          - { leg: eeg-zhou2016-mi, mod: EEG, short: zhou2016-mi, ms: 2, ns: 3 }
-          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 0, ns: 3 }
-          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 1, ns: 3 }
-          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 2, ns: 3 }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-001-mi,
+              mod: EEG,
+              short: bnci2014-001-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 0,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 1,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 2,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-zhou2016-mi,
+              mod: EEG,
+              short: zhou2016-mi,
+              ms: 9,
+              ns: 10,
+            }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 0, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 1, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 2, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 3, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 4, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 5, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 6, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 7, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 8, ns: 10 }
+          - { leg: eeg-alex-mi, mod: EEG, short: alex-mi, ms: 9, ns: 10 }
           - {
               leg: eeg-bnci2014-009-p300,
               mod: EEG,
               short: bnci2014-009-p300,
               ms: 0,
-              ns: 3,
+              ns: 10,
             }
           - {
               leg: eeg-bnci2014-009-p300,
               mod: EEG,
               short: bnci2014-009-p300,
               ms: 1,
-              ns: 3,
+              ns: 10,
             }
           - {
               leg: eeg-bnci2014-009-p300,
               mod: EEG,
               short: bnci2014-009-p300,
               ms: 2,
-              ns: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 3,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 4,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 5,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 6,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 7,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 8,
+              ns: 10,
+            }
+          - {
+              leg: eeg-bnci2014-009-p300,
+              mod: EEG,
+              short: bnci2014-009-p300,
+              ms: 9,
+              ns: 10,
             }
           - {
               leg: meg-somatomotor-ds006035,
