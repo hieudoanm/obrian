@@ -31,15 +31,25 @@ def _require_moabb() -> None:
         ) from e
 
 
-def _samples_from_moabb(paradigm_name: str, dataset_id: str) -> tuple[list[BenchSample], list[str]]:
-    """Load a MOABB dataset through its paradigm and return labelled trials."""
+def _samples_from_moabb(
+    paradigm_name: str,
+    dataset_id: str,
+    max_subjects: int | None = None,
+) -> tuple[list[BenchSample], list[str]]:
+    """Load a MOABB dataset through its paradigm and return labelled trials.
+
+    ``max_subjects`` caps the cohort for datasets whose raw downloads are too
+    large for CI runners (e.g. Zhou2020 is ~77 GB across 20 subjects); only
+    the first N subjects are fetched.
+    """
     _require_moabb()
     import moabb.datasets as mds
     import moabb.paradigms as mpd
 
     paradigm = getattr(mpd, paradigm_name)()
     dataset = getattr(mds, dataset_id)()
-    epochs, y, meta = paradigm.get_data(dataset=dataset, return_epochs=True)
+    subjects = list(dataset.subject_list)[:max_subjects] if max_subjects is not None else None
+    epochs, y, meta = paradigm.get_data(dataset=dataset, subjects=subjects, return_epochs=True)
 
     channel_names = [ch["ch_name"] for ch in epochs.info["chs"]]
     sfreq = float(epochs.info["sfreq"])
@@ -103,11 +113,13 @@ def _weibo2014_mi() -> tuple[list[BenchSample], list[str]]:
 
 
 def _zhou2020_mi() -> tuple[list[BenchSample], list[str]]:
-    return _samples_from_moabb("MotorImagery", "Zhou2020")
+    # ~3.9 GB/subject raw — cap at 3 subjects (~12 GB) for CI runners.
+    return _samples_from_moabb("MotorImagery", "Zhou2020", max_subjects=3)
 
 
 def _epflp300() -> tuple[list[BenchSample], list[str]]:
-    return _samples_from_moabb("P300", "EPFLP300")
+    # 2048 Hz continuous recordings are heavy — cap at 4 of 8 subjects.
+    return _samples_from_moabb("P300", "EPFLP300", max_subjects=4)
 
 
 def _nakanishi2015_ssvep() -> tuple[list[BenchSample], list[str]]:
