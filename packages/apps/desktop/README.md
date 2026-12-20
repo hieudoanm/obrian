@@ -7,7 +7,7 @@ The app is a GUI client of the `obrian` SDK — it does not reimplement the runt
 ## Install
 
 ```bash
-cd packages/desktop
+cd packages/apps/desktop
 uv sync --group dev          # or: pip install -e .
 ```
 

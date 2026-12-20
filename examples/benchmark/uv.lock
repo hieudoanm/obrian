@@ -3371,7 +3371,7 @@ wheels = [
 [[package]]
 name = "obrian"
 version = "0.0.1"
-source = { editable = "../../packages/python" }
+source = { editable = "../../packages/libs" }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
@@ -3476,7 +3476,7 @@ requires-dist = [
     { name = "jupyterlab" },
     { name = "nbclient" },
     { name = "nbformat" },
-    { name = "obrian", extras = ["hf", "models", "bids", "benchmark", "braindecode", "universal-brain", "brainof", "brainlm"], editable = "../../packages/python" },
+    { name = "obrian", extras = ["hf", "models", "bids", "benchmark", "braindecode", "universal-brain", "brainof", "brainlm"], editable = "../../packages/libs" },
 ]
 
 [[package]]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Upload an already-built packages/python/dist/ to PyPI.
+# Upload an already-built packages/libs/dist/ to PyPI.
 #
 # NOTE: for cutting a new semver release use scripts/github-action-pypi.sh
 # instead — this script only re-uploads whatever is currently in dist/ (e.g.
@@ -16,7 +16,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PKG_DIR="$REPO_ROOT/packages/python"
+PKG_DIR="$REPO_ROOT/packages/libs"
 DIST="$PKG_DIR/dist"
 PRERELEASE="$REPO_ROOT/scripts/pypi-prerelease.sh"
 
@@ -47,7 +47,7 @@ if [[ "$SKIP_EXISTING" -eq 0 ]]; then
   EXISTS=$(curl -sf "https://pypi.org/pypi/$NAME/$VERSION/json" -o /dev/null && echo yes || echo no)
   if [[ "$EXISTS" == "yes" ]]; then
     echo "ERROR: $NAME $VERSION is already on PyPI." >&2
-    echo "Bump the version in packages/python/pyproject.toml, or pass --skip-existing." >&2
+    echo "Bump the version in packages/libs/pyproject.toml, or pass --skip-existing." >&2
     exit 1
   fi
 fi

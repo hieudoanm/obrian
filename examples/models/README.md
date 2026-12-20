@@ -1,6 +1,6 @@
 # Examples
 
-Runnable Python scripts — one per model supported by [`obrian`](../../packages/python). Each script generates its own synthetic input, loads the model through `BrainRuntime` (the same code path as `obrian run`) and prints the embedding shape/dtype plus provenance.
+Runnable Python scripts — one per model supported by [`obrian`](../../packages/libs). Each script generates its own synthetic input, loads the model through `BrainRuntime` (the same code path as `obrian run`) and prints the embedding shape/dtype plus provenance.
 
 ## Setup
 
@@ -9,7 +9,7 @@ cd examples/models
 uv sync
 ```
 
-This installs the runtime from `../../packages/python` with all model extras (hf, models, braindecode, universal-brain, brainof, brainlm) plus Jupyter.
+This installs the runtime from `../../packages/libs` with all model extras (hf, models, braindecode, universal-brain, brainof, brainlm) plus Jupyter.
 
 Pull the checkpoints first (one-time, ~13 GB total into `~/.obrian/models/`):
 
@@ -42,7 +42,7 @@ uv run jupyter nbconvert --to notebook --execute --inplace all.ipynb sdk-tour.ip
 
 ## Examples
 
-`all.ipynb` encodes the same EEG recording with every EEG-capable model and compares shapes plus cross-model cosine similarity. The per-model scripts live in `single/`, grouped into family folders mirroring `packages/python/src/obrian/manifests/` (`braindecode/`, `facebook/`, `brainof/`, `eegvjepa/`, `fbert/`, `luna/`, `neuralace-eeg/`, `neurolm/`; single-model families stay at the `single/` root). Inside `braindecode/`, multi-checkpoint lineages are nested one level deeper by adapter (`biot/`, `brainomni/`, `corteg/`, `diver1/`, `eegdino/`, `geonirs/`, `mvpformer/`, `samba/`, `signaljepa/`, `steegformer/`). `sdk-tour.ipynb` exercises the v0.2 SDK surface end-to-end (recordings, transforms, batch, dataset, pipeline, comparator) on real weights.
+`all.ipynb` encodes the same EEG recording with every EEG-capable model and compares shapes plus cross-model cosine similarity. The per-model scripts live in `single/`, grouped into family folders mirroring `packages/libs/src/obrian/manifests/` (`braindecode/`, `facebook/`, `brainof/`, `eegvjepa/`, `fbert/`, `luna/`, `neuralace-eeg/`, `neurolm/`; single-model families stay at the `single/` root). Inside `braindecode/`, multi-checkpoint lineages are nested one level deeper by adapter (`biot/`, `brainomni/`, `corteg/`, `diver1/`, `eegdino/`, `geonirs/`, `mvpformer/`, `samba/`, `signaljepa/`, `steegformer/`). `sdk-tour.ipynb` exercises the v0.2 SDK surface end-to-end (recordings, transforms, batch, dataset, pipeline, comparator) on real weights.
 
 | Script | Model | Input | Expected output |
 | --- | --- | --- | --- |

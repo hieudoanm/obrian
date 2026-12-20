@@ -17,7 +17,7 @@ It does **not** answer "which model is scientifically best" — see [Limitations
 ```bash
 pip install "obrian[benchmark]"   # matplotlib + pandas + scikit-learn
 # or in the repo:
-cd packages/python && uv sync --extra benchmark
+cd packages/libs && uv sync --extra benchmark
 ```
 
 Core benchmarking (`Benchmark`, `BenchmarkConfig`, save/load) needs **no** extra dependencies — only the plots, `summary_frame()` and PCA/UMAP views do. Jupyter is never required by the SDK itself.

@@ -1,6 +1,6 @@
 # OBrian
 
-[![CI](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml/badge.svg)](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml) [![PyPI](https://img.shields.io/pypi/v/obrian?logo=pypi&logoColor=white)](https://pypi.org/project/obrian/) [![Python ≥3.12](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)](packages/python/pyproject.toml) [![models](https://img.shields.io/badge/models-90-orange)](packages/python/src/obrian/manifests/) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![CI](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml/badge.svg)](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml) [![PyPI](https://img.shields.io/pypi/v/obrian?logo=pypi&logoColor=white)](https://pypi.org/project/obrian/) [![Python ≥3.12](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)](packages/libs/pyproject.toml) [![models](https://img.shields.io/badge/models-90-orange)](packages/libs/src/obrian/manifests/) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **OBrian — the omni runtime for open brain foundation models.**
 
@@ -23,7 +23,7 @@ OBrian is published on [PyPI](https://pypi.org/project/obrian/) — install with
 uv tool install 'obrian[models,hf,serve]'
 ```
 
-Or from a source checkout: `cd packages/python && uv sync --extra dev`.
+Or from a source checkout: `cd packages/libs && uv sync --extra dev`.
 
 Extras: `[hf]` Hugging Face downloads · `[models]` torch + MNE + SciPy · `[serve]` FastAPI/uvicorn · `[sdk]` httpx client · model-family extras (`[braindecode]` for the 10 braindecode adapters, `[brainof]`, `[brainlm]`, `[cortexmae]`, `[braingfm]`, `[brainsemantoks]`, `[fmri-lm]`, `[spera-eeg]`, `[neuralace-eeg]`, `[universal-brain-base]`) pull only that family's dependencies.
 
@@ -154,12 +154,12 @@ Verification is **per modality**, not per model. The `examples/models/single/` s
 
 ## Repository layout
 
-| Path | What it is | | `packages/python` | `obrian` package + `obrian` CLI (uv project) | | `packages/landing` | Next.js 16 static-export site → GitHub Pages | | `examples/models/` | Executed notebooks: `all.ipynb` compares all EEG models | | `examples/benchmark/` | Benchmark Lab notebooks: compare models on one recording (16:9 figure export) | | `docs/` | Requirements, features, architecture, API spec |
+| Path | What it is | | `packages/libs` | `obrian` package + `obrian` CLI (uv project) | | `packages/landing` | Next.js 16 static-export site → GitHub Pages | | `examples/models/` | Executed notebooks: `all.ipynb` compares all EEG models | | `examples/benchmark/` | Benchmark Lab notebooks: compare models on one recording (16:9 figure export) | | `docs/` | Requirements, features, architecture, API spec |
 
 ## Development
 
 ```bash
-cd packages/python
+cd packages/libs
 uv sync --extra dev
 uv run pytest          # unit + adapter contract, no weights needed
 uv run ruff check .

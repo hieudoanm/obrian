@@ -1,6 +1,6 @@
 # 04 — Architecture
 
-All implementation lives in `packages/python/src/obrian/` (Python ≥ 3.12, src layout, hatchling wheel). `packages/landing` is a static Next.js site with no runtime coupling.
+All implementation lives in `packages/libs/src/obrian/` (Python ≥ 3.12, src layout, hatchling wheel). `packages/landing` is a static Next.js site with no runtime coupling.
 
 ## Module map
 

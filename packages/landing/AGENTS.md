@@ -34,7 +34,7 @@ pnpm run test:coverage # vitest + v8, 80% thresholds
 - Always use `next/link` `Link` for internal navigation; `<a>` only for external links (`target="_blank" rel="noreferrer"`).
 - Themes are `obr-light` and `obr-dark` (dark default); `ThemeToggle` persists the choice in `localStorage` under `obr-theme`.
 - Fonts: Inter via `next/font`; mono stack for terminal/code only.
-- Model facts on `/models` come from `packages/python/src/obrian/manifests/universal-brain-base.yaml` — keep the page in sync when the manifest changes.
+- Model facts on `/models` come from `packages/libs/src/obrian/manifests/universal-brain-base.yaml` — keep the page in sync when the manifest changes.
 - Pin dependency versions in `package.json`; CI runs `pnpm install --frozen-lockfile` — commit lockfile changes.
 
 ## Validation

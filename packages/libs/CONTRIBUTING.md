@@ -2,7 +2,7 @@
 
 Keep changes small, typed, and tested.
 
-Dev commands (this is a monorepo package under `packages/python`):
+Dev commands (this is a monorepo package under `packages/libs`):
 
 ```bash
 uv sync --all-extras

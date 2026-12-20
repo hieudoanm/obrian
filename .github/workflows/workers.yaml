@@ -706,7 +706,7 @@ jobs:
             }
     defaults:
       run:
-        working-directory: packages/python
+        working-directory: packages/libs
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -838,7 +838,7 @@ jobs:
           name:
             leaderboard-part-${{ matrix.leg }}${{ matrix.ns > 1 &&
             format('-m{0}', matrix.ms) || '' }}-${{ github.run_id }}
-          path: packages/python/leaderboard-${{ matrix.leg }}.json
+          path: packages/libs/leaderboard-${{ matrix.leg }}.json
           if-no-files-found: warn
           retention-days: 90
           overwrite: true
@@ -851,7 +851,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: packages/python
+        working-directory: packages/libs
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -889,7 +889,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: leaderboard-${{ github.run_id }}
-          path: packages/python/leaderboard.json
+          path: packages/libs/leaderboard.json
           if-no-files-found: warn
           retention-days: 90
           overwrite: true

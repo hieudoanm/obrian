@@ -29,7 +29,7 @@ build:
 	$(UV) build
 
 desktop:
-	cd ../desktop && $(MAKE) dev
+	cd ../apps/desktop && $(MAKE) dev
 
 clean:
 	rm -rf dist .pytest_cache .ruff_cache htmlcov

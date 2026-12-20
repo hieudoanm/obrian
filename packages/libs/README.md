@@ -18,7 +18,7 @@ This package ships:
 uv tool install 'obrian'
 
 # or work in the repo
-cd packages/python && uv sync --extra dev --extra serve --extra sdk --extra hf
+cd packages/libs && uv sync --extra dev --extra serve --extra sdk --extra hf
 ```
 
 ### Optional extras
@@ -513,13 +513,13 @@ All braindecode models need the `braindecode` extra. EEG models accept `--channe
 ## Development
 
 ```bash
-cd packages/python
+cd packages/libs
 uv sync --frozen --extra dev --extra serve --extra sdk --extra hf
 uv run pytest --cov=obrian --cov-fail-under=90   # unit + adapter-contract tests
 uv run ruff check . && uv run ruff format .
 ```
 
-See `AGENTS.md` (repo root and `packages/python/`) for architecture, conventions and the test-tier policy. Real-inference checks are the executed `examples/models/` scripts and notebooks — the per-model `.py` scripts run on cpu+cuda via the manual `workers.yaml` workflow.
+See `AGENTS.md` (repo root and `packages/libs/`) for architecture, conventions and the test-tier policy. Real-inference checks are the executed `examples/models/` scripts and notebooks — the per-model `.py` scripts run on cpu+cuda via the manual `workers.yaml` workflow.
 
 ## Status
 
