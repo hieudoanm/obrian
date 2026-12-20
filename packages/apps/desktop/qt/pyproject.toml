@@ -1,6 +1,6 @@
 [project]
 name = "obrian-desktop"
-version = "0.1.0"
+version = "0.0.1"
 description = "OBrian Desktop — desktop application for the OBrian brain model ecosystem."
 readme = "README.md"
 requires-python = ">=3.12"
