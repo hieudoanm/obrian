@@ -31,7 +31,7 @@ dev = [
 ]
 
 [tool.uv.sources]
-obrian = { path = "../../libs", editable = true }
+obrian = { path = "../../../libs", editable = true }
 
 [tool.ruff]
 line-length = 100
