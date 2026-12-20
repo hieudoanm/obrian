@@ -40,7 +40,7 @@ Run brain foundation models locally — the Ollama experience for EEG, MEG, iEEG
 
 - **P0** — model registry, pull/list/run/rm lifecycle, `encode` task, Universal Brain + braindecode-family adapters, CLI, REST API, SDK.
 - **P1** — more model adapters, remote manifest catalogue, additional tasks.
-- **P2** — fine-tuning, distributed execution, workflow orchestration (explicitly out of scope per `packages/libs/PLAN.md`).
+- **P2** — fine-tuning, distributed execution, workflow orchestration (explicitly out of scope per `packages/libs/obrian/PLAN.md`).
 
 ## 4. Functional requirements
 

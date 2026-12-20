@@ -70,7 +70,7 @@ const Downloads: FC = () => (
             label="terminal"
             lines={[
               `$ git clone ${GITHUB}.git`,
-              '$ cd obrian/packages/libs && uv sync --extra dev',
+              '$ cd obrian/packages/libs/obrian && uv sync --extra dev',
             ]}
           />
         </div>

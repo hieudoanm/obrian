@@ -9,12 +9,12 @@
 # Usage:
 #   scripts/github-action-pypi.sh <X.Y.Z> [--push]
 #
-#   <X.Y.Z>   must equal the version in packages/libs/pyproject.toml
+#   <X.Y.Z>   must equal the version in packages/libs/obrian/pyproject.toml
 #   --push    push the commit and tag when done (triggers CI + PyPI publish)
 #
 # Requires, before running:
-#   - packages/libs/pyproject.toml version = X.Y.Z
-#   - packages/libs/changelog/X.Y.Z.md filled in (not the TODO template)
+#   - packages/libs/obrian/pyproject.toml version = X.Y.Z
+#   - packages/libs/obrian/changelog/X.Y.Z.md filled in (not the TODO template)
 #   - CHANGELOG.md index entry for X.Y.Z
 #
 # Refuses if the changelog file, tag, or a PyPI release for this version
@@ -22,9 +22,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PY_PYPROJECT="$ROOT/packages/libs/pyproject.toml"
-PY_CHANGELOG_DIR="$ROOT/packages/libs/changelog"
-PY_CHANGELOG_INDEX="$ROOT/packages/libs/CHANGELOG.md"
+PY_PYPROJECT="$ROOT/packages/libs/obrian/pyproject.toml"
+PY_CHANGELOG_DIR="$ROOT/packages/libs/obrian/changelog"
+PY_CHANGELOG_INDEX="$ROOT/packages/libs/obrian/CHANGELOG.md"
 
 usage() { sed -n '2,22p' "$0"; exit "${1:-0}"; }
 
@@ -72,10 +72,10 @@ if curl -sf "https://pypi.org/pypi/obrian/$VERSION/json" -o /dev/null; then
 fi
 
 # --- lockfile + commit + tag ---------------------------------------------------
-(cd "$ROOT/packages/libs" && uv lock >/dev/null)
+(cd "$ROOT/packages/libs/obrian" && uv lock >/dev/null)
 
 git add "$PY_PYPROJECT" "$PY_CHANGELOG_DIR/$VERSION.md" "$PY_CHANGELOG_INDEX" \
-        "$ROOT/packages/libs/uv.lock"
+        "$ROOT/packages/libs/obrian/uv.lock"
 
 if git diff --cached --quiet; then
     echo "  release files already committed — tagging HEAD"

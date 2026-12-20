@@ -8,11 +8,11 @@ import pytest
 from obrian.core.registry import Registry
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
-MANIFEST_DIR = REPO_ROOT / "packages/libs/src/obrian/manifests"
+MANIFEST_DIR = REPO_ROOT / "packages/libs/obrian/src/obrian/manifests"
 PUBLIC_DOCS = [
     REPO_ROOT / "README.md",
     REPO_ROOT / "RELEASE.md",
-    REPO_ROOT / "packages/libs/README.md",
+    REPO_ROOT / "packages/libs/obrian/README.md",
     *sorted((REPO_ROOT / "docs").glob("*.md")),
     *sorted((REPO_ROOT / "packages/landing/docs").glob("*.md")),
     *sorted((REPO_ROOT / "packages/landing/docs/examples").glob("*.md")),
@@ -76,7 +76,7 @@ def test_public_docs_install_from_pypi_not_github_assets(path: Path):
 def test_install_docs_state_pypi_is_available():
     docs = (
         REPO_ROOT / "README.md",
-        REPO_ROOT / "packages/libs/README.md",
+        REPO_ROOT / "packages/libs/obrian/README.md",
         REPO_ROOT / "RELEASE.md",
     )
     for path in docs:
@@ -89,7 +89,7 @@ def test_every_manifest_is_listed_in_public_model_tables():
     docs = (
         REPO_ROOT / "README.md",
         REPO_ROOT / "RELEASE.md",
-        REPO_ROOT / "packages/libs/README.md",
+        REPO_ROOT / "packages/libs/obrian/README.md",
     )
     for path in docs:
         text = path.read_text()

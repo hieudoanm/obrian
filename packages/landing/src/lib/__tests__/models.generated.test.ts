@@ -11,7 +11,10 @@ const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../../../../..'
 );
-const manifestsDir = path.join(repoRoot, 'packages/libs/src/obrian/manifests');
+const manifestsDir = path.join(
+  repoRoot,
+  'packages/libs/obrian/src/obrian/manifests'
+);
 
 interface Manifest {
   id: string;

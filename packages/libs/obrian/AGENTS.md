@@ -1,4 +1,4 @@
-# AGENTS.md — packages/libs
+# AGENTS.md — packages/libs/obrian
 
 `obrian` — the Python package behind OBrian: the `obrian` CLI (typer), the `obrian` package (registry, model lifecycle, data formats, model adapters, FastAPI REST API, in-process `BrainRuntime`, researcher SDK, remote `BrainClient`/`AsyncBrainClient`). See the repo-root `AGENTS.md` for repository-wide conventions; `README.md` is the user-facing reference.
 

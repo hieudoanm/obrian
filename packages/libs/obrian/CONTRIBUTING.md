@@ -2,7 +2,7 @@
 
 Keep changes small, typed, and tested.
 
-Dev commands (this is a monorepo package under `packages/libs`):
+Dev commands (this is a monorepo package under `packages/libs/obrian`):
 
 ```bash
 uv sync --all-extras

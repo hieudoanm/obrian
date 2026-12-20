@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build packages/libs and validate the distributions are PyPI-ready.
+# Build packages/libs/obrian and validate the distributions are PyPI-ready.
 #
 # Usage:
 #   ./scripts/pypi-prerelease.sh          # build + twine check + metadata scan
@@ -14,7 +14,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PKG_DIR="$REPO_ROOT/packages/libs"
+PKG_DIR="$REPO_ROOT/packages/libs/obrian"
 DIST="$PKG_DIR/dist"
 
 if [[ "${1:-}" == "--clean" ]]; then

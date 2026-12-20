@@ -2911,7 +2911,7 @@ wheels = [
 [[package]]
 name = "obrian"
 version = "0.0.1"
-source = { editable = "../../../libs" }
+source = { editable = "../../../libs/obrian" }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
@@ -3014,7 +3014,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "obrian", extras = ["hf", "models", "bids", "braindecode", "universal-brain", "brainof", "brainlm"], editable = "../../../libs" },
+    { name = "obrian", extras = ["hf", "models", "bids", "braindecode", "universal-brain", "brainof", "brainlm"], editable = "../../../libs/obrian" },
     { name = "pyqtgraph", specifier = ">=0.13" },
     { name = "pyside6", specifier = ">=6.6" },
 ]

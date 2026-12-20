@@ -31,19 +31,19 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Install dependencies
-        working-directory: packages/libs
+        working-directory: packages/libs/obrian
         run:
           uv sync --frozen --python ${{ matrix.python }} --extra dev --extra
           serve --extra sdk --extra hf --extra benchmark
 
       - name: Lint with ruff
-        working-directory: packages/libs
+        working-directory: packages/libs/obrian
         run: |
           uv run ruff check .
           uv run ruff format --check .
 
       - name: Test Python package
-        working-directory: packages/libs
+        working-directory: packages/libs/obrian
         run:
           uv run pytest --cov=obrian --cov-report=term-missing --cov-report=xml
           --cov-fail-under=90
@@ -52,7 +52,7 @@ jobs:
         if: matrix.python == '3.12'
         uses: codecov/codecov-action@v7
         with:
-          files: packages/libs/coverage.xml
+          files: packages/libs/obrian/coverage.xml
           flags: python
           fail_ci_if_error: false
   python-dist:

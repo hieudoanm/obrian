@@ -4,13 +4,13 @@
 
 ## Structure
 
-- `packages/libs` — `obrian` uv project: `obrian` CLI (typer) + `obrian` package (registry, model lifecycle, data formats, adapters, REST API via FastAPI, in-process `BrainRuntime`, `BrainClient` SDK under the `sdk` extra). Own README/pyproject/docs/tests — see `packages/libs/README.md`.
+- `packages/libs/obrian` — `obrian` uv project: `obrian` CLI (typer) + `obrian` package (registry, model lifecycle, data formats, adapters, REST API via FastAPI, in-process `BrainRuntime`, `BrainClient` SDK under the `sdk` extra). Own README/pyproject/docs/tests — see `packages/libs/obrian/README.md`.
 - `packages/landing` — Next.js 16 static-export site (own AGENTS.md); `/`, `/downloads`, `/models`, `/docs` → GitHub Pages at `https://hieudoanm.github.io/obrian/` (`basePath: "/obrian"`).
 
 ## Commands
 
 ```bash
-cd packages/libs
+cd packages/libs/obrian
 uv sync --frozen --extra dev --extra serve --extra sdk --extra hf --extra benchmark
                                  # test extras (serve/sdk needed by test_api/test_sdk)
 uv run pytest --cov=obrian --cov-report=term-missing --cov-fail-under=90
@@ -33,11 +33,11 @@ pnpm --filter @obrian/landing run build   # → packages/landing/out/
 - Optional features live in `[project.optional-dependencies]` (`hf`, `models`, `serve`, `sdk`, `universal-brain`, `brainlm`, `dev`) — heavy deps (torch, mne) stay out of the base install.
 - Model adapters live in `src/obrian/models/adapters/<name>/`; manifests in `src/obrian/manifests/**/*.yaml` (family subfolders: `facebook/` = Universal Brain, `braindecode/` = BraindecodeEegAdapter models, plus per-family dirs; single-model manifests stay at root) are force-included into the wheel — keep the hatch `force-include` mapping in sync.
 - Landing: `output: "export"` must stay; `basePath`/`assetPrefix` are `/obrian` in production only.
-- Tests: Tier 1 unit + Tier 2 adapter-contract tests under `packages/libs/tests/unit` (no weights needed). Tier 3 real-inference checks are the executed `examples/models/` notebooks — run manually, not in CI.
+- Tests: Tier 1 unit + Tier 2 adapter-contract tests under `packages/libs/obrian/tests/unit` (no weights needed). Tier 3 real-inference checks are the executed `examples/models/` notebooks — run manually, not in CI.
 
 ## Validation
 
-- `uv run pytest --cov … --cov-fail-under=90` (≥90% outside `models/adapters/`+`vendor/`) + `uv run ruff check .` clean in `packages/libs`.
+- `uv run pytest --cov … --cov-fail-under=90` (≥90% outside `models/adapters/`+`vendor/`) + `uv run ruff check .` clean in `packages/libs/obrian`.
 - `pnpm run lint`/`typecheck`/`build` clean in `packages/landing`.
 - mypy is in dev deps but not clean repo-wide (missing stubs for yaml/mne/ scipy, a few real errors) — do not add it to CI until fixed.
 

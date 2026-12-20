@@ -13,12 +13,12 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-obrian = { path = "../../packages/libs", editable = true }
+obrian = { path = "../../packages/libs/obrian", editable = true }
 
 [tool.ruff]
 extend-exclude = ["single", "*.ipynb"]  # single/ = per-model scripts; notebooks are docs, not lint targets
 
 [tool.uv]
-# Match packages/libs: torchaudio's native extension is built per torch
+# Match packages/libs/obrian: torchaudio's native extension is built per torch
 # minor version — keep the matched 2.11 pair or libtorchaudio.so won't load.
 constraint-dependencies = ["torch<2.12", "torchaudio==2.11.0"]

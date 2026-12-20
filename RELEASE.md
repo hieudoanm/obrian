@@ -1,6 +1,6 @@
 # OBrian
 
-[![PyPI](https://img.shields.io/pypi/v/obrian?logo=pypi&logoColor=white)](https://pypi.org/project/obrian/) [![Python ≥3.12](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)](packages/libs/pyproject.toml)
+[![PyPI](https://img.shields.io/pypi/v/obrian?logo=pypi&logoColor=white)](https://pypi.org/project/obrian/) [![Python ≥3.12](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)](packages/libs/obrian/pyproject.toml)
 
 Run brain foundation models locally — the omni runtime for open brain foundation models. Discover, pull and run open brain models on your own EEG, MEG, iEEG, fMRI and fNIRS recordings.
 
