@@ -37,7 +37,13 @@ Item {
             spacing: 16
 
             SourceCard {}
-            FigureGrid { Layout.fillWidth: true }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 12
+                SignalViewer {}
+                FigureGrid { Layout.fillWidth: true; Layout.fillHeight: true }
+            }
         }
     }
 }

@@ -39,9 +39,9 @@ def test_visualize_npz_multi(tmp_path):
     p = tmp_path / "multi.npz"
     np.savez(p, a=np.zeros((8, 8)), b=np.arange(100.0))
     rep = visualize(p)
-    assert rep["ok"] and rep["count"] == 2 and len(rep["figures"]) == 2
+    assert rep["ok"] and rep["count"] == 2
     titles = {f["title"] for f in rep["figures"]}
-    assert titles == {"a", "b"}
+    assert {"a", "b"} <= titles  # 2-D 'a' also yields an embedding figure
 
 
 def test_visualize_result_bundle(tmp_path):
@@ -143,3 +143,136 @@ def test_studio_render_error(ctx, qapp):
         time.sleep(0.01)
     qapp.processEvents()
     assert errors and ctl.info.get("error")
+
+
+# -- M4: spectral, embeddings, overlays, interactive viewer ----------------------
+
+
+def _signal_npy(tmp_path):
+    import json as _json
+
+    p = tmp_path / "sig.npy"
+    sfreq, n = 128.0, 4096
+    t = np.arange(n) / sfreq
+    data = np.stack([np.sin(2 * np.pi * 5 * t), np.sin(2 * np.pi * 20 * t)]).astype(np.float32)
+    np.save(p, data)
+    (tmp_path / "sig.npy.json").write_text(
+        _json.dumps(
+            {
+                "sampling_rate": sfreq,
+                "channel_names": ["C1", "C2"],
+                "events": [{"onset_s": 5.0, "duration_s": 0.5, "description": "cue"}],
+            }
+        )
+    )
+    return p
+
+
+def test_signal_figures_include_spectral_overlay_events(tmp_path):
+    rep = visualize(_signal_npy(tmp_path))
+    assert rep["ok"] and rep["kind"] == "signal"
+    titles = [f["title"] for f in rep["figures"]]
+    assert "Waveform" in titles and "Overlay" in titles
+    assert any("Spectrum" in t for t in titles)
+    for f in rep["figures"]:
+        assert _png_ok(f["png_b64"])
+    assert rep["events"] >= 1 and rep["channels"] == 2
+
+
+def test_embedding_figures(tmp_path):
+    p = tmp_path / "emb.npz"
+    rng = np.random.default_rng(0)
+    np.savez(p, emb=rng.normal(size=(64, 16)).astype(np.float32))
+    rep = visualize(p)
+    assert rep["ok"]
+    assert any(f["title"].startswith("Embedding") for f in rep["figures"])
+
+
+def test_studio_signal_window(tmp_path):
+    from obrian_desktop.core.studio_signal import is_signal_file, signal_window
+
+    p = _signal_npy(tmp_path)
+    assert is_signal_file(p)
+    r = signal_window(p, start_s=1.0, stop_s=3.0, max_points=500)
+    assert r["ok"] and r["rows"] == 2 and r["t0"] == 1.0 and r["t1"] == 3.0
+    assert r["sfreq"] == 128.0 and len(r["data"]) == r["rows"] * r["cols"]
+    assert any(e["label"] == "cue" for e in r["events"]) is False  # cue at 5 s, outside
+    r2 = signal_window(p, start_s=0.0, stop_s=8.0)
+    assert any(e["label"] == "cue" for e in r2["events"])
+    # channel cap applies when names not passed explicitly
+    assert len(r["names"]) <= 16
+    bad = tmp_path / "x.txt"
+    bad.write_text("hi")
+    assert not is_signal_file(bad)
+    r3 = signal_window(bad)
+    assert not r3["ok"] and "error" in r3
+
+
+def _studio_ctx(tmp_path, qapp):
+
+    from obrian_desktop.core.context import DesktopContext
+    from obrian_desktop.core.state import DesktopState
+    from obrian_desktop.core.tasks import TaskManager
+
+    state = DesktopState(path=tmp_path / "state.json")
+    p = _signal_npy(tmp_path)
+    state.add_recording(p)
+    tasks = TaskManager()
+
+    class _Sdk:
+        runtime = type("R", (), {"config": type("C", (), {"results_dir": str(tmp_path)})()})()
+
+    ctx = DesktopContext(sdk=_Sdk(), state=state, tasks=tasks, window=None)  # type: ignore[arg-type]
+    return ctx
+
+
+def _pump(qapp, ctl, timeout=10.0):
+    import time
+
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        qapp.processEvents()
+        if not ctl.busy and ctl._view_task is None:
+            return
+        time.sleep(0.01)
+
+
+def test_studio_interactive_viewer(tmp_path, qapp):
+    from obrian_desktop.controllers.studio import StudioController
+
+    ctx = _studio_ctx(tmp_path, qapp)
+    ctl = StudioController(ctx)
+    ctl.refresh()
+    path = ctl.files[0]["path"]
+    ctl.selectFile(path)
+    _pump(qapp, ctl)
+    assert ctl.viewerAvailable
+    info = ctl.viewerInfo
+    assert info["rows"] == 2 and info["sfreq"] == 128.0
+    assert ctl.viewerData and len(ctl.viewerData) == info["rows"] * info["cols"]
+    assert ctl.figures and any("Spectrum" in f["title"] for f in ctl.figures)
+    # zoom + pan issue new windows
+    ctl.viewerZoom(0.5)
+    _pump(qapp, ctl)
+    assert ctl.viewerInfo["t1"] - ctl.viewerInfo["t0"] < 35.0
+    ctl.viewerPan(0.5)
+    _pump(qapp, ctl)
+    ctl.viewerPanTo(2.0, 5.0)
+    _pump(qapp, ctl)
+    assert abs(ctl.viewerInfo["t0"] - 2.0) < 0.5
+    ctl.viewerReset()
+    _pump(qapp, ctl)
+
+
+def test_studio_non_signal_has_no_viewer(tmp_path, qapp):
+    from obrian_desktop.controllers.studio import StudioController
+
+    ctx = _studio_ctx(tmp_path, qapp)
+    arr = tmp_path / "arr.npy"
+    np.save(arr, np.zeros(100))
+    ctl = StudioController(ctx)
+    ctl.refresh()
+    ctl.selectFile(str(arr))
+    _pump(qapp, ctl)
+    assert not ctl.viewerAvailable
+    assert ctl.figures  # array figure still rendered
