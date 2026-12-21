@@ -18,6 +18,36 @@ _TXT = {"kind": "text"}
 _CHOICE = {"kind": "choice"}
 
 
+#: Metadata transformation contract attached to every op. ``changes``
+#: lists metadata fields the op alters; ``records`` notes what lands in
+#: ``recording.metadata`` / the derivative sidecar. Ops not listed keep
+#: all other metadata unchanged.
+META_CONTRACTS: dict[str, dict[str, Any]] = {
+    "crop": {"changes": ["n_times", "duration_s"], "records": "op params in metadata.operations"},
+    "resample": {
+        "changes": ["sampling_rate", "n_times", "duration_s"],
+        "records": "new sampling_rate + method in metadata.operations",
+    },
+    "select_channels": {
+        "changes": ["n_channels", "channel_names", "channel_types", "channel_units"],
+        "invalidates": ["bad_channels entries for removed channels"],
+        "records": "selected channel list in metadata.operations",
+    },
+    "bandpass": {"changes": ["signal_values"], "records": "filter params in metadata.operations"},
+    "highpass": {"changes": ["signal_values"], "records": "filter params in metadata.operations"},
+    "lowpass": {"changes": ["signal_values"], "records": "filter params in metadata.operations"},
+    "notch": {"changes": ["signal_values"], "records": "filter params in metadata.operations"},
+    "average_reference": {
+        "changes": ["signal_values", "reference"],
+        "records": "reference method, pool channels and exclusions",
+    },
+    "mark_bad_channels": {
+        "changes": ["bad_channels"],
+        "records": "marked names in metadata.bad_channels (channels stay in data)",
+    },
+}
+
+
 def _spec(label: str, params: list[dict], modalities: list[str], kind: str) -> dict[str, Any]:
     return {"label": label, "params": params, "modalities": modalities, "kind": kind}
 
@@ -92,7 +122,21 @@ OPS: dict[str, dict[str, Any]] = {
     ),
     "average_reference": _spec(
         "Average reference",
-        [],
+        [
+            {
+                "key": "ref_channels",
+                "label": "Reference channels (comma-sep, blank = eligible EEG)",
+                **_TXT,
+                "default": "",
+            },
+            {
+                "key": "exclude_bad",
+                "label": "Exclude marked-bad channels",
+                **_CHOICE,
+                "choices": ["yes", "no"],
+                "default": "yes",
+            },
+        ],
         ["eeg", "ieeg", "eeg_ecog", "seeg"],
         "array",
     ),
@@ -133,11 +177,20 @@ def op_label(op: dict[str, Any]) -> str:
     if key == "notch":
         return f"Notch {p.get('freq_hz', '?')} Hz ±{p.get('bandwidth_hz', '?') / 2} Hz"
     if key == "average_reference":
-        return "Average reference"
+        explicit = str(p.get("ref_channels", "")).strip()
+        if explicit:
+            n = len([x for x in explicit.split(",") if x.strip()])
+            return f"Average reference ({n} explicit channel{'s' if n != 1 else ''})"
+        return "Average reference (eligible channels)"
     if key == "mark_bad_channels":
         names = [n.strip() for n in str(p.get("names", "")).split(",") if n.strip()]
         return f"Mark {len(names)} bad channel{'s' if len(names) != 1 else ''}"
     return key
+
+
+def op_contract(key: str) -> dict[str, Any]:
+    """Metadata transformation contract for ``key`` (empty when unknown)."""
+    return META_CONTRACTS.get(key, {})
 
 
 def pipeline_issues(modality: str, ops: list[dict[str, Any]]) -> list[dict[str, Any]]:

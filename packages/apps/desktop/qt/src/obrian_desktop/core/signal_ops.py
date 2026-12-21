@@ -27,12 +27,17 @@ def apply_array_op(
     sfreq: float | None,
     params: dict[str, Any],
     channel_names: list[str] | None = None,
+    channel_types: list[str] | None = None,
+    bad_channels: list[str] | None = None,
+    modality: str | None = None,
 ) -> tuple[np.ndarray, dict[str, Any], list[str]]:
     """Apply one array op. Returns ``(data, metadata_updates, warnings)``."""
     if key in _FILTER_OPS:
         return _filter(key, data, sfreq, params)
     if key == "average_reference":
-        return _average_reference(data, channel_names)
+        return _average_reference(
+            data, channel_names, channel_types, bad_channels, modality, params
+        )
     if key == "mark_bad_channels":
         return data, _bad_meta(params), []
     raise ValueError(f"Unknown array op '{key}'")
@@ -109,19 +114,130 @@ def _op_freqs(key: str, params: dict[str, Any]) -> tuple[float, ...] | None:
 
 # -- referencing / bookkeeping ----------------------------------------------------
 
+#: MNE channel types eligible to contribute to an average reference.
+_REF_ELIGIBLE_TYPES = {"eeg", "seeg", "ecog"}
+#: Types that must never enter the reference pool (auxiliary/non-cerebral).
+_AUX_TYPES = {
+    "eog",
+    "ecg",
+    "emg",
+    "misc",
+    "stim",
+    "eegref",
+    "ref_meg",
+    "grad",
+    "mag",
+    "fnirs",
+    "hbo",
+    "hbr",
+    "other",
+    "sys",
+    "bpm",
+    "respiration",
+}
+
 
 def _average_reference(
-    data: np.ndarray, channel_names: list[str] | None
+    data: np.ndarray,
+    channel_names: list[str] | None,
+    channel_types: list[str] | None,
+    bad_channels: list[str] | None,
+    modality: str | None,
+    params: dict[str, Any],
 ) -> tuple[np.ndarray, dict[str, Any], list[str]]:
-    """Subtract the mean across channels — standard EEG/iEEG average ref."""
+    """Subtract the mean of the reference channels from every channel.
+
+    Reference set resolution order: explicit ``ref_channels`` param →
+    eligible EEG-type channels → all channels when types are unknown.
+    Marked-bad channels are excluded by default (``exclude_bad=no`` opts
+    out); auxiliary channel types never participate. The original data
+    is untouched when no valid reference channels remain.
+    """
     arr = np.asarray(data, dtype=np.float64)
-    if arr.ndim < 2 or arr.shape[0] < 2:
+    n_ch = arr.shape[0] if arr.ndim >= 2 else 0
+    if arr.ndim < 2 or n_ch < 2:
         return data, {}, ["average reference needs ≥2 channels — skipped"]
-    out = arr - arr.mean(axis=0, keepdims=True)
-    meta = {"reference": "average"}
-    if channel_names:
-        meta["reference_channels"] = len(channel_names)
-    return out.astype(np.float32), meta, []
+    mod = (modality or "").lower()
+    if mod == "meg":
+        return data, {}, ["average reference is not valid for MEG — skipped"]
+
+    names = list(channel_names or []) or [f"ch{i}" for i in range(n_ch)]
+    types = [str(t).lower() for t in (channel_types or [])]
+    if len(types) != n_ch:
+        types = [""] * n_ch
+    bad = {str(b) for b in (bad_channels or [])}
+    exclude_bad = str(params.get("exclude_bad", "yes")).lower() != "no"
+
+    idx = _reference_indices(names, types, bad, exclude_bad, params)
+    warns: list[str] = []
+    if not idx:
+        return data, {}, ["average reference: no valid reference channels remain — skipped"]
+    if len(idx) < 2:
+        warns.append(
+            f"average reference uses only {len(idx)} channel — consider a different reference"
+        )
+
+    ref_mean = arr[idx].mean(axis=0, keepdims=True)
+    out = arr - ref_mean
+    meta: dict[str, Any] = {
+        "reference": "average",
+        "reference_channels": [names[i] for i in idx],
+    }
+    excluded = _excluded_channels(names, types, bad, idx, exclude_bad)
+    if excluded:
+        meta["reference_excluded"] = excluded
+    if len(idx) < n_ch:
+        meta["reference_note"] = f"mean of {len(idx)}/{n_ch} channels subtracted from all channels"
+    return out.astype(np.float32), meta, warns
+
+
+def _reference_indices(
+    names: list[str],
+    types: list[str],
+    bad: set[str],
+    exclude_bad: bool,
+    params: dict[str, Any],
+) -> list[int]:
+    """Indices of channels allowed into the average-reference pool."""
+    explicit = [n.strip() for n in str(params.get("ref_channels", "")).split(",") if n.strip()]
+    if explicit:
+        lookup = {n: i for i, n in enumerate(names)}
+        missing = [n for n in explicit if n not in lookup]
+        if missing:
+            raise ValueError(f"reference channels not found: {missing}. Available: {names}")
+        return [lookup[n] for n in explicit]
+
+    types_known = any(types)
+    idx: list[int] = []
+    for i, (name, ch_type) in enumerate(zip(names, types, strict=True)):
+        if ch_type in _AUX_TYPES:
+            continue
+        if types_known and ch_type not in _REF_ELIGIBLE_TYPES:
+            continue
+        if exclude_bad and name in bad:
+            continue
+        idx.append(i)
+    return idx
+
+
+def _excluded_channels(
+    names: list[str],
+    types: list[str],
+    bad: set[str],
+    idx: list[int],
+    exclude_bad: bool,
+) -> dict[str, list[str]]:
+    """Channels kept out of the reference pool, grouped by reason."""
+    chosen = set(idx)
+    out: dict[str, list[str]] = {}
+    aux = [n for n, t in zip(names, types, strict=True) if t in _AUX_TYPES]
+    if aux:
+        out["auxiliary"] = aux
+    if exclude_bad:
+        marked = [n for n in names if n in bad and names.index(n) not in chosen]
+        if marked:
+            out["bad"] = marked
+    return out
 
 
 def _bad_meta(params: dict[str, Any]) -> dict[str, Any]:

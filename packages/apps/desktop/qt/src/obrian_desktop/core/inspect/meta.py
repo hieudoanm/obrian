@@ -48,10 +48,12 @@ def _inspect_numpy(path: Path) -> dict[str, Any]:
         return empty(path, error="Reading .npy files requires NumPy.")
     try:
         if path.suffix.lower() == ".npz":
-            z = np.load(path)
-            if not z.files:
-                return empty(path, error=f"{path.name} contains no arrays.")
-            arr = z[z.files[0]]
+            from obrian_desktop.core.npz import AmbiguousArrayError, select_array
+
+            try:
+                arr = select_array(path)
+            except AmbiguousArrayError as e:
+                return empty(path, error=str(e))
         else:
             arr = np.load(path, mmap_mode="r")
     except Exception as e:
@@ -62,6 +64,13 @@ def _inspect_numpy(path: Path) -> dict[str, Any]:
     n_ch = shape[-2] if arr.ndim >= 2 else shape[0]
     n_samples = shape[-1]
     meta = sidecar(path)
+    arrays = None
+    if path.suffix.lower() == ".npz":
+        from obrian_desktop.core.npz import array_meta
+
+        inv = array_meta(path).get("arrays")
+        if inv and len(inv) > 1:
+            arrays = inv
     names = list(meta.get("channel_names") or [])
     types = list(meta.get("channel_types") or [])
     units = list(meta.get("channel_units") or [])
@@ -96,6 +105,7 @@ def _inspect_numpy(path: Path) -> dict[str, Any]:
         task=str_or_none(meta.get("task")),
         shape=shape,
         dtype=str(arr.dtype),
+        arrays=arrays,
     )
 
 

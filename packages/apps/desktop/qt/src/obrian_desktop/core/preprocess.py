@@ -44,10 +44,9 @@ def materialise(rec: Any) -> Any:
         raise ValueError("Recording has no array data and no source path to load.")
     p = Path(src)
     if p.suffix.lower() in (".npy", ".npz"):
-        arr = np.load(p)
-        if not isinstance(arr, np.ndarray):
-            arr = arr[arr.files[0]]
-        arr = np.asarray(arr)
+        from obrian_desktop.core.npz import select_array
+
+        arr = np.asarray(select_array(p, key=(rec.metadata or {}).get("array")))
     else:
         arr = _materialise_mne(p, rec)
     return rec.model_copy(
@@ -104,16 +103,49 @@ def apply_ops(rec: Any, ops: list[dict[str, Any]]) -> tuple[Any, list[str]]:
         else:
             raise ValueError(f"Unknown preprocessing op '{key}'")
         log.append(op_label(op))
+    out, bad_warns = _reconcile_bad_channels(out)
+    log.extend(f"warning: {w}" for w in bad_warns)
     return out, log
 
 
+def _reconcile_bad_channels(rec: Any) -> tuple[Any, list[str]]:
+    """Keep ``metadata.bad_channels`` consistent with surviving channels.
+
+    Marked-bad and removed-from-derivative are different states: channel
+    selection may drop marked channels, in which case the derivative's bad
+    list must not claim channels it no longer contains.
+    """
+    meta = rec.metadata or {}
+    bad = list(meta.get("bad_channels") or [])
+    names = list(rec.channel_names or [])
+    if not bad or not names:
+        return rec, []
+    kept = [b for b in bad if b in names]
+    dropped = [b for b in bad if b not in names]
+    if kept == bad:
+        return rec, []
+    new_meta = {**meta, "bad_channels": kept}
+    warns: list[str] = []
+    if dropped:
+        new_meta["bad_channels_removed"] = dropped
+        warns.append(
+            f"{len(dropped)} marked-bad channel(s) removed by channel "
+            "selection — excluded from the derivative"
+        )
+    return rec.model_copy(update={"metadata": new_meta}), warns
+
+
 def _apply_array(rec: Any, key: str, params: dict[str, Any]) -> tuple[Any, list[str]]:
+    meta_existing = rec.metadata or {}
     data, meta, warns = apply_array_op(
         key,
         np.asarray(rec.data),
         rec.sampling_rate,
         params,
         list(rec.channel_names or []),
+        list(rec.channel_types or []),
+        list(meta_existing.get("bad_channels") or []),
+        rec.modality,
     )
     if meta or warns:
         rec = rec.model_copy(update={"data": data, "metadata": {**(rec.metadata or {}), **meta}})

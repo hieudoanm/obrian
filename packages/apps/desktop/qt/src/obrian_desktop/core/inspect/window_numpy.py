@@ -17,11 +17,9 @@ def numpy_window(
 ) -> dict:
     import numpy as np
 
-    if path.suffix.lower() == ".npz":
-        z = np.load(path)
-        arr = z[z.files[0]]
-    else:
-        arr = np.load(path, mmap_mode="r")
+    from obrian_desktop.core.npz import select_array
+
+    arr = select_array(path, key=sidecar(path).get("array"))
     if arr.ndim == 3:
         arr = arr[0]
     if arr.ndim != 2:
@@ -58,11 +56,9 @@ def extract_numpy(
     """Full-fidelity (non-decimated) channel×time slice for derived exports."""
     import numpy as np
 
-    if path.suffix.lower() == ".npz":
-        z = np.load(path)
-        arr = z[z.files[0]]
-    else:
-        arr = np.load(path, mmap_mode="r")
+    from obrian_desktop.core.npz import select_array
+
+    arr = select_array(path, key=sidecar(path).get("array"))
     if arr.ndim == 3:
         arr = arr[0]
     if arr.ndim != 2:

@@ -448,11 +448,11 @@ def test_metadata_ops_propagate(tmp_path):
     out, log = apply_ops(
         rec,
         [
-            {"key": "mark_bad_channels", "params": {"names": "ch1"}},
+            {"key": "mark_bad_channels", "params": {"names": "C1"}},
             {"key": "average_reference", "params": {}},
         ],
     )
-    assert out.metadata["bad_channels"] == ["ch1"]
+    assert out.metadata["bad_channels"] == ["C1"]
     assert out.metadata["reference"] == "average"
     assert any("warning" in w or True for w in log)
 
@@ -497,3 +497,100 @@ def test_export_fif_roundtrip(tmp_path):
     out = export_derivative(rec_npy, tmp_path / "d2.npy")
     assert out.suffix == ".npy"
     assert not can_export_fif(rec_npy) or True  # source is .npy → False
+
+
+def test_average_reference_excludes_bad_and_aux(tmp_path):
+    """Avg ref pool = eligible EEG channels minus marked-bad/aux types."""
+    from obrian import BrainRecording
+
+    rng = np.random.default_rng(1)
+    data = rng.standard_normal((5, 400)).astype("float32")
+    rec = BrainRecording.from_array(
+        data,
+        sampling_rate=100.0,
+        channel_names=["Fp1", "Fp2", "C3", "C4", "EOG"],
+        channel_types=["eeg", "eeg", "eeg", "eeg", "eog"],
+        modality="eeg",
+    )
+    # mark Fp2 bad → excluded from reference pool by default
+    out, _ = apply_ops(
+        rec,
+        [
+            {"key": "mark_bad_channels", "params": {"names": "Fp2"}},
+            {"key": "average_reference", "params": {}},
+        ],
+    )
+    meta = out.metadata
+    assert meta["reference"] == "average"
+    assert set(meta["reference_channels"]) == {"Fp1", "C3", "C4"}
+    assert meta["reference_excluded"]["bad"] == ["Fp2"]
+    assert meta["reference_excluded"]["auxiliary"] == ["EOG"]
+    # mean of Fp1,C3,C4 subtracted from every channel incl. EOG
+    ref_mean = data[[0, 2, 3]].mean(axis=0)
+    np.testing.assert_allclose(out.data, data - ref_mean, atol=1e-5)
+
+
+def test_average_reference_explicit_channels_and_meg_guard(tmp_path):
+    from obrian import BrainRecording
+
+    data = np.random.default_rng(2).standard_normal((3, 200)).astype("float32")
+    rec = BrainRecording.from_array(
+        data,
+        sampling_rate=100.0,
+        channel_names=["A", "B", "C"],
+        channel_types=["eeg"] * 3,
+        modality="eeg",
+    )
+    out, _ = apply_ops(rec, [{"key": "average_reference", "params": {"ref_channels": "A,B"}}])
+    ref_mean = data[:2].mean(axis=0)
+    np.testing.assert_allclose(out.data, data - ref_mean, atol=1e-5)
+    assert out.metadata["reference_channels"] == ["A", "B"]
+
+    meg = rec.model_copy(update={"modality": "meg"})
+    out2, log2 = apply_ops(meg, [{"key": "average_reference", "params": {}}])
+    np.testing.assert_array_equal(np.asarray(out2.data), data)
+    assert any("MEG" in w for w in log2)
+
+
+def test_bad_channels_reconciled_after_select(tmp_path):
+    """Marked-bad channels removed by select_channels leave the bad list."""
+    from obrian import BrainRecording
+
+    data = np.random.default_rng(3).standard_normal((4, 200)).astype("float32")
+    rec = BrainRecording.from_array(
+        data,
+        sampling_rate=100.0,
+        channel_names=["A", "B", "C", "D"],
+        channel_types=["eeg"] * 4,
+        modality="eeg",
+    )
+    out, log = apply_ops(
+        rec,
+        [
+            {"key": "mark_bad_channels", "params": {"names": "B,D"}},
+            {"key": "select_channels", "params": {"names": "A,B"}},
+        ],
+    )
+    assert out.metadata["bad_channels"] == ["B"]
+    assert out.metadata["bad_channels_removed"] == ["D"]
+    assert any("removed by channel selection" in w for w in log)
+
+
+def test_npz_ambiguous_requires_explicit_array(tmp_path):
+    """Multi-array .npz must not silently pick files[0]."""
+    from obrian_desktop.core.npz import AmbiguousArrayError, select_array
+
+    p = tmp_path / "multi.npz"
+    np.savez(p, eeg=np.zeros((4, 100)), events=np.zeros((10, 2)))
+    with pytest.raises(AmbiguousArrayError) as ei:
+        select_array(p)
+    assert "eeg" in str(ei.value) and "events" in str(ei.value)
+    arr = select_array(p, key="events")
+    assert arr.shape == (10, 2)
+    # single-array archive is unambiguous
+    p2 = tmp_path / "single.npz"
+    np.savez(p2, only=np.zeros((2, 50)))
+    assert select_array(p2).shape == (2, 50)
+    # sidecar disambiguates
+    (tmp_path / "multi.npz.json").write_text(json.dumps({"array": "eeg"}))
+    assert select_array(p).shape == (4, 100)

@@ -105,6 +105,10 @@ def _sidecar(
             else None
         ),
         "units": rec.units,
+        "bad_channels": list(meta.get("bad_channels") or []) or None,
+        "reference": meta.get("reference"),
+        "reference_channels": meta.get("reference_channels"),
+        "reference_excluded": meta.get("reference_excluded"),
         "n_times": meta.get("n_times"),
         "duration_s": meta.get("duration_s"),
         "operations": [o.get("op") for o in meta.get("operations", [])],
