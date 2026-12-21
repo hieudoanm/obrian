@@ -109,3 +109,19 @@ fixtures:
       - url: https://raw.githubusercontent.com/mne-tools/mne-testing-data/master/SNIRF/MNE-NIRS/20220217/20220217_nirx_15_3_recording.snirf
         sha256: 353a83056bc438b5846780070dfdc1c1aa0fcf5b0193310cd9f782ca6b386043
         size: 134136
+  ieeg-seeg-edf:
+    description: >-
+      Real stereo-EEG EDF (RNS_Epilegy-iBIDS, NEMAR on007095, sub-01 hippocampal
+      depth channels, 200 Hz, stimulation annotations). EDF carries no iEEG
+      channel-type info, so OBrian reports modality 'eeg' — the fixture verifies
+      honest metadata, not ieeg typing.
+    source: nemar/on007095 (RNS_Epilepsy-iBIDS)
+    licence: CC0
+    modality: eeg
+    format: edf
+    expected: { sfreq: 200, n_channels_min: 2 }
+    coverage: [import, inspect, events, ops, export]
+    files:
+      - url: https://data.nemar.org/on007095/v1.0.0/sub-01/ses-42/ieeg/sub-01_ses-42_task-seizure_run-01_ieeg.edf
+        sha256: 589f6e2a0fafdd11773d354cea72597b961e4ce8c8817e61f81541726537bf2c
+        size: 85112

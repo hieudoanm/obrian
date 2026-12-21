@@ -214,3 +214,23 @@ def test_ieeg_fif_generated(tmp_path):
     out, _ = apply_ops(rec, [{"key": "crop", "params": {"start_s": 0, "stop_s": 0.5}}])
     dest = export_derivative(out, tmp_path / "ieeg_out.npy")
     assert dest.is_file()
+
+
+def test_ieeg_seeg_real_edf(tmp_path):
+    """Real sEEG EDF (NEMAR on007095, CC0): annotations + export work;
+    EDF has no iEEG channel typing so modality stays honestly 'eeg'."""
+    pytest.importorskip("mne")
+    from tests.fixtures import fixture_path
+
+    p = fixture_path("ieeg-seeg-edf")
+    rec = _load(p)
+    assert rec.sampling_rate == pytest.approx(200)
+    assert len(rec.channel_names or []) >= 2
+    anns = (rec.metadata or {}).get("annotations") or []
+    assert len(anns) >= 1  # stimulation trigger annotations present
+    # resample re-times the annotations
+    out, _ = apply_ops(rec, [{"key": "resample", "params": {"to_hz": 100.0}}])
+    out_anns = (out.metadata or {}).get("annotations") or []
+    assert out_anns and out_anns[0]["onset_s"] == pytest.approx(anns[0]["onset_s"] / 2, abs=0.02)
+    dest = export_derivative(out, tmp_path / "seeg_out.npy")
+    assert dest.is_file()
