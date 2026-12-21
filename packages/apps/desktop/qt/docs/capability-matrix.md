@@ -7,7 +7,7 @@ Statuses: **Full** = verified end-to-end · **Limited** = works with documented 
 | Modality | Import | Inspect | Visualise | Preprocess | Export | Model inference |
 | --- | --- | --- | --- | --- | --- | --- |
 | EEG | Full (`.npy/.npz/.fif/.edf/.bdf/.vhdr/.snirf/.nir/.hdr`) | Full | Full (signal + topography) | Full (array ops) | Full (`.npy`+sidecar, `.fif` for MNE-native) | Per adapter — e.g. EEG adapters verified per manifest `verification` flags |
-| MEG | Full (`.fif` CTF/Neuromag) | Limited — sensor _kinds_ recorded; per-coil positions not extracted from FIF | Limited — position-dependent views need metadata the reader does not yet provide | Limited — temporal ops OK; spatial ops absent; average reference refused | Limited (`.npy`+sidecar; spatial metadata carried only where source exposes it) | Per adapter (MEGXL/BBL/MEG-GPT declared; hardware-verified subset only) |
+| MEG | Full (`.fif` CTF/Neuromag) | Limited — channel positions extracted from FIF/CTF headers; comp-matrix details not expanded | Limited — sensor layout available; field/topography views not MEG-specific | Limited — temporal ops OK; spatial ops absent; average reference refused | Limited (`.npy`+sidecar carries positions where source exposes them) | Per adapter (MEGXL/BBL/MEG-GPT declared; hardware-verified subset only) |
 | OPM-MEG | Experimental — loads only if the file parses as FIF/MNE; no OPM-specific geometry handling | Limited | Limited | Limited | Limited | No verified adapter path |
 | iEEG | Full (`.fif` SEEG/ECoG channel types) | Full | Full | Full | Full (`.fif` for MNE-native) | Per adapter (several iEEG-verified adapters exist) |
 | fMRI | No — NIfTI volumes rejected by `BrainRecording` (explicit error); slice browsing works in Datasets | Limited (volume proxy metadata) | Limited (orthogonal slice planes + timepoints) | No | No | Parcellated `.npy` inputs only (per-model parcel count) |
@@ -18,3 +18,4 @@ Statuses: **Full** = verified end-to-end · **Limited** = works with documented 
 - Average reference applies to EEG-eligible channel types (eeg/seeg/ecog), excludes marked-bad and auxiliary channels, and is refused for MEG.
 - NIfTI/CIFTI model ingestion is not implemented; fMRI adapters consume parcellated time series (`.npy`/`.npz`), not volumes.
 - `.npz`/`.npy`+sidecar is the derivative format for non-MNE-native sources; `format_limitations` is recorded in every sidecar.
+- File annotations (MNE events/markers) are captured into recording metadata, re-timed by resample/crop transforms (clipped to the kept window), and carried in derivative sidecars. User annotations in app state remain tied to the source recording.

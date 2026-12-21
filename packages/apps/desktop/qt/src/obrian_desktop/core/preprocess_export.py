@@ -111,6 +111,7 @@ def _sidecar(
         "reference_excluded": meta.get("reference_excluded"),
         "n_times": meta.get("n_times"),
         "duration_s": meta.get("duration_s"),
+        "annotations": meta.get("annotations"),
         "operations": [o.get("op") for o in meta.get("operations", [])],
         "format_limitations": FORMAT_LIMITATIONS,
         "provenance": build_provenance(

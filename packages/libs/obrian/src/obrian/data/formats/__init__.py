@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import Any
 
 from obrian.core.exceptions import ValidationError
 from obrian.data.recording import BrainRecording
@@ -98,7 +99,11 @@ def _load_numpy(path: Path, modality: str | None) -> BrainRecording:
         units=meta.get("units"),
         source_path=path,
         source_format="numpy",
-        metadata={"shape": list(arr.shape), "dtype": str(arr.dtype)},
+        metadata={
+            "shape": list(arr.shape),
+            "dtype": str(arr.dtype),
+            **({"annotations": meta["annotations"]} if meta.get("annotations") else {}),
+        },
     )
 
 
@@ -154,6 +159,9 @@ def _load_mne(path: Path, modality: str | None) -> BrainRecording:
             metadata["dev_head_t"] = np.asarray(dev_head_t).round(6).tolist()
         except Exception:
             pass
+    annotations = _annotations(raw)
+    if annotations:
+        metadata["annotations"] = annotations
     return BrainRecording(
         data=path,  # upstream processor reads the path itself
         modality=detected,
@@ -167,6 +175,26 @@ def _load_mne(path: Path, modality: str | None) -> BrainRecording:
         source_format=path.suffix.lstrip(".").lower(),
         metadata=metadata,
     )
+
+
+def _annotations(raw: Any) -> list[dict[str, Any]]:
+    """MNE annotations → plain dicts (onset/duration in seconds)."""
+    try:
+        ann = raw.annotations
+        if ann is None or len(ann) == 0:
+            return []
+        return [
+            {
+                "onset_s": float(onset),
+                "duration_s": float(dur),
+                "description": str(desc),
+            }
+            for onset, dur, desc in zip(
+                ann.onset.tolist(), ann.duration.tolist(), ann.description.tolist(), strict=True
+            )
+        ][:10_000]
+    except Exception:
+        return []
 
 
 def _guess_modality(ch_types: list[str]) -> str:

@@ -197,6 +197,7 @@ class BrainRecording(BaseModel):
                 "n_times": int(raw.n_times),
                 "duration_s": float(raw.times[-1]) if raw.n_times else 0.0,
                 "mne_first_samp": int(raw.first_samp),
+                **cls._ann_meta(raw),
             },
         )
 
@@ -408,7 +409,7 @@ class BrainRecording(BaseModel):
             raise RecordingValidationError(
                 f"Unknown resample method '{method}'. Use 'fft' or 'polyphase'."
             )
-        return self._transformed(
+        out = self._transformed(
             data=new_data,
             sampling_rate=float(sampling_rate),
             op={
@@ -418,6 +419,25 @@ class BrainRecording(BaseModel):
                 "to_hz": float(sampling_rate),
             },
         )
+        anns = self._adjust_annotations_resample(sampling_rate)
+        if anns is not None:
+            out = out.model_copy(update={"metadata": {**out.metadata, "annotations": anns}})
+        return out
+
+    def _adjust_annotations_resample(self, to_hz: float) -> list[dict[str, Any]] | None:
+        """Scale annotation times by the sampling-rate ratio."""
+        anns = (self.metadata or {}).get("annotations")
+        if not anns or not self.sampling_rate:
+            return None
+        scale = float(to_hz) / float(self.sampling_rate)
+        return [
+            {
+                **a,
+                "onset_s": float(a.get("onset_s", 0.0)) * scale,
+                "duration_s": float(a.get("duration_s", 0.0)) * scale,
+            }
+            for a in anns
+        ]
 
     def select_channels(self, names: list[str]) -> BrainRecording:
         """Keep only the named channels. Order follows `names`."""
@@ -462,10 +482,48 @@ class BrainRecording(BaseModel):
                 f"Empty crop: [{start}, {stop}) s on {n} samples @ {self.sampling_rate} Hz."
             )
         new_data = arr[..., i0:i1]
-        return self._transformed(
+        out = self._transformed(
             data=new_data,
             op={"op": "crop", "start_s": start, "stop_s": stop},
         )
+        anns = self._adjust_annotations_crop(start, stop)
+        if anns is not None:
+            out = out.model_copy(update={"metadata": {**out.metadata, "annotations": anns}})
+        return out
+
+    def _adjust_annotations_crop(
+        self, start: float, stop: float | None
+    ) -> list[dict[str, Any]] | None:
+        """Shift annotations into crop-relative time; drop those outside."""
+        anns = (self.metadata or {}).get("annotations")
+        if not anns:
+            return None
+        end = stop if stop is not None else self.duration
+        out = []
+        for a in anns:
+            o = float(a.get("onset_s", 0.0)) - start
+            d = float(a.get("duration_s", 0.0))
+            # keep annotations overlapping [start, end)
+            if o + d <= 0 or o >= (end - start if end is not None else float("inf")):
+                continue
+            out.append(
+                {
+                    **a,
+                    "onset_s": max(0.0, o),
+                    "duration_s": min(d, (end - start) - max(0.0, o)) if end is not None else d,
+                }
+            )
+        return out
+
+    @staticmethod
+    def _ann_meta(raw: Any) -> dict[str, Any]:
+        try:
+            from obrian.data.formats import _annotations
+
+            anns = _annotations(raw)
+            return {"annotations": anns} if anns else {}
+        except Exception:
+            return {}
 
     # -- internals ------------------------------------------------------------
 
