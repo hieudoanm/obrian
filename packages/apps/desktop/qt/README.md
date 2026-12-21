@@ -30,7 +30,7 @@ make run                     # single launch
   - Import `.npy/.npz/.fif/.edf/.bdf/.vhdr/.snirf/.nir/.hdr` via file picker, multi-select or drag & drop, with a metadata probe before registration; missing files can be relinked to their new location without losing annotations.
   - Library grid with search and filters (modality, format, sampling-rate/channel-count/duration buckets, status) plus nine sort orders; cached inspection metadata keeps filtering instant.
   - Detail view with Overview / Channels / Signal / Events & Annotations / Spatial / Metadata / Compare tabs: validation findings, per-channel table (type, unit, bad flag, position availability), a lazy windowed signal viewer (pan/zoom, per-channel toggles, z-normalise, event markers, save-window-as-derived-`.npy`), user annotations stored in app state (never in the source file) with JSON export, a 2-D sensor-layout view when the file carries electrode positions, full structured-metadata export, and side-by-side metadata comparison.
-- **Datasets** — dataset manager and BIDS explorer: register a dataset root, scan it for BIDS conventions (`dataset_description.json`, `participants.tsv`, `sub-`/`ses-` entities) or plain inventories, browse the file tree with modality counts, and inspect files — NIfTI volumes get an axial/coronal/sagittal slice viewer, signal files can be handed to the Recordings library.
+- **Datasets** — dataset manager and BIDS explorer: register a dataset root, scan it for BIDS conventions (`dataset_description.json`, `participants.tsv`, `sub-`/`ses-`/`task-`/`run-` entities, events/channels/electrodes sidecars) or plain inventories. Scans run in the background with progress, cancellation, traversal bounds, change-detection caching in `state.db`, and on-demand rescan. Formal structural BIDS validation reports severity/path/field/explanation findings (valid / warnings / invalid / not-BIDS / unavailable — it is not the official BIDS Validator and never modifies data). NIfTI volumes get a lazy, orientation-aware slice viewer (axial/coronal/sagittal via the image affine, 4-D timepoints, intensity window, voxel/world coordinates); signal files can be handed to the Recordings library.
 - **Workbench** — preprocessing pipeline editor over a library recording: ordered op cards (crop, resample, select channels) with per-op parameters, a live estimated-output preview, background execution on `ctx.tasks`, and export to `<stem>_preprocessed.npy` plus a JSON sidecar. Pipelines persist per recording.
 - **Benchmark** — Benchmark Lab: pick a library recording and a set of installed models, run the SDK's `obrian.benchmark.Benchmark` on a worker (with cancellation), review the result summary, and save the `.obrian` bundle.
 - **Studio** — Visualization Studio: pick any recording or `.obrian` result/benchmark bundle and render figures with matplotlib — signal waveforms, NIfTI slice montages, array summaries, and bundle diagnostics — then save individual figures as PNG.
@@ -57,6 +57,7 @@ Desktop state lives in `<OBRIAN_HOME>/desktop/state.db` — a SQLite database wi
 - `recordings` — library entries: `id`, `name`, `path`, `modality`, cached inspection fields (`format`, `sfreq`, `n_channels`, `n_samples`, `duration_s`, `file_size`, `subject`, `session`, `task`, `checksum`), `status`/`status_detail`, `last_opened`, `derived_from`, and a `metadata` bag (`shape`, `dtype`, `units`, `has_positions`, `n_events`, `channel_types`, `workbench_ops`). Cached fields are refreshed on open/import/relink; `status: "missing"` is computed live from the filesystem, not stored.
 - `annotations` — per-recording user markers `{entry_id, ann_id, onset_s, duration_s, text, created_at, updated_at}`.
 - `datasets` — registered dataset roots `{id, name, root, kind, added_at}` (`kind` = `bids`/`plain`).
+- `dataset_scans` — cached scan indexes per dataset `{dataset_id, scanned_at, fingerprint, payload}`; re-verified by a cheap filesystem fingerprint on selection and rescanned when the tree changes.
 - `tasks` — persisted background-task history `{id, name, status, message, created, finished}`.
 - `activity` — capped (50) audit log of imports, exports, annotations, relinks, removals.
 - `settings` — key/value store: `theme` (`dark`/`light`/`system`), `default_device`, `output_dir`, `examples_seeded`.
@@ -80,8 +81,12 @@ src/obrian_desktop/
     integrity.py       # file-existence/checksum verification for library entries
     preview.py         # bounded channel previews
     preprocess.py      # workbench op registry + .npy export
-    bids.py            # BIDS/plain dataset scanner (no pybids)
-    volume.py          # nibabel NIfTI probes + slice→PNG extraction
+    bids/              # dataset indexing: entities, sidecars, bounded
+                       #   scanner, hierarchy, structural validator
+    volume/            # lazy nibabel proxy (affine-aware slices, 4-D,
+                       #   LRU cache) + PNG/stat rendering
+    provenance.py      # derivation contract: source/method/params/
+                       #   software versions embedded in sidecars
     viz.py             # matplotlib figure engine for the Studio page
     context.py         # DesktopContext — dependency injection for pages
     examples.py        # synthetic example recordings seeded on first run

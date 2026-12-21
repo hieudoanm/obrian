@@ -31,6 +31,12 @@ Card {
                 font.pixelSize: 11
             }
             AppButton {
+                visible: datasetsCtl.detailVisible
+                text: "Rescan"
+                kind: "ghost"
+                onClicked: datasetsCtl.rescanDataset(datasetsCtl.selectedId)
+            }
+            AppButton {
                 text: "Add"
                 kind: "ghost"
                 iconName: "models"

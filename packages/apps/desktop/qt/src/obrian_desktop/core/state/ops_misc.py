@@ -72,3 +72,18 @@ class MiscOps:
                     (k, json.dumps(v)),
                 )
         self._conn.commit()
+
+    def backup(self, dest: str | Path) -> Path:
+        """Online backup of state.db via SQLite's backup API — safe while
+        the app is running. Returns the destination path."""
+        import sqlite3
+        from pathlib import Path
+
+        target = Path(dest)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        out = sqlite3.connect(str(target))
+        try:
+            self._conn.backup(out)
+        finally:
+            out.close()
+        return target

@@ -69,7 +69,7 @@ def test_scan_max_files(tmp_path):
     for i in range(5):
         _nifti(tmp_path / f"v{i}.nii", shape=(2, 2, 2))
     rep = scan_dataset(tmp_path, max_files=3)
-    assert rep["n_files"] == 3 and rep["skipped"] >= 2
+    assert rep["n_files"] == 3 and rep["truncated"]
 
 
 def test_scan_participants_only(tmp_path):
@@ -142,6 +142,22 @@ def test_dataset_crud(tmp_path):
     assert state.datasets == []
 
 
+def test_dataset_scan_cache(tmp_path):
+    state = DesktopState(path=tmp_path / "s.json")
+    d = state.add_dataset("/data/x")
+    assert state.dataset_scan(d.id) is None
+    payload = {"ok": True, "stamp": {"entries": 3, "max_mtime": 1.0}, "files": []}
+    state.save_dataset_scan(d.id, payload, payload["stamp"])
+    got = state.dataset_scan(d.id)
+    assert got["payload"]["stamp"] == payload["stamp"]
+    assert got["scanned_at"] > 0
+    state.set_dataset_kind(d.id, "bids")
+    assert state.dataset(d.id).kind == "bids"
+    state.clear_dataset_scan(d.id)
+    assert state.dataset_scan(d.id) is None
+    state.remove_dataset(d.id)
+
+
 def test_dataset_persistence(tmp_path):
     p = tmp_path / "s.json"
     s1 = DesktopState(path=p)
@@ -160,17 +176,24 @@ def test_controller_add_select_remove(ctx, tmp_path, qapp):
     _bids_tree(tmp_path / "ds")
     root = tmp_path / "ds"
     with pytest.MonkeyPatch.context() as mp:
-        mp.setattr("obrian_desktop.controllers.datasets.scan_dataset", lambda r: scan_dataset(r))
+        mp.setattr(
+            "obrian_desktop.controllers.datasets.handlers.scan_dataset",
+            lambda r, **kw: scan_dataset(r, **kw),
+        )
         ctl.addDataset(str(root))
         qapp.processEvents()
     assert len(ctl.datasets) == 1
     ds_id = ctl.datasets[0]["id"]
     ctl.selectDataset(ds_id)
-    # scan runs on task pool — wait for finish
-    for _ in range(100):
+    # scan runs on task pool — wait for finish (real timeout, not spin)
+    import time
+
+    deadline = time.time() + 10.0
+    while time.time() < deadline:
         qapp.processEvents()
         if not ctl.detail["scanning"]:
             break
+        time.sleep(0.01)
     assert ctl.detail["is_bids"] and ctl.detail["n_files"] == 2
     ctl.removeDataset(ds_id)
     assert ctl.datasets == [] and not ctl.detailVisible
@@ -183,3 +206,61 @@ def test_controller_add_bad_path(ctx, qapp):
     ctl.addDataset(str(ctx.state.root_dir / "nope"))
     qapp.processEvents()
     assert errors and ctl.datasets == []
+
+
+def _wait(ctx, qapp, pred, timeout=10.0):
+    import time
+
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        qapp.processEvents()
+        if pred():
+            return True
+        time.sleep(0.01)
+    return False
+
+
+def test_controller_volume_viewer(ctx, tmp_path, qapp):
+    root = tmp_path / "vols"
+    root.mkdir()
+    data = np.zeros((4, 5, 6, 3), dtype=np.float32)
+    nib.save(nib.Nifti1Image(data, np.eye(4)), str(root / "v4.nii"))
+    ctl = DatasetsController(ctx)
+    ctl.addDataset(str(root))
+    ds_id = ctl.datasets[0]["id"]
+    assert _wait(ctx, qapp, lambda: not ctl.detail["scanning"])
+    path = next(f["path"] for f in ctl.files if f["kind"] == "volume")
+    ctl.openFile(path)
+    assert ctl.volumeInfo["ok"] and ctl.volumeInfo["time_points"] == 3
+    assert _wait(ctx, qapp, lambda: ctl.sliceInfo.get("ok") is True)
+    sl = ctl.sliceInfo
+    assert sl["time_max"] == 2 and sl["orientation"] == "RAS"
+    ctl.setSliceTime(2)
+    ctl.setSliceWindow(0.0, 1.0)
+    assert _wait(ctx, qapp, lambda: ctl.sliceInfo.get("time") == 2 and ctl.sliceInfo.get("ok"))
+    assert ctl.sliceInfo["window"] == [0.0, 1.0]
+    ctl.resetSliceWindow()
+    ctl.setSliceAxis("coronal")
+    assert _wait(ctx, qapp, lambda: ctl.sliceInfo.get("axis") == "coronal")
+    ctl.removeDataset(ds_id)
+
+
+def test_controller_validate_and_rescan(ctx, tmp_path, qapp):
+    root = tmp_path / "bids"
+    _bids_tree(root)
+    ctl = DatasetsController(ctx)
+    ctl.addDataset(str(root))
+    ds_id = ctl.datasets[0]["id"]
+    assert _wait(ctx, qapp, lambda: not ctl.detail["scanning"])
+    assert ctl.detail["is_bids"]
+    # cached index serves instantly on reselect; verify runs in background
+    ctl.selectDataset(ds_id)
+    assert _wait(ctx, qapp, lambda: ctl.detail["n_files"] == 2)
+    ctl.validateDataset()
+    assert _wait(ctx, qapp, lambda: not ctl.validation["running"])
+    assert ctl.validation["status"] in {"valid", "warnings", "invalid"}
+    assert ctl.validation["validator"]
+    # rescan clears cache and re-indexes
+    ctl.rescanDataset(ds_id)
+    assert _wait(ctx, qapp, lambda: not ctl.detail["scanning"] and ctl.detail["n_files"] == 2)
+    ctl.removeDataset(ds_id)

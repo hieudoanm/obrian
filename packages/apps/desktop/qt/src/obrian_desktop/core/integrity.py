@@ -52,3 +52,28 @@ def verify_entry(entry: Any, compute: bool = True) -> dict[str, Any]:
     if stored and digest and stored != digest:
         out["changed"] = True
     return out
+
+
+def probe_file(path: str | Path) -> dict[str, Any]:
+    """Cheap resource status — existence/accessibility, no hashing.
+
+    Statuses: ``present`` | ``missing`` | ``inaccessible`` | ``error``.
+    Distinct from ``verify_entry`` (which hashes contents): use this for
+    registry/status displays where a full checksum would be wasteful.
+    """
+    p = Path(path)
+    try:
+        st = p.stat()
+    except FileNotFoundError:
+        return {"status": "missing", "exists": False}
+    except PermissionError:
+        return {"status": "inaccessible", "exists": False}
+    except OSError as e:
+        return {"status": "error", "exists": False, "error": str(e)}
+    return {
+        "status": "present",
+        "exists": True,
+        "is_file": p.is_file(),
+        "size": st.st_size,
+        "mtime": st.st_mtime,
+    }

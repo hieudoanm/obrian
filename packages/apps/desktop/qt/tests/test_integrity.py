@@ -131,3 +131,16 @@ def test_integrity_prune_missing(qtbot, tmp_path):
     ctl = IntegrityController(ctx, RecordingSession())
     ctl.pruneMissing()
     assert state.recordings == []
+
+
+def test_probe_file_statuses(tmp_path):
+    from obrian_desktop.core.integrity import probe_file
+
+    f = tmp_path / "a.bin"
+    f.write_bytes(b"x")
+    assert probe_file(f)["status"] == "present"
+    assert probe_file(tmp_path / "nope")["status"] == "missing"
+    d = tmp_path / "dir_only"
+    d.mkdir()
+    rep = probe_file(d)
+    assert rep["status"] == "present" and rep["is_file"] is False

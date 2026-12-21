@@ -59,6 +59,8 @@ Card {
                 model: [
                     { label: "Subjects", value: datasetsCtl.detail.subjects.length },
                     { label: "Sessions", value: datasetsCtl.detail.sessions.length },
+                    { label: "Tasks", value: datasetsCtl.detail.tasks.length },
+                    { label: "Runs", value: datasetsCtl.detail.runs.length },
                     { label: "Files", value: datasetsCtl.detail.n_files }
                 ]
                 delegate: ColumnLayout {
@@ -76,11 +78,98 @@ Card {
             }
         }
 
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Text {
+                visible: datasetsCtl.detail.truncated || datasetsCtl.detail.cancelled
+                text: datasetsCtl.detail.cancelled ? "Scan cancelled — partial index."
+                      : "Index truncated at traversal limits — partial inventory."
+                color: theme.warning
+                font.pixelSize: 11
+            }
+            Item { Layout.fillWidth: true }
+            Text {
+                visible: datasetsCtl.detail.n_duplicates > 0 || datasetsCtl.detail.n_missing > 0
+                text: (datasetsCtl.detail.n_duplicates > 0 ? datasetsCtl.detail.n_duplicates + " duplicate hints · " : "")
+                      + (datasetsCtl.detail.n_missing > 0 ? datasetsCtl.detail.n_missing + " empty subject dirs" : "")
+                color: theme.warning
+                font.pixelSize: 11
+            }
+        }
+
         Text {
             visible: datasetsCtl.detail.scanning
-            text: "Scanning dataset…"
+            text: datasetsCtl.detail.verifying ? "Verifying cached index…" : "Scanning dataset…"
             color: theme.text_secondary
             font.pixelSize: 11
+        }
+
+        Rectangle { Layout.fillWidth: true; height: 1; color: theme.border }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            Text {
+                text: "BIDS validation"
+                color: theme.text
+                font.pixelSize: 12
+                font.weight: Font.Bold
+            }
+            Item { Layout.fillWidth: true }
+            Text {
+                visible: datasetsCtl.validation.status !== ""
+                text: {
+                    var v = datasetsCtl.validation;
+                    if (v.running) return "running…";
+                    var label = { valid: "Valid", warnings: "Valid with warnings",
+                                  invalid: "Invalid", not_bids: "Not BIDS",
+                                  unavailable: "Unavailable" }[v.status] || v.status;
+                    return label + (v.n_errors ? " — " + v.n_errors + " errors" : "")
+                           + (v.n_warnings ? ", " + v.n_warnings + " warnings" : "");
+                }
+                color: {
+                    var s = datasetsCtl.validation.status;
+                    return s === "valid" ? theme.success
+                         : (s === "warnings" || s === "invalid") ? theme.warning
+                         : theme.text_secondary;
+                }
+                font.pixelSize: 11
+            }
+            AppButton {
+                text: datasetsCtl.validation.running ? "Validating…" : "Validate"
+                kind: "ghost"
+                enabled: !datasetsCtl.validation.running
+                onClicked: datasetsCtl.validateDataset()
+            }
+        }
+        Text {
+            visible: datasetsCtl.validation.validator !== "" && !datasetsCtl.validation.running
+            text: datasetsCtl.validation.validator
+            color: theme.text_muted
+            font.pixelSize: 10
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            visible: (datasetsCtl.validation.findings || []).length > 0
+            Repeater {
+                model: (datasetsCtl.validation.findings || []).slice(0, 8)
+                delegate: Text {
+                    Layout.fillWidth: true
+                    text: "• [" + (modelData.severity === "error" ? "error" : "warn") + "] "
+                          + modelData.path + (modelData.field ? " — " + modelData.field : "")
+                          + ": " + modelData.message
+                    color: modelData.severity === "error" ? theme.error : theme.warning
+                    font.pixelSize: 10
+                    wrapMode: Text.WrapAnywhere
+                }
+            }
+            Text {
+                visible: datasetsCtl.validation.n_findings > 8
+                text: "…and " + (datasetsCtl.validation.n_findings - 8) + " more findings"
+                color: theme.text_muted
+                font.pixelSize: 10
+            }
         }
     }
 }

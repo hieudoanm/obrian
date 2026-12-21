@@ -106,6 +106,19 @@ class IntegrityController(QObject):
         self.ctx.state.log("library_pruned", f"Removed {n} missing entries")
         self._set_status(f"Removed {n} missing entries" if n else "No missing files")
 
+    @Slot(str, str, result=bool)
+    def relinkRecording(self, entry_id: str, new_path: str) -> bool:
+        """Repoint a library entry whose file was moved. Metadata is kept;
+        the checksum is cleared so the next verify re-hashes the new file."""
+        entry = self.ctx.state.relink_recording(entry_id, new_path)
+        if entry is None:
+            return False
+        self._on_library_changed()
+        self.session.notify()
+        self.ctx.state.log("recording_relinked", f"Relinked {entry.name}")
+        self._set_status(f"Relinked {entry.name}")
+        return True
+
     @Slot(result="QVariantMap")
     def storageInfo(self) -> dict[str, Any]:
         return self.ctx.state.library_storage()

@@ -61,11 +61,32 @@ class DatasetOps:
             id=r["id"], name=r["name"], root=r["root"], kind=r["kind"] or "", added_at=r["added_at"]
         )
 
+    def set_dataset_kind(self, entry_id: str, kind: str) -> None:
+        self._ensure_loaded()
+        self._conn.execute("UPDATE datasets SET kind = ? WHERE id = ?", (kind, entry_id))
+        self._conn.commit()
+
     def remove_dataset(self, entry_id: str) -> None:
         self._ensure_loaded()
         row = self._conn.execute("SELECT name FROM datasets WHERE id = ?", (entry_id,)).fetchone()
         if row is None:
             return
         self._conn.execute("DELETE FROM datasets WHERE id = ?", (entry_id,))
+        self._conn.execute("DELETE FROM dataset_scans WHERE dataset_id = ?", (entry_id,))
         self._conn.commit()
         self.log("dataset_removed", f"Removed dataset {row['name']}")
+
+    def relink_dataset(self, entry_id: str, new_root: str | Path) -> DatasetEntry | None:
+        """Point a dataset entry at a moved root; drops the cached scan index."""
+        self._ensure_loaded()
+        p = Path(new_root).expanduser().resolve()
+        if not p.is_dir():
+            return None
+        row = self._conn.execute("SELECT id FROM datasets WHERE id = ?", (entry_id,)).fetchone()
+        if row is None:
+            return None
+        self._conn.execute("UPDATE datasets SET root = ? WHERE id = ?", (str(p), entry_id))
+        self._conn.execute("DELETE FROM dataset_scans WHERE dataset_id = ?", (entry_id,))
+        self._conn.commit()
+        self.log("dataset_relinked", f"Relinked dataset to {p}")
+        return self.dataset(entry_id)

@@ -93,6 +93,27 @@ Card {
                 value: card.sl.index ?? 0
                 onMoved: datasetsCtl.setSliceIndex(Math.round(value))
             }
+
+            // 4-D timepoint navigation (fMRI etc.)
+            RowLayout {
+                visible: (card.sl.time_max ?? 0) > 0
+                Layout.fillWidth: true
+                spacing: 6
+                Text { text: "t"; color: theme.text_muted; font.pixelSize: 10 }
+                Slider {
+                    Layout.fillWidth: true
+                    from: 0
+                    to: Math.max(0, (card.sl.time_max ?? 0))
+                    value: card.sl.time ?? 0
+                    onMoved: datasetsCtl.setSliceTime(Math.round(value))
+                }
+                Text {
+                    text: (card.sl.time ?? 0) + " / " + (card.sl.time_max ?? 0)
+                    color: theme.text_muted
+                    font.pixelSize: 10
+                }
+            }
+
             Text {
                 Layout.fillWidth: true
                 text: "min " + (card.sl.min ?? 0).toFixed(3)
@@ -100,6 +121,47 @@ Card {
                       + "  mean " + (card.sl.mean ?? 0).toFixed(3)
                 color: theme.text_muted
                 font.pixelSize: 10
+            }
+
+            // orientation + coordinates
+            Text {
+                Layout.fillWidth: true
+                text: "orientation " + (card.sl.orientation || card.vol.orientation || "unknown")
+                      + "   voxel " + JSON.stringify(card.sl.voxel || [])
+                      + "   world " + JSON.stringify(card.sl.world_mm || [])
+                color: theme.text_muted
+                font.pixelSize: 10
+                elide: Text.ElideMiddle
+            }
+
+            // intensity window (display only)
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                Text { text: "window"; color: theme.text_muted; font.pixelSize: 10 }
+                TextField {
+                    id: vminField
+                    Layout.preferredWidth: 70
+                    placeholderText: "min"
+                    font.pixelSize: 10
+                }
+                TextField {
+                    id: vmaxField
+                    Layout.preferredWidth: 70
+                    placeholderText: "max"
+                    font.pixelSize: 10
+                }
+                AppButton {
+                    text: "Apply"
+                    kind: "ghost"
+                    enabled: vminField.text !== "" && vmaxField.text !== ""
+                    onClicked: datasetsCtl.setSliceWindow(parseFloat(vminField.text), parseFloat(vmaxField.text))
+                }
+                AppButton {
+                    text: "Auto"
+                    kind: "ghost"
+                    onClicked: { vminField.text = ""; vmaxField.text = ""; datasetsCtl.resetSliceWindow() }
+                }
             }
         }
 

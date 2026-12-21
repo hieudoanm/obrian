@@ -9,9 +9,10 @@ preprocessed output can be re-imported into the library.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
+
+from obrian_desktop.core.preprocess_export import export_npy as export_npy
 
 # -- op registry ---------------------------------------------------------------
 
@@ -159,28 +160,3 @@ def preview(rec: Any, ops: list[dict[str, Any]]) -> dict[str, Any]:
         "sampling_rate": sr,
         "duration_s": round(dur, 3) if dur is not None else None,
     }
-
-
-# -- export ---------------------------------------------------------------------
-
-
-def export_npy(rec: Any, out_path: str | Path) -> Path:
-    """Write ``data`` as ``.npy`` + ``<name>.npy.json`` sidecar for re-import."""
-    import numpy as np
-
-    out = Path(out_path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    if out.suffix != ".npy":
-        out = out.with_suffix(".npy")
-    np.save(out, np.asarray(rec.data))
-    sidecar = {
-        "sampling_rate": rec.sampling_rate,
-        "modality": rec.modality,
-        "channel_names": rec.channel_names,
-        "channel_units": rec.channel_units,
-        "units": rec.units,
-        "operations": [o.get("op") for o in rec.metadata.get("operations", [])],
-    }
-    sidecar = {k: v for k, v in sidecar.items() if v not in (None, [], "")}
-    out.with_suffix(".npy.json").write_text(json.dumps(sidecar, indent=2))
-    return out

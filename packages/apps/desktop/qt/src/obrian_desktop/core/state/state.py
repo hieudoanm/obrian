@@ -28,13 +28,16 @@ from obrian_desktop.core.state.ops_datasets import DatasetOps
 from obrian_desktop.core.state.ops_integrity import IntegrityOps
 from obrian_desktop.core.state.ops_misc import MiscOps
 from obrian_desktop.core.state.ops_recordings import RecordingOps
+from obrian_desktop.core.state.ops_scans import ScanOps
 from obrian_desktop.core.state.ops_tasks import TaskOps
 from obrian_desktop.core.store.db import connect
 
 __all__ = ["ActivityItem", "DatasetEntry", "DesktopSettings", "DesktopState", "RecordingEntry"]
 
 
-class DesktopState(RecordingOps, AnnotationOps, MiscOps, TaskOps, IntegrityOps, DatasetOps):
+class DesktopState(
+    RecordingOps, AnnotationOps, MiscOps, TaskOps, IntegrityOps, DatasetOps, ScanOps
+):
     """SQLite-backed GUI state. Cheap to construct; migrates on open."""
 
     MAX_ACTIVITY = 50

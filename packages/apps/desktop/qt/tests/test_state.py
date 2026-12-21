@@ -80,3 +80,32 @@ def test_root_dir_and_activity_order(tmp_path):
     state.log("a", "first")
     state.log("b", "second")
     assert state.activity[0].text == "second"  # newest first
+
+
+def test_relink_recording_and_dataset(tmp_path):
+    state = DesktopState(path=tmp_path / "s.json")
+    rec_file = tmp_path / "old.fif"
+    rec_file.write_bytes(b"data")
+    e = state.add_recording(str(rec_file))
+    moved = tmp_path / "moved.fif"
+    moved.write_bytes(b"data")
+    out = state.relink_recording(e.id, str(moved))
+    assert out is not None and out.path == str(moved.resolve())
+    assert out.checksum == ""
+    assert state.relink_recording(e.id, str(tmp_path / "nope.fif")) is None
+    d = state.add_dataset(str(tmp_path))
+    newroot = tmp_path / "sub"
+    newroot.mkdir()
+    out = state.relink_dataset(d.id, str(newroot))
+    assert out is not None and out.root == str(newroot.resolve())
+    assert state.relink_dataset(d.id, str(tmp_path / "nope_dir")) is None
+
+
+def test_state_backup(tmp_path):
+    state = DesktopState(path=tmp_path / "s.json")
+    state.add_dataset("/data/x")
+    dest = state.backup(tmp_path / "backup" / "state.db")
+    assert dest.is_file() and dest.stat().st_size > 0
+    clone = DesktopState(path=dest)
+    assert len(clone.datasets) == 1
+    clone.close()

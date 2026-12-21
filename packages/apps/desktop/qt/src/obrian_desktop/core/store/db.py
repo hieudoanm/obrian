@@ -88,6 +88,17 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_datasets_root ON datasets(root);
         """,
     ),
+    (
+        5,
+        """
+        CREATE TABLE dataset_scans (
+            dataset_id TEXT PRIMARY KEY,
+            scanned_at REAL,
+            fingerprint TEXT,
+            payload TEXT
+        );
+        """,
+    ),
 ]
 
 
@@ -97,6 +108,7 @@ def connect(path: str | Path) -> sqlite3.Connection:
     p.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(p), check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")  # enforced for tables that declare FKs
     migrate(conn)
     return conn
 

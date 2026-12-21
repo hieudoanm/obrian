@@ -154,3 +154,29 @@ def test_controller_run_failure(ctx, tmp_path, qapp):
         if not ctl.busy:
             break
     assert not ctl.result["ok"] and errors
+
+
+def test_export_npy_provenance(tmp_path):
+    import json as _json
+
+    rec = _rec(tmp_path)
+    ops = [{"key": "crop", "params": {"start_s": 0.0, "stop_s": 1.0}}]
+    dest = export_npy(rec, tmp_path / "out.npy", ops=ops)
+    side = _json.loads(dest.with_suffix(".npy.json").read_text())
+    prov = side["provenance"]
+    assert prov["schema"] == 1 and prov["method"] == "obrian-desktop workbench"
+    assert prov["params"]["ops"] == ops
+    assert prov["software"]["numpy"]
+    assert prov["source"]["path"] or prov["output"]["path"]
+    assert "channel_types" not in side  # absent metadata keys are dropped
+
+
+def test_provenance_merge_metadata():
+    from obrian_desktop.core.provenance import build_provenance, merge_metadata
+
+    base = {"sfreq": 256.0, "channel_names": ["Fp1"], "provenance": {"schema": 1}}
+    prov = build_provenance("src.fif", "out.npy", "npy", "test", {"a": 1})
+    merged = merge_metadata(base, {"provenance": prov, "shape": [2, 100]})
+    assert merged["sfreq"] == 256.0 and merged["shape"] == [2, 100]
+    assert merged["provenance"] == [{"schema": 1}, prov]
+    assert merge_metadata(None, {}) == {}

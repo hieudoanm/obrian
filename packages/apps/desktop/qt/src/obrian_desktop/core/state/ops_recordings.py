@@ -160,11 +160,14 @@ class RecordingOps:
         if e is None:
             return None
         p = Path(new_path).expanduser().resolve()
+        if not p.is_file():
+            return None
         e.path = str(p)
         e.name = p.name
         e.status = "unknown"
         e.status_detail = ""
         e.file_size = None
+        e.checksum = ""  # re-verify integrity against the new location
         self._insert_recording(e)
         self.log("recording_relinked", f"Relinked {e.name}")
         return e

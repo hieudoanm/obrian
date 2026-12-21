@@ -149,7 +149,7 @@ class WorkbenchController(QObject):
         out_dir = self._out_dir or str(self.ctx.state.root_dir / "preprocessed")
         stem = Path(self._selected.name).stem if self._selected else "recording"
         dest = Path(out_dir) / f"{stem}_preprocessed.npy"
-        written = export_npy(out, dest)
+        written = export_npy(out, dest, ops=ops)
         return {
             "ok": True,
             "path": str(written),
