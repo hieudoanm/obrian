@@ -127,8 +127,10 @@ class ViewerMixin:
                 path, axis=axis, index=index, time=self._slice_time, vmin=vmin, vmax=vmax
             )
 
-        # Only the newest slice task id is tracked — stale results are dropped
-        # by the task-id guard in ``_on_task_finished``.
+        # Cancel the superseded request, then track only the newest — stale
+        # results are also dropped by the task-id guard in ``_on_task_finished``.
+        if self._slice_task is not None:
+            self.ctx.tasks.cancel(self._slice_task)
         self._slice_task = self.ctx.tasks.submit(work, name="volume slice")
         self.sliceChanged.emit()
 
