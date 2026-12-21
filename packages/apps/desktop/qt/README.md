@@ -34,6 +34,7 @@ make run                     # single launch
 - **Workbench** — preprocessing pipeline editor over a library recording: ordered op cards (crop, resample, channel selection, band/high/low-pass and notch filters, average reference, bad-channel marking) with reorder, enable/disable and per-op parameters; named pipeline configs save/load/delete; per-step modality compatibility is checked before run; a live estimated-output preview; background execution on `ctx.tasks`; export to `<stem>_preprocessed.npy` plus a JSON sidecar with a full provenance record. Each successful run registers the output as a derived recording linked to its source (`derived_from`) — originals are never modified.
 - **Benchmark** — Benchmark Lab: pick one or more library recordings and a set of installed models, choose device/warmup/measured runs, and sweep `obrian.benchmark.Benchmark` over the matrix on a worker (with cancellation). Every run is persisted to `state.db` with the effective config, the resolved recording brief actually fed to each model (modality/sfreq/channels/duration/units/fingerprint — identical input for all models in a sweep) and per-model detail (compatibility, load time, latency mean/median/min–max/std, RSS delta, output shape/dtype, adapter preprocessing provenance). Results show a live summary grid, a run-history panel (view/delete), and a side-by-side comparison table across saved runs.
 - **Studio** — Visualization Studio: pick any recording or `.obrian` result/benchmark bundle and render figures with matplotlib — signal waveforms with event markers, Welch PSD spectra, z-normalised channel overlays, PCA embedding scatters for 2-D model outputs, array summaries, and bundle diagnostics (NIfTI volumes stay in the Datasets viewer). Signal files also get an interactive canvas viewer (decimated stacked traces, drag-pan, wheel-zoom, event markers) above the figures.
+- **Projects** — research-project manager: group library recordings, datasets and saved benchmark runs into named projects with a description and free-text notes. Each workspace item carries its own note and resolves live against the library (missing sources are flagged, never silently dropped). Items open their owning page pre-selected, and "Export manifest" writes a self-describing `<name>.project.json` (schema `obrian.project/1`) with project metadata, per-item notes and resolved paths into a chosen folder.
 - **Experiments** — guided inference dialog (recording → installed model → compatibility verdict → device → output dir), background execution with elapsed-time status, `.obrian` result bundles saved to the OBrian results directory, a saved-results browser with provenance, and export.
 - **Tasks** — Task Center: live status and persisted history of every background job (imports, pulls, loads, inference, benchmarks, preprocessing, exports) with progress, messages and cancellation.
 - **Settings** — dark/light theme, default device, output directory, About (versions, links).
@@ -89,19 +90,20 @@ src/obrian_desktop/
                        #   LRU cache) + PNG/stat rendering
     provenance.py      # derivation contract: source/method/params/
                        #   software versions embedded in sidecars
-    viz.py             # matplotlib figure engine for the Studio page
+    viz/               # matplotlib figure engine for the Studio page
+    project_export.py  # project manifest builder (obrian.project/1)
     context.py         # DesktopContext — dependency injection for pages
     examples.py        # synthetic example recordings seeded on first run
   controllers/         # QML-facing controllers — packages per page (recordings/,
-                       #   models/, experiments/) + single-file controllers
-                       #   (datasets, workbench, bench, studio, tasks, overview,
-                       #   settings, app_controller, theme)
+                       #   models/, experiments/, datasets/, workbench/, bench/,
+                       #   studio/, projects/) + single-file controllers
+                       #   (tasks, overview, settings, app_controller, theme)
   theme/               # design tokens exposed to QML as `theme.*`
   qml/
     Main.qml           # window shell, navigation, dialogs
     components/        # themed primitives + per-page subdirs (recordings/,
                        #   models/, experiments/, datasets/, workbench/, bench/,
-                       #   studio/, tasks/, settings/, shell/)
+                       #   studio/, projects/, tasks/, settings/, shell/)
     pages/             # thin composition roots, one per page
   resources/           # app logo + icons
 scripts/dev.py         # watch-and-restart dev launcher

@@ -132,6 +132,31 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_benchmark_runs_batch ON benchmark_runs(batch_id);
         """,
     ),
+    (
+        8,
+        """
+        CREATE TABLE projects (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            description TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at REAL,
+            updated_at REAL
+        );
+        CREATE INDEX idx_projects_updated ON projects(updated_at DESC);
+        CREATE TABLE project_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            kind TEXT NOT NULL,
+            ref_id TEXT NOT NULL,
+            note TEXT NOT NULL DEFAULT '',
+            position INTEGER NOT NULL DEFAULT 0,
+            added_at REAL,
+            UNIQUE(project_id, kind, ref_id)
+        );
+        CREATE INDEX idx_project_items_project ON project_items(project_id, position);
+        """,
+    ),
 ]
 
 

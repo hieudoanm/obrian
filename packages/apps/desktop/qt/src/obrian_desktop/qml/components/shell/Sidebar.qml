@@ -80,6 +80,7 @@ Rectangle {
                 { key: "workbench", icon: "workbench", label: "Workbench" },
                 { key: "bench", icon: "experiments", label: "Benchmark" },
                 { key: "studio", icon: "studio", label: "Studio" },
+                { key: "projects", icon: "projects", label: "Projects" },
                 { key: "experiments", icon: "experiments", label: "Experiments" },
                 { key: "tasks", icon: "tasks", label: "Tasks" }
             ]

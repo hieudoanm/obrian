@@ -15,6 +15,7 @@ PAGES = (
     "workbench",
     "bench",
     "studio",
+    "projects",
     "experiments",
     "tasks",
     "settings",

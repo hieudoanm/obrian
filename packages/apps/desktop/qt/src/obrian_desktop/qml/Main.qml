@@ -37,7 +37,7 @@ ApplicationWindow {
             StackLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                currentIndex: ["overview", "models", "recordings", "datasets", "workbench", "bench", "studio", "experiments", "tasks", "settings"].indexOf(app.currentPage)
+                currentIndex: ["overview", "models", "recordings", "datasets", "workbench", "bench", "studio", "projects", "experiments", "tasks", "settings"].indexOf(app.currentPage)
 
                 OverviewPage {}
                 ModelsPage {}
@@ -46,6 +46,7 @@ ApplicationWindow {
                 WorkbenchPage {}
                 BenchPage {}
                 StudioPage {}
+                ProjectsPage {}
                 ExperimentsPage {}
                 TasksPage {}
                 SettingsPage {}
