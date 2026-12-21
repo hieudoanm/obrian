@@ -39,6 +39,35 @@ Card {
             elide: Text.ElideMiddle
             Layout.fillWidth: true
         }
+
+        // Compare-with chip + picker
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+            visible: studioCtl.compareName !== ""
+            Icon { name: "studio"; iconSize: 12; color: theme.accent }
+            Text {
+                text: "vs " + studioCtl.compareName
+                color: theme.accent
+                font.pixelSize: 10
+                elide: Text.ElideMiddle
+                Layout.fillWidth: true
+            }
+            AppButton {
+                text: "✕"
+                kind: "ghost"
+                padding: 2
+                onClicked: studioCtl.clearCompare()
+            }
+        }
+        AppButton {
+            text: studioCtl.compareName !== "" ? "Change compare file…" : "Compare with…"
+            kind: "ghost"
+            iconName: "studio"
+            Layout.fillWidth: true
+            enabled: studioCtl.selected !== ""
+            onClicked: compareDialog.open()
+        }
         Rectangle { Layout.fillWidth: true; height: 1; color: theme.border }
 
         ListView {
@@ -94,5 +123,11 @@ Card {
         id: fileDialog
         title: "Open file to visualise"
         onAccepted: studioCtl.render(selectedFile)
+    }
+
+    Labs.FileDialog {
+        id: compareDialog
+        title: "Open comparison file"
+        onAccepted: studioCtl.setCompareFile(selectedFile)
     }
 }

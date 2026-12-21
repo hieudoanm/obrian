@@ -301,6 +301,43 @@ def test_studio_channel_toggles(tmp_path, qapp):
     assert ctl.viewerInfo["names"] == ["C1", "C2"]
 
 
+def test_studio_compare_mode(tmp_path, qapp):
+    from obrian_desktop.controllers.studio import StudioController
+
+    ctx = _studio_ctx(tmp_path, qapp)
+    other = tmp_path / "other.npy"
+    np.save(other, np.arange(50.0))
+    ctl = StudioController(ctx)
+    ctl.refresh()
+    path = ctl.files[0]["path"]
+    base_titles = None
+    ctl.selectFile(path)
+    _pump(qapp, ctl)
+    base_titles = [f["title"] for f in ctl.figures]
+    assert base_titles and not any(t.startswith("B ·") for t in base_titles)
+
+    # set a comparison file → figures render for both, B-prefixed
+    ctl.setCompareFile(str(other))
+    _pump(qapp, ctl)
+    assert ctl.compareName == "other.npy"
+    titles = [f["title"] for f in ctl.figures]
+    assert ctl.info.get("compare") == "other.npy"
+    assert any(t.startswith("B ·") for t in titles)
+    assert len(titles) > len(base_titles)
+
+    # missing compare file → error, state unchanged
+    errors = []
+    ctl.errorOccurred.connect(errors.append)
+    ctl.setCompareFile(str(tmp_path / "nope.npy"))
+    assert errors and ctl.compareName == "other.npy"
+
+    # clear → back to single-file figures
+    ctl.clearCompare()
+    _pump(qapp, ctl)
+    assert ctl.compareName == ""
+    assert not any(t.startswith("B ·") for t in ctl.figures[0]["title"])
+
+
 def test_studio_non_signal_has_no_viewer(tmp_path, qapp):
     from obrian_desktop.controllers.studio import StudioController
 

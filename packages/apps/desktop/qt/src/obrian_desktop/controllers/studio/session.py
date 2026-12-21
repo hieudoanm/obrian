@@ -26,6 +26,10 @@ class SessionMixin:
     def selected(self) -> str:
         return self._selected
 
+    @Property(str, notify=filesChanged)
+    def compareName(self) -> str:
+        return Path(self._compare).name if self._compare else ""
+
     # -- slots -------------------------------------------------------------------
 
     @Slot()
@@ -45,13 +49,35 @@ class SessionMixin:
             self.render(path)
 
     @Slot(str)
+    def setCompareFile(self, path: str) -> None:
+        """Render ``path`` alongside the current selection (figures prefixed B)."""
+        if not path or not Path(path).exists():
+            self.errorOccurred.emit("Compare file not found")
+            return
+        self._compare = path
+        self.filesChanged.emit()
+        if self._selected:
+            self.render(self._selected)
+
+    @Slot()
+    def clearCompare(self) -> None:
+        if self._compare is None:
+            return
+        self._compare = None
+        self.filesChanged.emit()
+        if self._selected:
+            self.render(self._selected)
+
+    @Slot(str)
     def render(self, path: str) -> None:
         if not path or self._busy:
             return
         self._busy = True
         self._selected = path
         self.figuresChanged.emit()
-        self._task = self.ctx.tasks.submit(lambda: _render(path, self.ctx.sdk), name="visualize")
+        self._task = self.ctx.tasks.submit(
+            lambda: _render(path, self.ctx.sdk, self._compare), name="visualize"
+        )
         self._wire()
         self._kick_viewer(path)
 
@@ -87,7 +113,22 @@ class SessionMixin:
         self.viewerChanged.emit()
 
 
-def _render(path: str, sdk: Any) -> dict[str, Any]:
+def _render(path: str, sdk: Any, compare: str | None = None) -> dict[str, Any]:
     from obrian_desktop.core.viz import visualize
 
-    return visualize(path, sdk)
+    rep = visualize(path, sdk)
+    if not compare:
+        return rep
+    rep["compare"] = Path(compare).name
+    try:
+        other = visualize(compare, sdk)
+    except Exception as exc:
+        rep["compare_error"] = f"{type(exc).__name__}: {exc}"
+        return rep
+    if other.get("ok"):
+        for fig in other.get("figures", []):
+            fig["title"] = "B · " + fig.get("title", "")
+        rep["figures"] = rep.get("figures", []) + other["figures"]
+    else:
+        rep["compare_error"] = other.get("error", "unavailable")
+    return rep
