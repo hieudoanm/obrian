@@ -21,6 +21,7 @@ class WorkbenchController(BuilderMixin, RunnerMixin, QObject):
         self._selected: Any = None
         self._ops: list[dict[str, Any]] = []
         self._out_dir = ""
+        self._batch_ids: set[str] = set()
         self._busy = False
         self._run_task: int | None = None
         self._result: dict[str, Any] = {}

@@ -42,9 +42,27 @@ Card {
                 height: 36
                 radius: 7
                 color: workbenchCtl.selectedId === modelData.id ? theme.hover : "transparent"
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: 8
+                    width: 14
+                    height: 14
+                    radius: 4
+                    color: workbenchCtl.batchIds.indexOf(modelData.id) >= 0 ? theme.accent : "transparent"
+                    border.color: workbenchCtl.batchIds.indexOf(modelData.id) >= 0 ? theme.accent : theme.border
+                    Text {
+                        anchors.centerIn: parent
+                        visible: workbenchCtl.batchIds.indexOf(modelData.id) >= 0
+                        text: "✓"
+                        color: theme.on_accent
+                        font.pixelSize: 10
+                    }
+                }
                 Text {
                     anchors.fill: parent
-                    anchors.leftMargin: 10
+                    anchors.leftMargin: 30
+                    anchors.rightMargin: 8
                     verticalAlignment: Text.AlignVCenter
                     text: modelData.name
                     color: theme.text
@@ -56,6 +74,15 @@ Card {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: workbenchCtl.selectRecording(modelData.id)
+                }
+                MouseArea {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: 26
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: workbenchCtl.toggleBatch(modelData.id)
                 }
             }
 
@@ -97,6 +124,35 @@ Card {
             onClicked: workbenchCtl.run()
         }
 
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+            AppButton {
+                text: "All"
+                kind: "ghost"
+                onClicked: workbenchCtl.selectAllBatch()
+            }
+            AppButton {
+                text: "None"
+                kind: "ghost"
+                onClicked: workbenchCtl.clearBatch()
+            }
+            Item { Layout.fillWidth: true }
+            AppButton {
+                text: workbenchCtl.busy ? "Running…" : "Batch (" + workbenchCtl.batchIds.length + ")"
+                kind: "secondary"
+                enabled: workbenchCtl.batchIds.length > 0 && workbenchCtl.ops.length > 0 && !workbenchCtl.busy
+                onClicked: workbenchCtl.runBatch(workbenchCtl.batchIds)
+            }
+        }
+        AppButton {
+            visible: workbenchCtl.busy
+            Layout.fillWidth: true
+            text: "Cancel"
+            kind: "ghost"
+            onClicked: workbenchCtl.cancel()
+        }
+
         // Result summary
         Rectangle {
             visible: Object.keys(workbenchCtl.result).length > 0
@@ -124,6 +180,12 @@ Card {
                     font.pixelSize: 10
                     elide: Text.ElideMiddle
                     Layout.fillWidth: true
+                }
+                Text {
+                    visible: workbenchCtl.result.ok === true && workbenchCtl.result.batch === true
+                    text: "Batch: " + (workbenchCtl.result.done || 0) + "/" + (workbenchCtl.result.total || 0) + " succeeded"
+                    color: theme.text_secondary
+                    font.pixelSize: 10
                 }
                 Text {
                     visible: workbenchCtl.result.ok === false

@@ -36,6 +36,28 @@ class BuilderMixin:
     def selectedId(self) -> str:
         return self._selected.id if self._selected else ""
 
+    @Property("QVariantList", notify=recordingsChanged)
+    def batchIds(self) -> list[str]:
+        return list(self._batch_ids)
+
+    @Slot(str)
+    def toggleBatch(self, entry_id: str) -> None:
+        if entry_id in self._batch_ids:
+            self._batch_ids.discard(entry_id)
+        else:
+            self._batch_ids.add(entry_id)
+        self.recordingsChanged.emit()
+
+    @Slot()
+    def selectAllBatch(self) -> None:
+        self._batch_ids = {r.id for r in self._recordings}
+        self.recordingsChanged.emit()
+
+    @Slot()
+    def clearBatch(self) -> None:
+        self._batch_ids.clear()
+        self.recordingsChanged.emit()
+
     @Property("QVariantList", notify=pipelineChanged)
     def opSpecs(self) -> list[dict[str, Any]]:
         return [{"key": k, **v} for k, v in OPS.items()]

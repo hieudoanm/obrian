@@ -317,3 +317,54 @@ def test_controller_pipeline_v2(ctx, tmp_path, qapp):
     assert ctl.ops[0]["key"] == "crop"
     ctl.deletePipeline(pid)
     assert ctl.pipelines == []
+
+
+def test_controller_batch(ctx, tmp_path, qapp):
+    ctl = _ctl(ctx, tmp_path)
+    p2 = tmp_path / "rec2.npy"
+    np.save(p2, np.zeros((2, 256), dtype=np.float32))
+    (tmp_path / "rec2.npy.json").write_text(json.dumps({"sampling_rate": 256.0}))
+    ctx.state.add_recording(p2)
+    ctl.refresh()
+    ids = [r["id"] for r in ctl.recordings]
+    assert len(ids) == 2
+
+    # batch selection state
+    assert ctl.batchIds == []
+    ctl.toggleBatch(ids[0])
+    assert ctl.batchIds == [ids[0]]
+    ctl.selectAllBatch()
+    assert set(ctl.batchIds) == set(ids)
+    ctl.clearBatch()
+    assert ctl.batchIds == []
+
+    ctl.selectRecording(ids[0])
+    ctl.addOp("crop")
+    ctl.updateOpParam(0, "stop_s", "0.5")
+    ctl.runBatch(ids)
+    _wait_not_busy(qapp, ctl)
+    res = ctl.result
+    assert res["ok"] and res["batch"] and res["done"] == 2 and res["total"] == 2
+    derived = [r for r in ctx.state.recordings if r.path.endswith("_preprocessed.npy")]
+    assert len(derived) == 2
+    assert all(d.derived_from for d in derived)
+
+
+def test_controller_batch_partial_failure(ctx, tmp_path, qapp):
+    ctl = _ctl(ctx, tmp_path)
+    p2 = tmp_path / "rec2.npy"
+    np.save(p2, np.zeros((2, 256), dtype=np.float32))
+    (tmp_path / "rec2.npy.json").write_text(json.dumps({"sampling_rate": 256.0}))
+    ctx.state.add_recording(p2)
+    ctl.refresh()
+    ids = [r["id"] for r in ctl.recordings]
+    ctl.addOp("select_channels")
+    ctl.updateOpParam(0, "names", "MISSING")
+    ctl.runBatch(ids)
+    _wait_not_busy(qapp, ctl)
+    res = ctl.result
+    assert res["ok"] and res["batch"] and res["done"] == 0 and res["total"] == 2
+    assert all(not r["ok"] for r in res["results"])
+    # runBatch with no ids / while busy is a no-op
+    ctl.runBatch([])
+    assert ctl.result["total"] == 2
