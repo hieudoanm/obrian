@@ -22,7 +22,13 @@ sync:
 	$(UV) sync --group dev
 
 test:
-	QT_QPA_PLATFORM=offscreen $(UV) run pytest -q
+	QT_QPA_PLATFORM=offscreen $(UV) run pytest -q -m "not integration"
+
+test-integration:
+	QT_QPA_PLATFORM=offscreen $(UV) run pytest -q -m integration
+
+test-scientific:
+	QT_QPA_PLATFORM=offscreen $(UV) run pytest -q tests/test_scientific.py tests/test_validation.py
 
 lint:
 	$(UV) run ruff check .

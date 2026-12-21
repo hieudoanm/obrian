@@ -107,25 +107,15 @@ def meta_update(meta: dict[str, Any]) -> dict[str, Any]:
 
 
 def findings_from_inspect(meta: dict[str, Any]) -> list[dict[str, str]]:
-    if meta.get("ok"):
-        out = [{"text": "File inspected successfully", "kind": "success"}]
-    else:
-        out = [{"text": f"Inspection failed: {meta.get('error')}", "kind": "error"}]
-    if meta.get("bad_channels"):
-        out.append(
-            {
-                "text": f"{len(meta['bad_channels'])} channel(s) flagged bad in file metadata",
-                "kind": "warning",
-            }
-        )
-    if meta.get("sfreq") is None:
-        out.append(
-            {
-                "text": "Sampling rate unknown — add 'sampling_rate' to the sidecar",
-                "kind": "warning",
-            }
-        )
-    return out
+    """Coded validation findings for the detail view.
+
+    Delegates to ``core.validation.validate_inspect`` so every row carries
+    a stable ``code``/``field``/``blocks`` in addition to the ``text``/``kind``
+    pair the QML delegate already renders.
+    """
+    from obrian_desktop.core.validation import findings_for_qml, validate_inspect
+
+    return findings_for_qml(validate_inspect(meta))
 
 
 def entry_card(e: RecordingEntry) -> dict[str, Any]:

@@ -63,7 +63,7 @@ def export_npy(
         written = atomic_save_npy(out, rec.data)
         _validate_written(written, rec)
         sidecar = _sidecar(rec, written, ops, extra)
-        atomic_write_text(sidecar_path, json.dumps(sidecar, indent=2))
+        atomic_write_text(sidecar_path, json.dumps(_jsonable(sidecar), indent=2))
     except Exception:
         # Roll back the array file only when this call created it — a
         # pre-existing destination (explicit overwrite) is user data.
@@ -123,8 +123,34 @@ def _sidecar(
         ),
     }
     if extra:
-        sidecar.update({k: v for k, v in extra.items() if v not in (None, [], "")})
-    return {k: v for k, v in sidecar.items() if v not in (None, [], "")}
+        sidecar.update({k: v for k, v in extra.items() if not _blank(v)})
+    return {k: v for k, v in sidecar.items() if not _blank(v)}
+
+
+def _jsonable(v: Any) -> Any:
+    """Coerce numpy scalars/arrays to JSON-native types for the sidecar."""
+    import numpy as np
+
+    if isinstance(v, np.generic):
+        return v.item()
+    if isinstance(v, np.ndarray):
+        return v.tolist()
+    if isinstance(v, dict):
+        return {k: _jsonable(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_jsonable(x) for x in v]
+    return v
+
+
+def _blank(v: Any) -> bool:
+    if v is None or v == "":
+        return True
+    if isinstance(v, (list, tuple, dict, str)) and not v:
+        return True
+    try:
+        return bool(getattr(v, "size", 1) == 0)
+    except Exception:
+        return False
 
 
 def export_derivative(

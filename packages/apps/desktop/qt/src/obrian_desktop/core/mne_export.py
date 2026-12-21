@@ -64,9 +64,12 @@ def export_fif(
     """
     import mne
 
+    from obrian_desktop.core.preprocess import materialise
+
     out = Path(out_path)
     if out.suffix != ".fif":
         out = out.with_suffix(".fif")
+    rec = materialise(rec)  # file-backed sources carry a path, not an array
     data = np.asarray(rec.data, dtype=np.float64)
     n_ch = data.shape[-2] if data.ndim >= 2 else data.shape[0]
     names = list(rec.channel_names or []) or [f"ch{i}" for i in range(n_ch)]
