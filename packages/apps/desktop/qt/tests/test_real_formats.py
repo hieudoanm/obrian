@@ -117,14 +117,14 @@ def test_meg_ctf_sensor_geometry_and_refusal(tmp_path):
     assert rec.modality == "meg"
     types = rec.channel_types or []
     assert "mag" in types and "ref_meg" in types
-    # CTF compensated FIF stores geometry in the comp matrix; OBrian
-    # records sensor kinds but not per-coil positions — assert honesty.
+    # MEG coil geometry: loc vectors (12 floats: position + orientation)
+    # must be extracted, with the coordinate frame recorded honestly.
     positions = rec.channel_positions or []
-    if positions:
-        assert any(v for v in list(positions)[0] if v)
-    else:
-        kinds = (rec.metadata or {}).get("meg_sensor_kinds") or {}
-        assert kinds.get("mag", 0) > 0  # sensor info preserved as metadata
+    assert positions and len(positions[0]) == 12
+    assert any(v for v in positions[0])
+    kinds = (rec.metadata or {}).get("meg_sensor_kinds") or {}
+    assert kinds.get("mag", 0) > 0
+    assert (rec.metadata or {}).get("coord_frame")
     # EEG average reference must not silently modify MEG data
     arr = np.asarray(materialise(rec).data, dtype=np.float64)
     out, warns = apply_ops(rec, [{"key": "average_reference", "params": {}}])

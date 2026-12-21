@@ -129,6 +129,31 @@ def _load_mne(path: Path, modality: str | None) -> BrainRecording:
         if t in ("mag", "grad", "planar1", "planar2"):
             meg_kinds[t] = meg_kinds.get(t, 0) + 1
     ch_units = _pick_channel_units(ch_types)
+    # ``chs[].loc`` carries per-channel geometry: EEG/fNIRS electrode or
+    # optode coords; MEG coil position+orientation (12 floats: r0, ex, ey, ez).
+    ch_positions = []
+    for i in picks:
+        loc = raw.info["chs"][i].get("loc")
+        ch_positions.append([float(v) for v in loc] if loc is not None else [])
+    # coordinate frame of the positions (head/device/ctf) — honest metadata
+    coord_frames = {str(raw.info["chs"][i].get("coord_frame", "unknown")) for i in picks}
+    metadata = {
+        "n_times": raw.n_times,
+        "duration_s": raw.times[-1] if raw.n_times else 0.0,
+        **({"meg_sensor_kinds": meg_kinds} if meg_kinds else {}),
+    }
+    if len(coord_frames) == 1:
+        metadata["coord_frame"] = next(iter(coord_frames))
+    elif len(coord_frames) > 1:
+        metadata["coord_frames"] = sorted(coord_frames)
+    dev_head_t = raw.info.get("dev_head_t")
+    if dev_head_t is not None:
+        try:
+            import numpy as np
+
+            metadata["dev_head_t"] = np.asarray(dev_head_t).round(6).tolist()
+        except Exception:
+            pass
     return BrainRecording(
         data=path,  # upstream processor reads the path itself
         modality=detected,
@@ -136,14 +161,11 @@ def _load_mne(path: Path, modality: str | None) -> BrainRecording:
         channel_names=ch_names,
         channel_types=ch_types,
         channel_units=ch_units,
+        channel_positions=ch_positions,
         units=_pick_units(ch_units),
         source_path=path,
         source_format=path.suffix.lstrip(".").lower(),
-        metadata={
-            "n_times": raw.n_times,
-            "duration_s": raw.times[-1] if raw.n_times else 0.0,
-            **({"meg_sensor_kinds": meg_kinds} if meg_kinds else {}),
-        },
+        metadata=metadata,
     )
 
 
