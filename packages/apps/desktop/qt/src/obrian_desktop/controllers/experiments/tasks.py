@@ -7,6 +7,8 @@ from pathlib import Path
 
 from PySide6.QtCore import Slot
 
+from obrian_desktop.core.outputs import allocate_path
+
 
 class TaskMixin:
     """Task wiring + run() — expects ctx/_running_task/_pending_rec_task/etc."""
@@ -77,7 +79,10 @@ class TaskMixin:
             Path(self._wiz_output) if self._wiz_output else self.ctx.sdk.runtime.config.results_dir
         )
         out_dir.mkdir(parents=True, exist_ok=True)
-        out_path = out_dir / f"{model_id}_{int(time.time())}.obrian"
+        rec_entry = self.ctx.state.recording(self._wiz_rec_id) if self._wiz_rec_id else None
+        rec_stem = Path(rec_entry.name).stem if rec_entry else "recording"
+        base = f"{model_id}_{rec_stem}-{str(rec_entry.id)[:8] if rec_entry else 'run'}"
+        out_path = allocate_path(out_dir, base, ".obrian")
 
         self._t0 = time.monotonic()
         self._wiz_progress = f"Running {model_id}…"

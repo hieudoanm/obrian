@@ -47,7 +47,14 @@ def build_manifest(
 
 
 def write_manifest(manifest: dict[str, Any], directory: str | Path) -> Path:
-    """Write ``<slug>.project.json`` into ``directory``; returns the path."""
-    out = Path(directory) / f"{slugify(manifest.get('name', ''))}.project.json"
-    out.write_text(json.dumps(manifest, indent=2, default=str) + "\n", encoding="utf-8")
+    """Write ``<slug>.project.json`` into ``directory``; returns the path.
+
+    Collision-safe: an existing manifest is never overwritten — the export
+    lands at ``<slug>_v2.project.json`` etc. via ``core.outputs``.
+    """
+    from obrian_desktop.core.outputs import allocate_path, atomic_write_text
+
+    slug = slugify(manifest.get("name", ""))
+    out = allocate_path(directory, f"{slug}.project", ".json")
+    atomic_write_text(out, json.dumps(manifest, indent=2, default=str) + "\n")
     return out

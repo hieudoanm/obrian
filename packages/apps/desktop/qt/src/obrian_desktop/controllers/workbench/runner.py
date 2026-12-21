@@ -8,6 +8,7 @@ from typing import Any
 from PySide6.QtCore import Property, Signal, Slot
 
 from obrian_desktop.core.op_registry import pipeline_issues
+from obrian_desktop.core.outputs import allocate_path
 from obrian_desktop.core.preprocess import apply_ops, export_npy
 from obrian_desktop.core.provenance import build_provenance
 
@@ -46,10 +47,14 @@ class RunnerMixin:
         rec = self.ctx.reader.load(entry.path)
         out, log = apply_ops(rec, ops)
         out_dir = self._out_dir or str(self.ctx.state.root_dir / "preprocessed")
-        stem = Path(entry.name).stem
-        dest = Path(out_dir) / f"{stem}_preprocessed.npy"
-        written = export_npy(out, dest, ops=ops)
+        written = export_npy(out, self._dest_for(entry, out_dir), ops=ops)
         return self._result_row(entry, written, out, log, ops)
+
+    def _dest_for(self, entry: Any, out_dir: str) -> Path:
+        """Collision-safe derivative path — stable per recording, versioned on repeat."""
+        stem = Path(entry.name).stem
+        base = f"{stem}-{str(entry.id)[:8]}_preprocessed"
+        return allocate_path(out_dir, base, ".npy")
 
     @staticmethod
     def _result_row(entry: Any, written: Path, out: Any, log: list, ops: list) -> dict:
@@ -90,9 +95,7 @@ class RunnerMixin:
             try:
                 rec = self.ctx.reader.load(entry.path)
                 out, log = apply_ops(rec, ops)
-                stem = Path(entry.name).stem
-                dest = Path(out_dir) / f"{stem}_preprocessed.npy"
-                written = export_npy(out, dest, ops=ops)
+                written = export_npy(out, self._dest_for(entry, out_dir), ops=ops)
                 rows.append(self._result_row(entry, written, out, log, ops))
             except Exception as exc:  # per-file failure must not abort the batch
                 rows.append(

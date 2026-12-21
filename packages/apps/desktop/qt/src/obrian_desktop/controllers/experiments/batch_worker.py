@@ -7,6 +7,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from obrian_desktop.core.outputs import allocate_path
+
 
 def run_one(ctx, model, entry, out_dir: Path, model_id: str) -> dict[str, Any]:
     """Encode one recording → ``.obrian`` bundle; errors become row status."""
@@ -15,7 +17,8 @@ def run_one(ctx, model, entry, out_dir: Path, model_id: str) -> dict[str, Any]:
         rec = ctx.sdk.load_recording(entry.path, entry.modality)
         result = ctx.sdk.encode(model, rec)
         stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(entry.name).stem) or "rec"
-        dest = out_dir / f"{model_id}_{stem}_{int(time.time())}.obrian"
+        base = f"{model_id}_{stem}-{str(entry.id)[:8]}"
+        dest = allocate_path(out_dir, base, ".obrian")
         saved = ctx.sdk.save_result(result, dest)
         return {
             "recording": entry.name,

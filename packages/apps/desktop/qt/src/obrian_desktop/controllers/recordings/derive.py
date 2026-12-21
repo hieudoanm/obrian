@@ -64,12 +64,12 @@ class DeriveController(QObject):
 
     def _derive_work(self, entry: RecordingEntry, dest: Path, start_s: float, stop_s: float) -> str:
         from obrian_desktop.core.inspect import extract_window
+        from obrian_desktop.core.outputs import atomic_save_npy, atomic_write_text
 
         win = extract_window(entry.path, start_s=start_s, stop_s=stop_s)
         import numpy as np
 
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        np.save(dest, np.asarray(win["data"], dtype=np.float32))
+        written = atomic_save_npy(dest, np.asarray(win["data"], dtype=np.float32))
         sidecar = {
             "sampling_rate": win["sfreq"],
             "modality": entry.modality or "unknown",
@@ -86,8 +86,8 @@ class DeriveController(QObject):
             },
         }
         sidecar = {k: v for k, v in sidecar.items() if v is not None}
-        dest.with_suffix(".npy.json").write_text(json.dumps(sidecar, indent=2))
-        return str(dest)
+        atomic_write_text(written.with_suffix(".npy.json"), json.dumps(sidecar, indent=2))
+        return str(written)
 
     def _on_derived(self, kind: str, dest_str: Any, error: str | None) -> None:
         if error is not None:

@@ -8,6 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import Slot
 
 from obrian_desktop.core.bids.events import annotations_to_events_tsv
+from obrian_desktop.core.outputs import atomic_write_text
 
 
 class ExportMixin:
@@ -64,8 +65,7 @@ class ExportMixin:
         kind, payload, _ = pending
         path = Path(dest)
         try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(payload)
+            atomic_write_text(path, payload)
         except OSError as exc:
             self.session.errorOccurred.emit(f"Export failed: {exc}")
             return
