@@ -145,9 +145,32 @@ def preview(rec: Any, ops: list[dict[str, Any]]) -> dict[str, Any]:
             if names and rec.channel_names:
                 n_ch = len([n for n in names if n in rec.channel_names])
     dur = n_times / sr if sr and n_times else None
-    return {
+    info = {
         "n_channels": n_ch,
         "n_times": int(n_times),
         "sampling_rate": sr,
         "duration_s": round(dur, 3) if dur is not None else None,
+    }
+    info.update(_memory_estimate(rec, n_ch, n_times))
+    return info
+
+
+def _memory_estimate(rec: Any, n_ch: int, n_times: int) -> dict[str, Any]:
+    """Approximate output memory: dense array + one float64 work copy."""
+    from obrian_desktop.core.memory import (
+        dtype_size,
+        fmt_bytes,
+        headroom_check,
+    )
+
+    dtype = (rec.metadata or {}).get("dtype") or "float32"
+    item = dtype_size(dtype)
+    array_b = n_ch * int(n_times) * item
+    work_b = n_ch * int(n_times) * 8
+    est = array_b + work_b
+    check = headroom_check(est)
+    return {
+        "est_bytes": est,
+        "est_text": f"≈{fmt_bytes(est)}",
+        "memory_level": check["level"],
     }

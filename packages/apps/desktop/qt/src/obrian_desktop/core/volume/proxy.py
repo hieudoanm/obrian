@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -48,6 +49,9 @@ class VolumeProxy:
         self.shape = [int(s) for s in self.img.shape]
         self.ndim = len(self.shape)
         self._axcodes = self._orientation()
+        self._slice_cache: OrderedDict[tuple[str, int, int], np.ndarray] = OrderedDict()
+
+    _SLICE_CACHE_MAX = 48  # ~48 × (256×256×4 B) ≈ 12 MB worst case
 
     # -- metadata ---------------------------------------------------------
 
@@ -92,7 +96,12 @@ class VolumeProxy:
         return _FALLBACK_AXIS[view]
 
     def slice_array(self, view: str, index: int, t: int = 0) -> np.ndarray:
-        """2-D slice as float32 in display orientation. Lazy dataobj read."""
+        """2-D slice as float32 in display orientation.
+
+        Requests only the needed slab from ``dataobj``: a single index on
+        the through-plane axis, full extent on the two in-plane axes, and
+        the timepoint on 4-D data — never the whole 3-D volume.
+        """
         if view not in VIEWS:
             raise ValueError(f"Unknown view '{view}'")
         if self.ndim < 3:
@@ -101,10 +110,21 @@ class VolumeProxy:
         max_index = self.shape[ax] - 1
         index = max(0, min(index, max_index))
         t = max(0, min(t, self.time_points() - 1))
-        data = self.img.dataobj
-        vol = data[:, :, :, t] if self.ndim == 4 else data
-        sl = np.take(vol, index, axis=ax)
-        return self._display_2d(np.asarray(sl, dtype=np.float32), view, ax)
+        idx: list[Any] = [slice(None)] * self.ndim
+        idx[ax] = index
+        if self.ndim == 4:
+            idx[3] = t
+        key = (view, index, t)
+        cached = self._slice_cache.get(key)
+        if cached is not None:
+            self._slice_cache.move_to_end(key)
+            return cached
+        sl = np.asarray(self.img.dataobj[tuple(idx)], dtype=np.float32)
+        out = self._display_2d(sl, view, ax)
+        self._slice_cache[key] = out
+        while len(self._slice_cache) > self._SLICE_CACHE_MAX:
+            self._slice_cache.popitem(last=False)
+        return out
 
     def _code(self, voxel_axis: int) -> str:
         if voxel_axis < len(self._axcodes) and self._axcodes[voxel_axis]:
@@ -143,9 +163,19 @@ _CACHE_SIZE = 4
 _cache: OrderedDict[str, VolumeProxy] = OrderedDict()
 
 
+def _cache_key(path: str | Path) -> str:
+    """Path + (mtime, size) — a replaced file gets a fresh proxy, not stale slices."""
+    p = Path(path).resolve()
+    try:
+        st = p.stat()
+        return f"{p}|{st.st_mtime_ns}|{st.st_size}"
+    except OSError:
+        return f"{p}|missing"
+
+
 def get_proxy(path: str | Path) -> VolumeProxy:
     """Return a cached VolumeProxy for ``path`` (LRU, small bound)."""
-    key = str(Path(path).resolve())
+    key = _cache_key(path)
     if key in _cache:
         _cache.move_to_end(key)
         return _cache[key]

@@ -107,3 +107,65 @@ def test_world_coords_degenerate_affine(tmp_path):
     proxy = get_proxy(p)
     # eye(4) affine → voxel (1,2,3) maps to itself
     assert proxy.world_coords(1, 2, 3) == [1.0, 2.0, 3.0]
+
+
+def test_slice_array_matches_reference_and_is_2d(tmp_path):
+    """Direct dataobj indexing returns the same 2-D slice as full-volume take."""
+    shape = (5, 6, 7)
+    data = np.arange(np.prod(shape), dtype=np.float32).reshape(shape)
+    p = tmp_path / "ref.nii"
+    nib.save(nib.Nifti1Image(data, np.eye(4)), str(p))
+    proxy = get_proxy(p)
+    ax = proxy.slice_axis("axial")
+    for view in ("axial", "coronal", "sagittal"):
+        ax = proxy.slice_axis(view)
+        sl = proxy.slice_array(view, 2)
+        assert sl.ndim == 2
+        # reference: take the same index from the in-plane axes
+        ref = np.take(data, 2, axis=ax)
+        # display transform may transpose/flip — compare sorted content
+        assert sl.size == ref.size
+        assert np.allclose(np.sort(sl.ravel()), np.sort(ref.ravel()))
+
+
+def test_slice_array_4d_timepoint_isolated(tmp_path):
+    shape = (4, 5, 6)
+    base = np.arange(np.prod(shape), dtype=np.float32).reshape(shape)
+    data4 = np.stack([base, base + 1000, base + 2000], axis=-1)
+    p = tmp_path / "v4.nii"
+    nib.save(nib.Nifti1Image(data4, np.eye(4)), str(p))
+    proxy = get_proxy(p)
+    sl_t1 = proxy.slice_array("axial", 1, t=1)
+    ax = proxy.slice_axis("axial")
+    ref = np.take(data4[:, :, :, 1], 1, axis=ax)
+    assert np.allclose(np.sort(sl_t1.ravel()), np.sort(ref.ravel()))
+    # different timepoints give different slices
+    sl_t2 = proxy.slice_array("axial", 1, t=2)
+    assert not np.allclose(sl_t1, sl_t2)
+
+
+def test_slice_cache_bounded_and_evicts(tmp_path):
+    p = _img(tmp_path / "c.nii")
+    proxy = get_proxy(p)
+    proxy._SLICE_CACHE_MAX = 4  # shrink for the test
+    for i in range(10):
+        proxy.slice_array("axial", i % proxy.shape[proxy.slice_axis("axial")])
+    assert len(proxy._slice_cache) <= 4
+    # repeat access hits cache (same object)
+    a = proxy.slice_array("axial", 0)
+    b = proxy.slice_array("axial", 0)
+    assert a is b
+
+
+def test_get_proxy_stale_on_file_change(tmp_path):
+    p = _img(tmp_path / "s.nii")
+    proxy1 = get_proxy(p)
+    # rewrite the file with different data → new proxy, not the stale one
+    data = np.zeros((6, 7, 8), dtype=np.float32)
+    nib.save(nib.Nifti1Image(data, np.eye(4)), str(p))
+    import os
+    import time
+
+    os.utime(p, (time.time() + 2, time.time() + 2))
+    proxy2 = get_proxy(p)
+    assert proxy2 is not proxy1

@@ -160,13 +160,17 @@ Flickable {
                 Text {
                     text: {
                         var p = workbenchCtl.previewInfo;
+                        var mem = (p.est_text || "") + (p.memory_level === "warn" ? " — may be heavy" : "");
                         return p.n_channels + " ch × " + p.n_times + " samples"
                                + (p.sampling_rate ? " @ " + Math.round(p.sampling_rate) + " Hz" : "")
                                + (p.duration_s !== null && p.duration_s !== undefined
-                                  ? " ≈ " + p.duration_s + " s" : "");
+                                  ? " ≈ " + p.duration_s + " s" : "")
+                               + (mem ? "\n" + mem : "");
                     }
-                    color: theme.text
+                    color: workbenchCtl.previewInfo.memory_level === "warn" ? theme.warning : theme.text
                     font.pixelSize: 12
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
                 }
             }
         }
