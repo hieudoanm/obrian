@@ -28,9 +28,10 @@ def test_estimate_recording_bytes():
         metadata={"dtype": "float32"},
     )
     est = estimate_recording_bytes(rec)
-    # array 64×100000×4 + ~4 float64 work copies (measured sosfiltfilt peak)
+    # array 64×100000×4 + float64 upcast + ~4 float64 work copies on the
+    # (unchunked, small enough) segment — measured sosfiltfilt peak model
     assert est["array_bytes"] == 64 * 100000 * 4
-    assert est["work_bytes"] == 4 * 64 * 100000 * 8
+    assert est["work_bytes"] == 64 * 100000 * 8 + 4 * 64 * 100000 * 8
     assert est["est_bytes"] == est["array_bytes"] + est["work_bytes"]
     # missing metadata → float32 default
     rec2 = SimpleNamespace(shape=(2, 10), dtype="float64", metadata={})

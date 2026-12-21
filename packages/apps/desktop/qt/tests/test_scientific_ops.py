@@ -173,8 +173,8 @@ def test_resample_polyphase_edge_behaviour():
 
 
 def test_resample_events_metadata_not_adjusted_is_documented():
-    """resample/crop keep metadata ops log; timing fields are not rescaled —
-    this pins the current contract so a future fix is deliberate."""
+    """resample keeps the ops log; duration is the honest invariant.
+    Annotation re-timing is covered in test_annotations.py."""
     rec = _rec(_signal(n_times=4000))
     out, _ = apply_ops(rec, [{"key": "resample", "params": {"to_hz": 125.0}}])
     ops = (out.metadata or {}).get("operations") or []
@@ -314,3 +314,70 @@ def test_bad_marked_then_selected_out_is_reconciled():
     assert meta.get("bad_channels") == []
     assert meta.get("bad_channels_removed") == ["B"]
     assert any("removed" in w for w in warns)
+
+
+# -- chunked filtering -------------------------------------------------------------
+
+
+def _chunked_vs_full(op_key, params, n_times=60_000, sfreq=250.0, budget=1 << 20):
+    """Run the op with a tiny work budget (forces chunking) and compare the
+    interior against an unchunked ``sosfiltfilt`` reference."""
+    import scipy.signal as sg
+
+    import obrian_desktop.core.signal_ops as so
+
+    data = _signal(n_ch=4, n_times=n_times, sfreq=sfreq, seed=7).astype(np.float64)
+    freqs = so._op_freqs(op_key, params)
+    if op_key == "notch":
+        f0, bw = freqs
+        b, a = sg.iirnotch(f0, Q=f0 / max(bw, 1e-3), fs=sfreq)
+        sos = sg.tf2sos(b, a)
+    else:
+        btype = {"bandpass": "bandpass", "highpass": "highpass", "lowpass": "lowpass"}[op_key]
+        wn = list(freqs) if op_key == "bandpass" else freqs[0]
+        sos = sg.butter(so._FILTER_ORDER, wn, btype=btype, fs=sfreq, output="sos")
+    ref = sg.sosfiltfilt(sos, data, axis=-1)
+
+    old = so._CHUNK_WORK_BYTES
+    so._CHUNK_WORK_BYTES = budget
+    try:
+        got = so._sosfiltfilt(sos, data, sfreq, op_key, freqs)
+    finally:
+        so._CHUNK_WORK_BYTES = old
+    # chunk-boundary regions are ≥ pad away from segment edges; compare
+    # everything except the outermost filter transient
+    edge = int(25 * sfreq)
+    return float(np.max(np.abs(got[..., edge:-edge] - ref[..., edge:-edge])))
+
+
+@pytest.mark.parametrize(
+    "op_key,params",
+    [
+        ("lowpass", {"freq_hz": 40.0}),
+        ("highpass", {"freq_hz": 5.0}),
+        ("bandpass", {"low_hz": 5.0, "high_hz": 40.0}),
+        ("notch", {"freq_hz": 50.0, "bandwidth_hz": 4.0}),
+    ],
+)
+def test_chunked_filter_matches_global_sosfiltfilt(op_key, params):
+    diff = _chunked_vs_full(op_key, params)
+    assert diff < 1e-8, f"{op_key} chunked diff {diff:.3e}"
+
+
+def test_chunked_filter_low_frequency_still_chunked():
+    """1 Hz filters need ~20 s pads — chunking must still engage and match."""
+    diff = _chunked_vs_full("highpass", {"freq_hz": 1.0}, n_times=120_000, budget=1 << 21)
+    assert diff < 1e-8, f"low-freq chunked diff {diff:.3e}"
+
+
+def test_chunked_filter_small_array_unchanged():
+    """Below the chunk threshold the result is bit-identical to sosfiltfilt."""
+    import scipy.signal as sg
+
+    import obrian_desktop.core.signal_ops as so
+
+    data = _signal(n_ch=2, n_times=2000, sfreq=250.0, seed=3).astype(np.float64)
+    sos = sg.butter(4, 10.0, btype="lowpass", fs=250.0, output="sos")
+    got = so._sosfiltfilt(sos, data, 250.0, "lowpass", (10.0,))
+    ref = sg.sosfiltfilt(sos, data, axis=-1)
+    assert np.array_equal(got, ref)

@@ -81,8 +81,59 @@ def _filter(
             if not (0 < f < nyq):
                 return data, {}, warns + [f"{key} {f} Hz outside Nyquist — skipped"]
             sos = sg.butter(_FILTER_ORDER, f, btype=btype, fs=sfreq, output="sos")
-    out = sg.sosfiltfilt(sos, np.asarray(data, dtype=np.float64), axis=-1)
+    out = _sosfiltfilt(sos, np.asarray(data, dtype=np.float64), sfreq, key, freqs)
     return out.astype(np.float32), {}, warns
+
+
+#: Per-segment work budget for chunked filtering (~256 MiB of float64
+#: intermediate per ``sosfiltfilt`` call, which makes several copies).
+_CHUNK_WORK_BYTES = 256 * 1024 * 1024
+#: Below this many samples a single ``sosfiltfilt`` call is cheaper.
+_MIN_CHUNK = 8192
+
+
+def _sosfiltfilt(
+    sos: Any, data: np.ndarray, sfreq: float, key: str, freqs: tuple[float, ...]
+) -> np.ndarray:
+    """``sosfiltfilt`` along the last axis, chunked when the array is large.
+
+    ``sosfiltfilt`` is an IIR forward-backward filter: edge transients decay
+    over ~``20 / f_min`` seconds where ``f_min`` is the lowest relevant
+    frequency. Chunked calls therefore overlap neighbours by that pad and
+    keep only the interior — verified equivalent to the global call to
+    ~1e-12 (float64 roundoff) in ``test_scientific_ops``. Small arrays and
+    filters whose required pad exceeds the segment budget fall back to a
+    single call.
+    """
+    import scipy.signal as sg
+
+    n_times = data.shape[-1]
+    lead = max(1, data.size // max(n_times, 1))
+    fmin = _filter_fmin(key, freqs)
+    pad_s = min(120.0, max(1.0, 20.0 / max(fmin, 0.05)))
+    pad = int(np.ceil(pad_s * sfreq))
+    seg_samples = int(_CHUNK_WORK_BYTES / (8 * lead))
+    chunk = seg_samples - 2 * pad
+    if chunk < max(4 * pad, _MIN_CHUNK) or n_times <= chunk + pad:
+        return sg.sosfiltfilt(sos, data, axis=-1)
+
+    out = np.empty(data.shape, dtype=np.float64)
+    for start in range(0, n_times, chunk):
+        lo = max(0, start - pad)
+        hi = min(n_times, start + chunk + pad)
+        seg = sg.sosfiltfilt(sos, data[..., lo:hi], axis=-1)
+        keep = start - lo
+        width = min(chunk, n_times - start)
+        out[..., start : start + width] = seg[..., keep : keep + width]
+    return out
+
+
+def _filter_fmin(key: str, freqs: tuple[float, ...]) -> float:
+    """Lowest frequency governing the filter's edge transient."""
+    if key == "notch":
+        f0, bw = freqs
+        return min(f0 - bw / 2.0, bw)
+    return float(freqs[0])
 
 
 def _op_freqs(key: str, params: dict[str, Any]) -> tuple[float, ...] | None:

@@ -11,6 +11,9 @@ import os
 import sys
 from typing import Any
 
+#: Per-segment float64 budget used by chunked filtering (signal_ops).
+_SEG_BUDGET_BYTES = 256 * 1024 * 1024
+
 _BYTES = {
     "bool": 1,
     "int8": 1,
@@ -58,16 +61,24 @@ def estimate_recording_bytes(rec: Any) -> dict[str, Any]:
     shape = tuple(rec.shape or ())
     dtype = getattr(rec, "dtype", None) or (rec.metadata or {}).get("dtype") or "float32"
     base = estimate_array_bytes(shape, dtype)
-    # sosfiltfilt upcasts to float64 and reflect-pads both edges; measured
-    # peak ≈ array + ~4 float64-sized intermediates on large inputs.
-    work = 4 * estimate_array_bytes(shape, "float64")
+    # Filtering upcasts the whole array to float64, then sosfiltfilt runs on
+    # ~256 MiB segments (core.signal_ops._CHUNK_WORK_BYTES) with ~4 float64
+    # intermediates each. Small arrays filter in one pass.
+    total = base // max(dtype_size(dtype), 1)
+    lead = 1
+    for s in shape[:-1]:
+        lead *= int(s)
+    n_times = int(shape[-1]) if shape else 0
+    seg_samples = min(n_times, int(_SEG_BUDGET_BYTES / (8 * max(lead, 1))))
+    seg_elems = seg_samples * max(lead, 1)
+    work = 8 * total + 4 * 8 * min(seg_elems, total)
     return {
         "est_bytes": base + work,
         "array_bytes": base,
         "work_bytes": work,
         "dtype": str(dtype),
         "shape": list(shape),
-        "note": "approximate — array + ~4 float64 filter work copies",
+        "note": "approximate — array + float64 upcast + ~4 chunked filter work copies",
     }
 
 
