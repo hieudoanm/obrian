@@ -100,6 +100,19 @@ def _ctl(ctx, tmp_path):
     return WorkbenchController(ctx)
 
 
+def _wait_not_busy(qapp, ctl, timeout=10.0):
+    """Deadline-based wait — a fixed processEvents count can outrun the worker."""
+    import time
+
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        qapp.processEvents()
+        if not ctl.busy:
+            return
+        time.sleep(0.01)
+    raise AssertionError("timed out waiting for workbench task")
+
+
 def test_controller_pipeline(ctx, tmp_path, qapp):
     ctl = _ctl(ctx, tmp_path)
     ctl.refresh()
@@ -113,10 +126,7 @@ def test_controller_pipeline(ctx, tmp_path, qapp):
     assert "0.5" in ctl.ops[0]["label"] or "Crop" in ctl.ops[0]["label"]
     assert ctl.previewInfo["sampling_rate"] == 128.0
     ctl.run()
-    for _ in range(200):
-        qapp.processEvents()
-        if not ctl.busy:
-            break
+    _wait_not_busy(qapp, ctl)
     assert ctl.result["ok"] and ctl.result["path"].endswith(".npy")
     # ops persisted on the source recording entry
     src = next(r for r in ctx.state.recordings if r.path.endswith("rec.npy"))
@@ -152,10 +162,7 @@ def test_controller_run_failure(ctx, tmp_path, qapp):
     errors = []
     ctl.errorOccurred.connect(errors.append)
     ctl.run()
-    for _ in range(200):
-        qapp.processEvents()
-        if not ctl.busy:
-            break
+    _wait_not_busy(qapp, ctl)
     assert not ctl.result["ok"] and errors
 
 

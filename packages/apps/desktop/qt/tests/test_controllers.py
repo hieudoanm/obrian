@@ -389,18 +389,18 @@ def test_models_lifecycle_actions(qtbot, tmp_path):
     statuses = []
     ctx.set_status = statuses.append
     ctl.install()
-    qtbot.waitUntil(lambda: ("pull", "fake-model") in sdk.calls, timeout=5000)
-    qtbot.waitUntil(lambda: not ctl._busy(), timeout=5000)
+    qtbot.waitUntil(lambda: ("pull", "fake-model") in sdk.calls, timeout=15000)
+    qtbot.waitUntil(lambda: not ctl._busy(), timeout=15000)
 
     # loadToggle → load (not loaded)
     ctl.loadToggle()
-    qtbot.waitUntil(lambda: ("load", "fake-model", "auto") in sdk.calls, timeout=5000)
-    qtbot.waitUntil(lambda: not ctl._busy(), timeout=5000)
+    qtbot.waitUntil(lambda: ("load", "fake-model", "auto") in sdk.calls, timeout=15000)
+    qtbot.waitUntil(lambda: not ctl._busy(), timeout=15000)
 
     # loadToggle again → now loaded → unload
     sdk._loaded.append("fake-model")
     ctl.loadToggle()
-    qtbot.waitUntil(lambda: ("unload", "fake-model") in sdk.calls, timeout=5000)
+    qtbot.waitUntil(lambda: ("unload", "fake-model") in sdk.calls, timeout=15000)
 
     # requestRemove → signal; confirmRemove → remove call
     removed = []
@@ -408,7 +408,7 @@ def test_models_lifecycle_actions(qtbot, tmp_path):
     ctl.requestRemove()
     assert removed == ["fake-model"]
     ctl.confirmRemove()
-    qtbot.waitUntil(lambda: ("remove", "fake-model") in sdk.calls, timeout=5000)
+    qtbot.waitUntil(lambda: ("remove", "fake-model") in sdk.calls, timeout=15000)
 
 
 def test_models_action_guards(qtbot, tmp_path):
