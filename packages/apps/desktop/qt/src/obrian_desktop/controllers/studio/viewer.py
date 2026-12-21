@@ -27,6 +27,7 @@ class ViewerMixin:
             return {}
         return {
             "names": r.get("names") or [],
+            "all_names": r.get("all_names") or [],
             "sfreq": r.get("sfreq"),
             "t0": r.get("t0"),
             "t1": r.get("t1"),
@@ -74,6 +75,35 @@ class ViewerMixin:
         self._v_offset = max(0.0, min(self._v_duration - self._v_span, start_s))
         self._submit_view(self._selected)
 
+    @Slot(str)
+    def viewerToggleChannel(self, name: str) -> None:
+        """Show/hide one channel; the last visible channel cannot be removed."""
+        if not self._v_available or not name:
+            return
+        current = self._current_channels()
+        if not current:
+            return
+        if name in current:
+            if len(current) <= 1:
+                return
+            current = [c for c in current if c != name]
+        elif name in (self._viewer_result().get("all_names") or []):
+            current = current + [name]
+        else:
+            return
+        self._v_channels = current
+        self.viewerChanged.emit()
+        self._submit_view(self._selected)
+
+    @Slot()
+    def viewerResetChannels(self) -> None:
+        """Back to the default channel set (first N from the file)."""
+        if self._v_channels is None:
+            return
+        self._v_channels = None
+        self.viewerChanged.emit()
+        self._submit_view(self._selected)
+
     @Slot(float)
     def viewerZoom(self, factor: float) -> None:
         """Zoom: factor < 1 shrinks the window (in), > 1 grows (out)."""
@@ -91,6 +121,12 @@ class ViewerMixin:
     def _viewer_result(self) -> dict[str, Any]:
         return self._v_result if isinstance(self._v_result, dict) else {}
 
+    def _current_channels(self) -> list[str]:
+        """Channels the viewer would show right now."""
+        if self._v_channels is not None:
+            return list(self._v_channels)
+        return list(self._viewer_result().get("names") or [])
+
     def _submit_view(self, path: str) -> None:
         if not path:
             return
@@ -98,6 +134,7 @@ class ViewerMixin:
         span = self._v_span if duration <= 0 else min(self._v_span, duration)
         start = min(self._v_offset, max(0.0, duration - span)) if duration else self._v_offset
         stop = start + span if duration else None
+        channels = list(self._v_channels) if self._v_channels is not None else None
         self._v_result = {**self._v_result, "loading": True, "error": ""}
         self.viewerChanged.emit()
 
@@ -108,6 +145,7 @@ class ViewerMixin:
                 path,
                 start_s=start,
                 stop_s=stop,
+                channel_names=channels,
                 max_points=MAX_VIEW_POINTS,
             )
 

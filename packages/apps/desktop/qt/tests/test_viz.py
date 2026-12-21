@@ -264,6 +264,43 @@ def test_studio_interactive_viewer(tmp_path, qapp):
     _pump(qapp, ctl)
 
 
+def test_studio_channel_toggles(tmp_path, qapp):
+    from obrian_desktop.controllers.studio import StudioController
+
+    ctx = _studio_ctx(tmp_path, qapp)
+    ctl = StudioController(ctx)
+    ctl.refresh()
+    ctl.selectFile(ctl.files[0]["path"])
+    _pump(qapp, ctl)
+    info = ctl.viewerInfo
+    assert info["all_names"] == ["C1", "C2"]
+    assert info["names"] == ["C1", "C2"]
+
+    # hide C2 → single-channel window
+    ctl.viewerToggleChannel("C2")
+    _pump(qapp, ctl)
+    assert ctl.viewerInfo["names"] == ["C1"]
+    assert ctl.viewerInfo["rows"] == 1
+
+    # the last visible channel cannot be removed
+    ctl.viewerToggleChannel("C1")
+    _pump(qapp, ctl)
+    assert ctl.viewerInfo["names"] == ["C1"]
+
+    # unknown names are ignored
+    ctl.viewerToggleChannel("nope")
+    _pump(qapp, ctl)
+    assert ctl.viewerInfo["names"] == ["C1"]
+
+    # show C2 again, then reset to defaults
+    ctl.viewerToggleChannel("C2")
+    _pump(qapp, ctl)
+    assert ctl.viewerInfo["names"] == ["C1", "C2"]
+    ctl.viewerResetChannels()
+    _pump(qapp, ctl)
+    assert ctl.viewerInfo["names"] == ["C1", "C2"]
+
+
 def test_studio_non_signal_has_no_viewer(tmp_path, qapp):
     from obrian_desktop.controllers.studio import StudioController
 

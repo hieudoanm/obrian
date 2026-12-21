@@ -16,9 +16,56 @@ Rectangle {
     property real _panStart: 0
     property real _offsetStart: 0
 
+    // Channel toggle strip — hidden until a window reports channel names.
+    Flickable {
+        id: chipStrip
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: 26
+        visible: (studioCtl.viewerInfo.all_names || []).length > 1
+        contentWidth: chipsRow.width
+        clip: true
+        interactive: contentWidth > width
+
+        Row {
+            id: chipsRow
+            height: 26
+            spacing: 4
+            Repeater {
+                model: studioCtl.viewerInfo.all_names || []
+                delegate: Rectangle {
+                    required property var modelData
+                    height: 20
+                    width: Math.min(110, chipText.implicitWidth + 14)
+                    radius: 10
+                    color: (studioCtl.viewerInfo.names || []).indexOf(modelData) >= 0
+                           ? theme.accent : theme.surface_alt
+                    border.color: theme.border
+                    Text {
+                        id: chipText
+                        anchors.centerIn: parent
+                        text: modelData
+                        color: (studioCtl.viewerInfo.names || []).indexOf(modelData) >= 0
+                               ? theme.on_accent : theme.text_secondary
+                        font.pixelSize: 10
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: studioCtl.viewerToggleChannel(modelData)
+                    }
+                }
+            }
+        }
+    }
+
     Canvas {
         id: sigCanvas
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: chipStrip.visible ? chipStrip.bottom : parent.top
+        anchors.bottom: parent.bottom
         anchors.margins: 6
         onPaint: pageSig.paint()
     }

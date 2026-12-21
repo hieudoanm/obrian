@@ -81,6 +81,7 @@ class SessionMixin:
         self._v_duration = None
         self._v_result = {}
         self._v_available = is_signal_file(path)
+        self._v_channels = None
         if self._v_available:
             self._submit_view(path)
         self.viewerChanged.emit()

@@ -12,6 +12,7 @@ from typing import Any
 
 MAX_VIEW_POINTS = 6000
 MAX_VIEW_CHANNELS = 16
+MAX_ALL_CHANNELS = 256
 MAX_EVENTS = 200
 
 _SIGNAL_SUFFIXES = {
@@ -59,12 +60,14 @@ def signal_window(
     """
     from obrian_desktop.core.inspect import file_events, inspect_file, read_window
 
+    all_names: list[str] = []
+    try:
+        meta = inspect_file(path)
+        all_names = list(meta.get("channel_names") or [])[:MAX_ALL_CHANNELS]
+    except Exception:
+        pass
     if channel_names is None:
-        try:
-            meta = inspect_file(path)
-            channel_names = list(meta.get("channel_names") or [])[:MAX_VIEW_CHANNELS]
-        except Exception:
-            channel_names = None
+        channel_names = all_names[:MAX_VIEW_CHANNELS] or None
     try:
         win = read_window(
             path,
@@ -87,6 +90,7 @@ def signal_window(
     return {
         "ok": True,
         "names": win.get("names") or [],
+        "all_names": all_names,
         "sfreq": win.get("sfreq"),
         "t0": win.get("t0", start_s),
         "t1": win.get("t1"),

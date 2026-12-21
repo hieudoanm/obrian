@@ -31,4 +31,5 @@ class StudioController(SessionMixin, ViewerMixin, RunnerMixin, QObject):
         self._v_duration: float | None = None
         self._v_result: dict[str, Any] = {}
         self._v_available = False
+        self._v_channels: list[str] | None = None
         self._wired = False
