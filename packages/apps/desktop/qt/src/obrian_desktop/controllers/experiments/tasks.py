@@ -90,16 +90,10 @@ class TaskMixin:
         self.runChanged.emit()
 
         def job():
-            handle = self.ctx.sdk.load(model_id, device=device)
-            try:
+            with self.ctx.models.lease(model_id, device=device) as handle:
                 result = self.ctx.sdk.encode(handle, self._recording_obj)
                 saved = self.ctx.sdk.save_result(result, out_path)
                 return {"result": result, "path": saved, "handle": handle}
-            finally:
-                try:
-                    self.ctx.sdk.unload(model_id)
-                except Exception:
-                    pass
 
         self._running_task = self.ctx.tasks.submit(job, name=f"inference {model_id}")
         self._ensure_wired()

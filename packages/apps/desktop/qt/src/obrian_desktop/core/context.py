@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from obrian_desktop.core.model_lifecycle import ModelLifecycle
     from obrian_desktop.core.reader import RecordingReader
     from obrian_desktop.core.sdk import DesktopSDK
     from obrian_desktop.core.state import DesktopState
@@ -27,9 +28,15 @@ class DesktopContext:
     open_new_experiment: Callable[[], None] = lambda: None
     # Shared recording cache — created lazily so tests can inject a fake.
     reader: RecordingReader | None = None
+    # Model lifecycle manager — user pins + task leases. Created lazily.
+    models: ModelLifecycle | None = None
 
     def __post_init__(self) -> None:
         if self.reader is None:
             from obrian_desktop.core.reader import RecordingReader
 
             self.reader = RecordingReader(self.sdk)
+        if self.models is None:
+            from obrian_desktop.core.model_lifecycle import ModelLifecycle
+
+            self.models = ModelLifecycle(self.sdk)

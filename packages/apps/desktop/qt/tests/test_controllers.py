@@ -69,6 +69,31 @@ def fake_manifest(**kw):
     return SimpleNamespace(**base)
 
 
+class _FakeHandle:
+    """ModelHandle stand-in: shared refcount, last release unloads."""
+
+    def __init__(self, sdk, inner):
+        self._sdk = sdk
+        self._inner = inner
+        self._mid = inner.id
+
+    def __getattr__(self, name):
+        return getattr(self._inner, name)
+
+    def __enter__(self):
+        self._sdk._counts[self._mid] = self._sdk._counts.get(self._mid, 0) + 1
+        return self
+
+    def __exit__(self, *exc):
+        n = self._sdk._counts.get(self._mid, 1) - 1
+        if n > 0:
+            self._sdk._counts[self._mid] = n
+        else:
+            self._sdk._counts.pop(self._mid, None)
+            self._sdk.unload(self._mid)
+        return False
+
+
 class FakeSDK:
     "Duck-typed stand-in for DesktopSDK — records calls, returns canned data."
 
@@ -76,6 +101,8 @@ class FakeSDK:
         self._manifests = manifests if manifests is not None else [fake_manifest()]
         self._installed = set(installed)
         self._loaded = list(loaded)
+        self._handles = {}
+        self._counts = {}
         self.calls: list[tuple] = []
         self.runtime = SimpleNamespace(
             config=SimpleNamespace(
@@ -143,7 +170,9 @@ class FakeSDK:
 
     def load(self, model_id, device="auto"):
         self.calls.append(("load", model_id, device))
-        return SimpleNamespace(id=model_id)
+        if model_id not in self._handles:
+            self._handles[model_id] = _FakeHandle(self, SimpleNamespace(id=model_id))
+        return self._handles[model_id]
 
     def unload(self, model_id):
         self.calls.append(("unload", model_id))

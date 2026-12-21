@@ -48,7 +48,8 @@ def execute_batch(
         new_item(e.id, e.name, source_path=e.path, params={"model": model_id}) for e in targets
     ]
     try:
-        model = ctx.sdk.load(model_id, device=device)
+        lease = ctx.models.lease(model_id, device=device)
+        model = lease.__enter__()
     except Exception as exc:
         for item in items:
             finish_item(item, ok=False, error=f"model load failed: {exc}")
@@ -69,10 +70,7 @@ def execute_batch(
             )
             run_one(ctx, model, entry, out_dir, model_id, item)
     finally:
-        try:
-            ctx.sdk.unload(model_id)
-        except Exception:
-            pass
+        lease.__exit__(None, None, None)
     cancelled = bool(getattr(handle, "cancelled", False))
     return {
         "ok": True,

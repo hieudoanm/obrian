@@ -20,6 +20,8 @@ class FakeSDK:
         self.calls = []
         self._installed = {"fake-model"}
         self._loaded = []
+        self._handles = {}
+        self._counts = {}
         self.fail_on = set()
 
     def installed_ids(self):
@@ -35,12 +37,16 @@ class FakeSDK:
 
     def load(self, mid, device="auto"):
         self.calls.append(("load", mid, device))
-        self._loaded.append(mid)
-        return object()
+        if mid not in self._loaded:
+            self._loaded.append(mid)
+        if mid not in self._handles:
+            self._handles[mid] = FakeHandle(self, mid)
+        return self._handles[mid]
 
     def unload(self, mid):
         self.calls.append(("unload", mid))
         self._loaded.remove(mid)
+        self._handles.pop(mid, None)
 
     def load_recording(self, path, modality=None):
         if "load_recording" in self.fail_on:
@@ -54,6 +60,29 @@ class FakeSDK:
         p = Path(path)
         p.write_text("x")
         return p
+
+
+class FakeHandle:
+    """Emulates ModelHandle refcounting: last __exit__ unloads."""
+
+    def __init__(self, sdk, mid):
+        self.sdk, self.mid = sdk, mid
+
+    @property
+    def count(self):
+        return self.sdk._counts.get(self.mid, 0)
+
+    def __enter__(self):
+        self.sdk._counts[self.mid] = self.count + 1
+        return self
+
+    def __exit__(self, *exc):
+        n = self.count - 1
+        if n > 0:
+            self.sdk._counts[self.mid] = n
+        else:
+            self.sdk._counts.pop(self.mid, None)
+            self.sdk.unload(self.mid)
 
 
 def _ctx(tmp_path, sdk):

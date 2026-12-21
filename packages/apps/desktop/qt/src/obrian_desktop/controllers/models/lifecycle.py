@@ -36,13 +36,13 @@ class LifecycleMixin:
         if loaded:
             self._run(
                 f"Unloading {m.id}",
-                lambda: self.ctx.sdk.unload(m.id),
+                lambda: self.ctx.models.unload_for_user(m.id),
                 lambda _r: self._set_status(f"Unloaded {m.id}"),
             )
         else:
             self._run(
                 f"Loading {m.id} on {device}",
-                lambda: self.ctx.sdk.load(m.id, device=device),
+                lambda: self.ctx.models.load_for_user(m.id, device=device),
                 lambda _r: self._set_status(f"Loaded {m.id}"),
                 on_fail=lambda msg: self.errorOccurred.emit(f"Load failed: {msg}"),
             )
