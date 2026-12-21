@@ -7,13 +7,14 @@ from typing import Any
 
 from PySide6.QtCore import Property, QObject, Signal
 
+from obrian_desktop.controllers.experiments.batch import BatchMixin
 from obrian_desktop.controllers.experiments.results import ResultsMixin
 from obrian_desktop.controllers.experiments.tasks import TaskMixin
 from obrian_desktop.controllers.experiments.wizard import WizardMixin
 from obrian_desktop.core.context import DesktopContext
 
 
-class ExperimentsController(ResultsMixin, WizardMixin, TaskMixin, QObject):
+class ExperimentsController(BatchMixin, ResultsMixin, WizardMixin, TaskMixin, QObject):
     resultsChanged = Signal()
     detailChanged = Signal()
     runChanged = Signal()
@@ -43,6 +44,14 @@ class ExperimentsController(ResultsMixin, WizardMixin, TaskMixin, QObject):
         self._results_error = ""
         self._t0 = 0.0
         self._wired = False
+        # Batch state
+        self._batch_sel: set[str] = set()
+        self._batch_model = ""
+        self._batch_device = "auto"
+        self._batch_output = ""
+        self._batch_task: int | None = None
+        self._batch_rows: list[dict[str, Any]] = []
+        self._batch_wired = False
 
     # -- saved results ---------------------------------------------------------
 

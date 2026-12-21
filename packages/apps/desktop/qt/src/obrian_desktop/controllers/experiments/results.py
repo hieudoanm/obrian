@@ -55,6 +55,7 @@ class ResultsMixin:
     @Slot()
     def refresh(self) -> None:
         self._load_results()
+        self.batchChanged.emit()  # recordings/models may have changed too
         set_status = getattr(self.ctx, "set_status", None)
         if callable(set_status):
             running = (

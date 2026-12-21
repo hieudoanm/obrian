@@ -70,6 +70,8 @@ Item {
                 visible: experimentsCtl.running
             }
 
+            BatchPanel {}
+
             ResultsGrid { pageWidth: root.width }
 
             // Error state — results directory unreadable
