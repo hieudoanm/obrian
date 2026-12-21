@@ -7,7 +7,7 @@ import pytest
 
 from obrian.core.registry import Registry
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parents[5]
 MANIFEST_DIR = REPO_ROOT / "packages/libs/obrian/src/obrian/manifests"
 PUBLIC_DOCS = [
     REPO_ROOT / "README.md",
