@@ -25,6 +25,11 @@ class TasksController(QObject):
     def __init__(self, ctx: DesktopContext, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.ctx = ctx
+        # Rows left non-terminal by a previous process are dead — mark them.
+        try:
+            ctx.state.mark_interrupted()
+        except Exception:
+            pass
         self.ctx.tasks.tasks_changed.connect(self._on_tasks_changed)
         self.ctx.tasks.task_done.connect(self._persist_terminal)
 

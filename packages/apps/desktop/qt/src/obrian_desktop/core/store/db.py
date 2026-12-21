@@ -157,6 +157,22 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_project_items_project ON project_items(project_id, position);
         """,
     ),
+    (
+        9,
+        """
+        CREATE TABLE batch_runs (
+            id TEXT PRIMARY KEY,
+            kind TEXT NOT NULL,
+            status TEXT NOT NULL,
+            params TEXT NOT NULL DEFAULT '{}',
+            summary TEXT NOT NULL DEFAULT '{}',
+            items TEXT NOT NULL DEFAULT '[]',
+            created_at REAL,
+            finished_at REAL
+        );
+        CREATE INDEX idx_batch_runs_created ON batch_runs(created_at DESC);
+        """,
+    ),
 ]
 
 

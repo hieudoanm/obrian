@@ -75,7 +75,16 @@ class RunnerMixin:
             finally:
                 self._active_bench = None
             payloads.append(serialize_result(res, entry))
-        return {"ok": True, "runs": payloads, "batch_id": self._batch_id, "config": cfg}
+        cancelled = bool(getattr(handle, "cancelled", False))
+        return {
+            "ok": True,
+            "runs": payloads,
+            "batch_id": self._batch_id,
+            "config": cfg,
+            "cancelled": cancelled,
+            "total": len(targets),
+            "not_started": len(targets) - len(payloads),
+        }
 
     def _wire(self) -> None:
         if self._wired:
@@ -95,9 +104,10 @@ class RunnerMixin:
         statuses = [p["status"] for p in payloads]
         status = (
             "cancelled"
-            if "cancelled" in statuses and not any(s == "completed" for s in statuses)
+            if result.get("cancelled")
+            or ("cancelled" in statuses and not any(s == "completed" for s in statuses))
             else "partial"
-            if any(s != "completed" for s in statuses)
+            if any(s != "completed" for s in statuses) or result.get("not_started")
             else "completed"
         )
         self._summary = [row for p in payloads for row in p["summary"]]
@@ -109,6 +119,8 @@ class RunnerMixin:
             "warnings": [w for p in payloads for w in p["warnings"]],
             "batch_id": result.get("batch_id", ""),
             "n_recordings": len(payloads),
+            "total_recordings": result.get("total", len(payloads)),
+            "not_started": result.get("not_started", 0),
             "recording_names": [p["entry"]["name"] for p in payloads],
             "error": None if payloads else result.get("error"),
         }

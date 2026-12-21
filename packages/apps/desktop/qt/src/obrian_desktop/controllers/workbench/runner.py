@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import Property, Signal, Slot
 
+from obrian_desktop.core.batch import (
+    ITEM_CANCELLED,
+    ITEM_COMPLETED,
+    finish_item,
+    new_item,
+    skip_item,
+    start_item,
+    summarize,
+)
 from obrian_desktop.core.op_registry import pipeline_issues
 from obrian_desktop.core.outputs import allocate_path
 from obrian_desktop.core.preprocess import apply_ops, export_npy
@@ -74,40 +84,51 @@ class RunnerMixin:
     def _execute_batch(
         self, handle: Any, entries: list[Any], ops: list[dict[str, Any]]
     ) -> dict[str, Any]:
+        """Run ``ops`` over ``entries`` under the standard batch contract.
+
+        Every target gets an item record upfront — items never reached stay
+        ``not_started`` and a cancelled run reports ``cancelled`` rather
+        than success. Per-file failures are isolated; completed outputs are
+        preserved.
+        """
         out_dir = self._out_dir or str(self.ctx.state.root_dir / "preprocessed")
-        rows: list[dict[str, Any]] = []
-        for entry in entries:
+        items = [new_item(e.id, e.name, source_path=e.path, params={"ops": ops}) for e in entries]
+        for entry, item in zip(entries, items, strict=True):
             if getattr(handle, "cancelled", False):
                 break
             errors = [
                 i for i in pipeline_issues(entry.modality or "", ops) if i["level"] == "error"
             ]
             if errors:
-                rows.append(
-                    {
-                        "ok": False,
-                        "entry_id": entry.id,
-                        "entry_name": entry.name,
-                        "error": "; ".join(i["message"] for i in errors[:2]),
-                    }
-                )
+                skip_item(item, "; ".join(i["message"] for i in errors[:2]))
                 continue
+            start_item(item)
             try:
                 rec = self.ctx.reader.load(entry.path)
                 out, log = apply_ops(rec, ops)
+                if getattr(handle, "cancelled", False):
+                    item["status"] = ITEM_CANCELLED
+                    item["finished_at"] = time.time()
+                    continue
                 written = export_npy(out, self._dest_for(entry, out_dir), ops=ops)
-                rows.append(self._result_row(entry, written, out, log, ops))
-            except Exception as exc:  # per-file failure must not abort the batch
-                rows.append(
-                    {
-                        "ok": False,
-                        "entry_id": entry.id,
-                        "entry_name": entry.name,
-                        "error": str(exc),
-                    }
+                row = self._result_row(entry, written, out, log, ops)
+                finish_item(
+                    item,
+                    ok=True,
+                    output=row["path"],
+                    warnings=[w for w in log if w.startswith("warning:")],
                 )
-        done = sum(1 for r in rows if r.get("ok"))
-        return {"ok": True, "batch": True, "results": rows, "done": done, "total": len(entries)}
+                item["modality"] = row["modality"]
+                item["ops_spec"] = ops
+            except Exception as exc:  # per-file failure must not abort the batch
+                finish_item(item, ok=False, error=str(exc))
+        cancelled = bool(getattr(handle, "cancelled", False))
+        return {
+            "ok": True,
+            "batch": True,
+            "items": items,
+            "summary": summarize(items, cancelled=cancelled),
+        }
 
     @Slot(list)
     def runBatch(self, entry_ids: list[str]) -> None:
@@ -135,21 +156,42 @@ class RunnerMixin:
         self._busy = False
         if result.get("ok") and result.get("batch"):
             self._save_ops()
-            self._register_batch(result.get("results", []))
+            self._register_batch(result.get("items", []))
+            self._persist_batch(result)
         elif result.get("ok"):
             self._save_ops()
             self._register_derived(result, self._selected)
         self._result = result
         self.resultChanged.emit()
 
-    def _register_batch(self, rows: list[dict[str, Any]]) -> None:
+    def _persist_batch(self, result: dict[str, Any]) -> None:
+        """Store item outcomes so a partially completed batch survives restart."""
+        try:
+            self.ctx.state.save_batch_run(
+                "workbench",
+                result.get("summary", {}).get("status", "unknown"),
+                result.get("items", []),
+                params={"ops": [o.get("key") for o in self._ops]},
+                summary=result.get("summary", {}),
+            )
+        except Exception:
+            pass  # persistence must not mask the batch result
+
+    def _register_batch(self, items: list[dict[str, Any]]) -> None:
         entries = {e.id: e for e in self._recordings}
-        for row in rows:
-            if not row.get("ok"):
+        for item in items:
+            if item.get("status") != ITEM_COMPLETED or not item.get("output"):
                 continue
-            entry = entries.get(row.get("entry_id", ""))
+            entry = entries.get(item.get("source_id", ""))
             if entry is not None:
-                self._register_derived(row, entry)
+                self._register_derived(
+                    {
+                        "path": item["output"],
+                        "modality": item.get("modality") or entry.modality,
+                        "ops_spec": item.get("ops_spec") or self._ops,
+                    },
+                    entry,
+                )
 
     def _register_derived(self, result: dict[str, Any], entry: Any) -> None:
         """Register the exported derivative, linked to its source recording."""

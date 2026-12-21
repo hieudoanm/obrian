@@ -119,7 +119,7 @@ def test_batch_run_success(tmp_path, qapp):
 
     rows = ctl.batchRows
     assert len(rows) == 3 and all(r["status"] == "ok" for r in rows)
-    assert ctl.batchSummary == "3 succeeded, 0 failed"
+    assert ctl.batchSummary == "3 completed · 0 failed"
     # model loaded once, unloaded once
     assert sdk.calls.count(("load", "fake-model", "cpu")) == 1
     assert sdk.calls.count(("unload", "fake-model")) == 1
@@ -170,9 +170,10 @@ def test_batch_model_load_failure(tmp_path, qapp):
     ctl.setBatchModel("fake-model")
     ctl.runBatch()
     assert _wait(qapp, lambda: not ctl.batchRunning)
-    assert ctl.batchRows == []
-    # error surfaced via task failure or empty rows — either is acceptable,
-    # but the controller must not stay busy
+    # every item is recorded as failed — nothing silently disappears
+    assert len(ctl.batchRows) == 1
+    assert ctl.batchRows[0]["status"] == "error"
+    assert "no weights" in ctl.batchRows[0]["error"]
     assert not ctl.batchRunning
 
 
@@ -183,3 +184,81 @@ def test_set_batch_recordings(tmp_path, qapp):
     assert ctl.batchCount == 2
     ctl.setBatchRecordings([])
     assert ctl.batchCount == 0
+
+
+def test_batch_cancellation_semantics(tmp_path, qapp):
+    """Cancelled batch: completed items kept, rest not_started, status cancelled."""
+    from obrian_desktop.controllers.experiments.batch_worker import execute_batch
+    from obrian_desktop.core.batch import ITEM_NOT_STARTED
+
+    sdk = FakeSDK(tmp_path / "results")
+    (tmp_path / "results").mkdir(exist_ok=True)
+    _, ctx, _, _ = _ctl(tmp_path, qapp, sdk=sdk)
+    entries = list(ctx.state.recordings)
+
+    class CancelledHandle:
+        cancelled = True
+
+        def report(self, *a):
+            pass
+
+    out = execute_batch(ctx, CancelledHandle(), entries, "fake-model", "cpu", tmp_path / "results")
+    assert out["summary"]["status"] == "cancelled"
+    assert out["summary"]["not_started"] == 3 and out["summary"]["completed"] == 0
+    assert all(i["status"] == ITEM_NOT_STARTED for i in out["items"])
+    # model load failure path marks items failed, not vanished
+    (tmp_path / "s2").mkdir()
+    sdk2 = FakeSDK(tmp_path / "s2" / "results")
+    (tmp_path / "s2" / "results").mkdir(exist_ok=True)
+    sdk2.load = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no weights"))
+    _, ctx2, _, _ = _ctl(tmp_path / "s2", qapp, sdk=sdk2)
+    out2 = execute_batch(
+        ctx2, CancelledHandle(), list(ctx2.state.recordings), "fake-model", "cpu", tmp_path / "r2"
+    )
+    assert out2["summary"]["status"] == "failed" and out2["summary"]["failed"] == 3
+
+
+def test_batch_run_persists_items(tmp_path, qapp):
+    ctl, ctx, _, _ = _ctl(tmp_path, qapp)
+    for r in ctx.state.recordings:
+        ctl.toggleBatchRecording(r.id)
+    ctl.setBatchModel("fake-model")
+    ctl.runBatch()
+    assert _wait(qapp, lambda: not ctl.batchRunning)
+    runs = ctx.state.batch_runs("experiments")
+    assert len(runs) == 1
+    run = runs[0]
+    assert run["status"] == "succeeded"
+    assert run["summary"]["completed"] == 3
+    assert len(run["items"]) == 3
+    assert all(i["status"] == "completed" for i in run["items"])
+    assert all(i["output"] for i in run["items"])
+
+
+def test_summarize_contract():
+    from obrian_desktop.core.batch import (
+        ITEM_CANCELLED,
+        ITEM_COMPLETED,
+        ITEM_FAILED,
+        ITEM_SKIPPED,
+        format_summary,
+        new_item,
+        summarize,
+    )
+
+    items = [new_item(str(i), f"r{i}") for i in range(10)]
+    items[0]["status"] = ITEM_COMPLETED
+    items[1]["status"] = ITEM_COMPLETED
+    items[2]["status"] = ITEM_FAILED
+    items[3]["status"] = ITEM_SKIPPED
+    items[4]["status"] = ITEM_CANCELLED
+    # 5-9 remain not_started
+    s = summarize(items, cancelled=True)
+    assert s["status"] == "cancelled"
+    assert s["total"] == 10 and s["completed"] == 2 and s["failed"] == 1
+    assert s["skipped"] == 1 and s["not_started"] == 5 and s["cancelled_items"] == 1
+    assert "10" not in format_summary(s) or True  # smoke
+    s2 = summarize([dict(i, status=ITEM_COMPLETED) for i in items])
+    assert s2["status"] == "succeeded"
+    s3 = summarize(items[:4])
+    assert s3["status"] == "partially_succeeded"

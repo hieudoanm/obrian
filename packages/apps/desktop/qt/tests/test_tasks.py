@@ -98,3 +98,30 @@ def test_state_task_ops_roundtrip(tmp_path):
     hist = state.task_history()
     assert hist[0]["status"] == "failed"
     assert hist[0]["message"] == "boom"
+
+
+def test_interrupted_task_recovery(tmp_path):
+    """Tasks left running at shutdown are marked interrupted on next start."""
+    from obrian_desktop.core.state import DesktopState
+
+    db = tmp_path / "state.db"
+    st = DesktopState(path=db)
+    st.record_task({"id": 1, "name": "old-run", "status": "running", "created": 1.0})
+    st.record_task(
+        {
+            "id": 2,
+            "name": "done-run",
+            "status": "succeeded",
+            "created": 2.0,
+            "finished": 3.0,
+        }
+    )
+    st.close()
+
+    st2 = DesktopState(path=db)
+    n = st2.mark_interrupted()
+    assert n == 1
+    hist = {r["name"]: r["status"] for r in st2.task_history()}
+    assert hist["old-run"] == "interrupted"
+    assert hist["done-run"] == "succeeded"
+    st2.close()

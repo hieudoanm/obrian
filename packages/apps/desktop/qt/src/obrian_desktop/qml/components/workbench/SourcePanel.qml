@@ -183,9 +183,15 @@ Card {
                 }
                 Text {
                     visible: workbenchCtl.result.ok === true && workbenchCtl.result.batch === true
-                    text: "Batch: " + (workbenchCtl.result.done || 0) + "/" + (workbenchCtl.result.total || 0) + " succeeded"
+                    property var sum: workbenchCtl.result.summary || ({})
+                    text: "Batch " + (sum.status || "") + ": " + (sum.completed || 0) + "/" + (sum.total || 0)
+                        + ((sum.failed || 0) > 0 ? " · " + sum.failed + " failed" : "")
+                        + ((sum.not_started || 0) > 0 ? " · " + sum.not_started + " not started" : "")
+                        + ((sum.cancelled || false) ? " · Cancelled" : "")
                     color: theme.text_secondary
                     font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
                 }
                 Text {
                     visible: workbenchCtl.result.ok === false

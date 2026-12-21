@@ -24,6 +24,7 @@ from obrian_desktop.core.state.models import (
     RecordingEntry,
 )
 from obrian_desktop.core.state.ops_annotations import AnnotationOps
+from obrian_desktop.core.state.ops_batches import BatchOps
 from obrian_desktop.core.state.ops_benchmarks import BenchmarkOps
 from obrian_desktop.core.state.ops_datasets import DatasetOps
 from obrian_desktop.core.state.ops_integrity import IntegrityOps
@@ -41,6 +42,7 @@ __all__ = ["ActivityItem", "DatasetEntry", "DesktopSettings", "DesktopState", "R
 class DesktopState(
     RecordingOps,
     AnnotationOps,
+    BatchOps,
     MiscOps,
     TaskOps,
     IntegrityOps,

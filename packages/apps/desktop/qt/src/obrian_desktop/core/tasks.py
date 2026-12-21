@@ -159,7 +159,10 @@ class TaskManager(QObject):
 
     def _on_finished(self, task_id: int, result: Any) -> None:
         self._tasks.pop(task_id, None)
-        self._finish(task_id, "succeeded")
+        # A task the user cancelled that still returned (e.g. a batch that
+        # finished its in-flight item) is reported as cancelled, not success.
+        cancelled = self._was_cancelled(task_id)
+        self._finish(task_id, "cancelled" if cancelled else "succeeded")
         self.task_finished.emit(task_id, result)
         self.task_done.emit(task_id)
 

@@ -54,6 +54,7 @@ class ExperimentsController(
         self._batch_output = ""
         self._batch_task: int | None = None
         self._batch_rows: list[dict[str, Any]] = []
+        self._batch_summary: dict[str, Any] = {}
         self._batch_wired = False
         self._compare_idx: set[int] = set()
 

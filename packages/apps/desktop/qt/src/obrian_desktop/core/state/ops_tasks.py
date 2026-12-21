@@ -39,6 +39,21 @@ class TaskOps:
         ).fetchall()
         return [dict(r) for r in rows]
 
+    def mark_interrupted(self) -> int:
+        """Mark persisted non-terminal tasks ``interrupted`` (app restart).
+
+        Called once at startup — any row still ``queued``/``running``/
+        ``cancelling`` belongs to a process that no longer exists.
+        """
+        self._ensure_loaded()
+        cur = self._conn.execute(
+            "UPDATE tasks SET status = 'interrupted',"
+            " finished = COALESCE(finished, created)"
+            " WHERE status IN ('queued', 'running', 'cancelling')"
+        )
+        self._conn.commit()
+        return cur.rowcount
+
     def clear_task_history(self) -> None:
         self._conn.execute("DELETE FROM tasks")
         self._conn.commit()

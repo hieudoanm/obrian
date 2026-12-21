@@ -179,8 +179,15 @@ Card {
                     Layout.fillWidth: true
                     spacing: 8
                     Text {
-                        text: (modelData.status === "ok" ? "✓" : "✗") + " " + modelData.recording
-                        color: modelData.status === "ok" ? theme.text : theme.error
+                        property string glyph: ({
+                            "completed": "✓", "failed": "✗", "skipped": "–",
+                            "not_started": "·", "cancelled": "!"
+                        })[modelData.item_status] || "?"
+                        property color col: modelData.item_status === "completed" ? theme.text
+                            : modelData.item_status === "failed" ? theme.error
+                            : theme.text_muted
+                        text: glyph + " " + modelData.recording + " (" + modelData.item_status.replace("_", " ") + ")"
+                        color: col
                         font.pixelSize: 11
                         elide: Text.ElideRight
                         Layout.fillWidth: true

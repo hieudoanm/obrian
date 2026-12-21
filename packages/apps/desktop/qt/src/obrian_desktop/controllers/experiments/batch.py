@@ -8,6 +8,7 @@ from typing import Any
 from PySide6.QtCore import Property, Signal, Slot
 
 from obrian_desktop.controllers.experiments.batch_worker import execute_batch
+from obrian_desktop.core.batch import ITEM_COMPLETED, format_summary
 
 
 class BatchMixin:
@@ -54,9 +55,7 @@ class BatchMixin:
 
     @Property(str, notify=batchChanged)
     def batchSummary(self) -> str:
-        ok = sum(1 for r in self._batch_rows if r["status"] == "ok")
-        bad = len(self._batch_rows) - ok
-        return f"{ok} succeeded, {bad} failed" if self._batch_rows else ""
+        return format_summary(self._batch_summary) if self._batch_summary else ""
 
     # -- slots -----------------------------------------------------------------
 
@@ -120,6 +119,7 @@ class BatchMixin:
         )
         out_dir.mkdir(parents=True, exist_ok=True)
         self._batch_rows = []
+        self._batch_summary = {}
         self.batchChanged.emit()
         self._batch_task = self.ctx.tasks.submit(
             lambda handle: execute_batch(
@@ -151,19 +151,45 @@ class BatchMixin:
             self.batchChanged.emit()
             self.errorOccurred.emit(str(result.get("error") or "Batch failed"))
             return
-        rows = result.get("rows", [])
-        self._batch_rows = rows
-        ok = sum(1 for r in rows if r["status"] == "ok")
-        for r in rows:
-            if r["status"] == "ok":
+        items = result.get("items", [])
+        self._batch_rows = [
+            {
+                "recording": it.get("source_name", "?"),
+                "status": "ok" if it.get("status") == ITEM_COMPLETED else "error",
+                "path": it.get("output") or "",
+                "error": it.get("error") or "",
+                "elapsed_s": it.get("elapsed_s", 0.0),
+                "item_status": it.get("status", ""),
+            }
+            for it in items
+        ]
+        self._batch_summary = result.get("summary", {})
+        for it in items:
+            if it.get("status") == ITEM_COMPLETED and it.get("output"):
                 self.ctx.state.log(
-                    "inference_completed", f"{self._batch_model} → {Path(r['path']).name}"
+                    "inference_completed",
+                    f"{self._batch_model} → {Path(it['output']).name}",
                 )
+        self._persist_batch(result)
         set_status = getattr(self.ctx, "set_status", None)
         if callable(set_status):
-            set_status(f"Batch done: {ok}/{len(rows)} succeeded")
+            status = self._batch_summary.get("status", "?")
+            set_status(f"Batch {status}: {format_summary(self._batch_summary)}")
         self.batchChanged.emit()
         self._load_results()
+
+    def _persist_batch(self, result: dict[str, Any]) -> None:
+        """Store item outcomes so a partially completed batch survives restart."""
+        try:
+            self.ctx.state.save_batch_run(
+                "experiments",
+                result.get("summary", {}).get("status", "unknown"),
+                result.get("items", []),
+                params={"model": self._batch_model, "device": self._batch_device},
+                summary=result.get("summary", {}),
+            )
+        except Exception:
+            pass  # persistence must not mask the batch result
 
     def _on_batch_failed(self, task_id: int, msg: str) -> None:
         if task_id != self._batch_task:

@@ -344,10 +344,16 @@ def test_controller_batch(ctx, tmp_path, qapp):
     ctl.runBatch(ids)
     _wait_not_busy(qapp, ctl)
     res = ctl.result
-    assert res["ok"] and res["batch"] and res["done"] == 2 and res["total"] == 2
-    derived = [r for r in ctx.state.recordings if r.path.endswith("_preprocessed.npy")]
+    assert res["ok"] and res["batch"]
+    assert res["summary"]["status"] == "succeeded"
+    assert res["summary"]["completed"] == 2 and res["summary"]["total"] == 2
+    assert all(i["status"] == "completed" for i in res["items"])
+    derived = [r for r in ctx.state.recordings if "_preprocessed" in r.path]
     assert len(derived) == 2
     assert all(d.derived_from for d in derived)
+    # item outcomes persisted for restart recovery
+    runs = ctx.state.batch_runs("workbench")
+    assert len(runs) == 1 and runs[0]["summary"]["completed"] == 2
 
 
 def test_controller_batch_partial_failure(ctx, tmp_path, qapp):
@@ -363,8 +369,33 @@ def test_controller_batch_partial_failure(ctx, tmp_path, qapp):
     ctl.runBatch(ids)
     _wait_not_busy(qapp, ctl)
     res = ctl.result
-    assert res["ok"] and res["batch"] and res["done"] == 0 and res["total"] == 2
-    assert all(not r["ok"] for r in res["results"])
+    assert res["ok"] and res["batch"]
+    assert res["summary"]["completed"] == 0 and res["summary"]["total"] == 2
+    assert all(i["status"] == "failed" for i in res["items"])
     # runBatch with no ids / while busy is a no-op
     ctl.runBatch([])
-    assert ctl.result["total"] == 2
+    assert ctl.result["summary"]["total"] == 2
+
+
+def test_controller_batch_cancellation(ctx, tmp_path, qapp):
+    """Cancelled workbench batch keeps completed outputs, marks rest not_started."""
+    ctl = _ctl(ctx, tmp_path)
+    p2 = tmp_path / "rec2.npy"
+    np.save(p2, np.zeros((2, 256), dtype=np.float32))
+    (tmp_path / "rec2.npy.json").write_text(json.dumps({"sampling_rate": 256.0}))
+    ctx.state.add_recording(p2)
+    ctl.refresh()
+    ctl.addOp("crop")
+    ctl.updateOpParam(0, "stop_s", "0.5")
+
+    # drive the worker synchronously with a pre-cancelled handle
+    entries = [r for r in ctx.state.recordings]
+    ops = [dict(o, params=dict(o.get("params", {}))) for o in ctl.ops]
+
+    class Cancelled:
+        cancelled = True
+
+    out = ctl._execute_batch(Cancelled(), entries, ops)
+    assert out["summary"]["status"] == "cancelled"
+    assert out["summary"]["not_started"] == 2 and out["summary"]["completed"] == 0
+    assert all(i["status"] == "not_started" for i in out["items"])
