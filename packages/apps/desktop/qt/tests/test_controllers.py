@@ -1312,3 +1312,44 @@ def test_theme_no_app():
     # (qapp fixture guarantees an app in tests, so only _MODES fallback is new.)
     t = Theme("weird")
     assert t.mode == "light"
+
+
+def test_experiments_compare(qtbot, tmp_path):
+    results = tmp_path / "results"
+    results.mkdir()
+    _bundle(results / "a.obrian", model="m-a", duration_seconds=1.0)
+    _bundle(
+        results / "b.obrian",
+        model="m-b",
+        duration_seconds=2.5,
+        provenance={"device": "mps", "recording": "b.npy"},
+    )
+    _bundle(results / "c.obrian", model="m-c")
+    sdk = FakeSDK(results_dir=results)
+    ctl, _ = _experiments(qtbot, tmp_path, sdk=sdk, results_dir=results)
+    ctl.refresh()
+    assert len(ctl.results) == 3
+    idx = {r["file"]: i for i, r in enumerate(ctl.results)}
+    ia, ib, ic = idx["a.obrian"], idx["b.obrian"], idx["c.obrian"]
+
+    ctl.toggleCompareResult(ia)
+    ctl.toggleCompareResult(ib)
+    assert ctl.compareCount == 2
+    cols = ctl.compareColumns
+    assert {c["title"] for c in cols} == {"a.obrian", "b.obrian"}
+    rows = {r["label"]: r["cells"] for r in ctl.compareRows}
+    assert set(rows["Model"]) == {"m-a", "m-b"}
+    assert set(rows["Device"]) == {"cpu", "mps"}
+    assert set(rows["Recording"]) == {"rec.npy", "b.npy"}
+    assert set(rows["Duration (s)"]) == {1.0, 2.5}
+
+    # cap at 4, toggle off, clear
+    ctl.toggleCompareResult(ic)
+    assert ctl.compareCount == 3
+    ctl.toggleCompareResult(ia)
+    assert ctl.compareCount == 2
+    ctl.clearCompareResults()
+    assert ctl.compareCount == 0 and ctl.compareRows == []
+    # out-of-range ignored
+    ctl.toggleCompareResult(99)
+    assert ctl.compareCount == 0

@@ -8,13 +8,16 @@ from typing import Any
 from PySide6.QtCore import Property, QObject, Signal
 
 from obrian_desktop.controllers.experiments.batch import BatchMixin
+from obrian_desktop.controllers.experiments.compare import CompareMixin
 from obrian_desktop.controllers.experiments.results import ResultsMixin
 from obrian_desktop.controllers.experiments.tasks import TaskMixin
 from obrian_desktop.controllers.experiments.wizard import WizardMixin
 from obrian_desktop.core.context import DesktopContext
 
 
-class ExperimentsController(BatchMixin, ResultsMixin, WizardMixin, TaskMixin, QObject):
+class ExperimentsController(
+    BatchMixin, CompareMixin, ResultsMixin, WizardMixin, TaskMixin, QObject
+):
     resultsChanged = Signal()
     detailChanged = Signal()
     runChanged = Signal()
@@ -52,6 +55,7 @@ class ExperimentsController(BatchMixin, ResultsMixin, WizardMixin, TaskMixin, QO
         self._batch_task: int | None = None
         self._batch_rows: list[dict[str, Any]] = []
         self._batch_wired = False
+        self._compare_idx: set[int] = set()
 
     # -- saved results ---------------------------------------------------------
 

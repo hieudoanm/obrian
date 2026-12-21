@@ -74,6 +74,8 @@ Item {
 
             ResultsGrid { pageWidth: root.width }
 
+            ComparePanel { Layout.preferredHeight: 280 }
+
             // Error state — results directory unreadable
             Card {
                 Layout.fillWidth: true

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls
 import ".."
 
 // Responsive grid of saved .obrian result cards.
@@ -47,6 +48,12 @@ Rectangle {
                             Layout.fillWidth: true
                         }
                         Badge { text: "result"; kind: "neutral" }
+                        CheckBox {
+                            checked: experimentsCtl.compareColumns.some(function(c) { return c.index === index; })
+                            onClicked: experimentsCtl.toggleCompareResult(index)
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Include in comparison (max 4)"
+                        }
                     }
                     Text {
                         text: modelData.shape
