@@ -45,6 +45,13 @@ class ItemsMixin:
                 {"id": d.id, "name": d.name, "detail": d.root, "exists": True}
                 for d in self.ctx.state.datasets
             ]
+        elif kind == "pipeline":
+            rows = [
+                {"id": p["id"], "name": p["name"], "detail": f"{len(p['ops'])} ops", "exists": True}
+                for p in self.ctx.state.pipelines()
+            ]
+        elif kind == "result":
+            rows = self._result_candidates()
         else:
             rows = [
                 {
@@ -86,7 +93,15 @@ class ItemsMixin:
     @Slot(str, str)
     def openItem(self, kind: str, ref_id: str) -> None:
         """Jump to the owning page; selects the target where the page supports it."""
-        page = {"recording": "recordings", "dataset": "datasets", "benchmark_run": "bench"}[kind]
+        page = {
+            "recording": "recordings",
+            "dataset": "datasets",
+            "benchmark_run": "bench",
+            "result": "experiments",
+            "pipeline": "workbench",
+        }.get(kind)
+        if page is None:
+            return
         if kind == "dataset":
             self.ctx.ctl_datasets.selectDataset(ref_id)
         elif kind == "benchmark_run":
@@ -109,13 +124,40 @@ class ItemsMixin:
 
     # -- internals ---------------------------------------------------------------
 
+    def _result_candidates(self) -> list[dict[str, Any]]:
+        """Saved ``.obrian`` bundles as picker candidates (ref = path)."""
+        from pathlib import Path
+
+        dirs = []
+        try:
+            dirs.append(self.ctx.sdk.runtime.config.results_dir)
+        except Exception:
+            pass
+        rows = []
+        for d in dirs:
+            if not d or not Path(d).is_dir():
+                continue
+            for p in sorted(
+                Path(d).glob("*.obrian"), key=lambda x: x.stat().st_mtime, reverse=True
+            ):
+                rows.append(
+                    {
+                        "id": str(p),
+                        "name": p.stem,
+                        "detail": "result bundle",
+                        "exists": p.is_file(),
+                    }
+                )
+        return rows
+
     def _resolve_items(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         recs = {r.id: r for r in self.ctx.state.recordings}
         dss = {d.id: d for d in self.ctx.state.datasets}
         runs = {r["id"]: r for r in self.ctx.state.benchmark_runs()}
+        pipes = {p["id"]: p for p in self.ctx.state.pipelines()}
         out = []
         for row in rows:
-            resolved = self._resolve_row(row, recs, dss, runs)
+            resolved = self._resolve_row(row, recs, dss, runs, pipes)
             out.append({**row, **resolved})
         return out
 
@@ -125,8 +167,30 @@ class ItemsMixin:
         recs: dict[str, Any],
         dss: dict[str, Any],
         runs: dict[str, Any],
+        pipes: dict[str, Any],
     ) -> dict[str, Any]:
+        from pathlib import Path
+
         kind, ref = row["kind"], row["ref_id"]
+        if kind == "pipeline":
+            pipe = pipes.get(ref)
+            if pipe is None:
+                return {"name": ref, "subtitle": "pipeline removed", "exists": False}
+            return {
+                "name": pipe["name"],
+                "subtitle": f"pipeline · {len(pipe['ops'])} ops",
+                "exists": True,
+            }
+        if kind == "result":
+            p = Path(ref)
+            if not p.is_file():
+                return {
+                    "name": p.name,
+                    "subtitle": "result bundle missing",
+                    "exists": False,
+                    "path": ref,
+                }
+            return {"name": p.stem, "subtitle": "result bundle", "path": ref, "exists": True}
         if kind == "recording":
             r = recs.get(ref)
             if r is None:

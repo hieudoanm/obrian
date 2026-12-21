@@ -84,7 +84,8 @@ def test_workbench_to_project_export(tmp_path, qapp):
     pc.exportProject(str(out))
     assert len(exported) == 1
     manifest = json.loads(Path(exported[0]).read_text())
-    assert manifest["schema"] == "obrian.project/1"
+    assert manifest["schema"] == "obrian.project/2"
+    assert manifest["resources"] and all("relationships" in r for r in manifest["resources"])
     assert manifest["name"] == "E2E study"
     assert manifest["notes"] == "findings pending"
     kinds = [i["kind"] for i in manifest["items"]]

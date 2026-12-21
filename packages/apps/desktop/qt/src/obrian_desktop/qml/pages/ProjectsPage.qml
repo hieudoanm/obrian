@@ -27,7 +27,7 @@ Item {
                 font.letterSpacing: -0.3
             }
             Text {
-                text: "Group recordings, datasets and benchmark runs into research projects — with notes and a portable manifest export."
+                text: "Group recordings, datasets, pipelines, results and benchmark runs into research projects — with notes and portable manifest/archive export."
                 color: theme.text_secondary
                 font.pixelSize: 13
                 wrapMode: Text.Wrap
@@ -54,7 +54,9 @@ Item {
 
                 ProjectMeta {
                     Layout.fillWidth: true
-                    onExportRequested: exportDialog.open()
+                    onExportRequested: { exportDialog.asArchive = false; exportDialog.open() }
+                    onArchiveRequested: { exportDialog.asArchive = true; exportDialog.open() }
+                    onImportRequested: importDialog.open()
                     onDeleteRequested: {
                         page.pendingDeleteId = projectsCtl.selectedId
                         deleteDialog.open()
@@ -136,14 +138,27 @@ Item {
     Labs.FolderDialog {
         id: exportDialog
         title: "Export project manifest"
-        onAccepted: projectsCtl.exportProject(selectedFolder)
+        property bool asArchive: false
+        onAccepted: {
+            if (asArchive)
+                projectsCtl.exportProjectArchive(selectedFolder, false)
+            else
+                projectsCtl.exportProject(selectedFolder)
+        }
+    }
+
+    Labs.FileDialog {
+        id: importDialog
+        title: "Import project archive"
+        nameFilters: ["OBrian project archive (*.obrian-project.zip)", "All files (*)"]
+        onAccepted: projectsCtl.importProjectArchive(selectedFile)
     }
 
     Connections {
         target: projectsCtl
         function onErrorOccurred(msg) { app.notify("Projects", msg) }
         function onProjectExported(path) {
-            app.setStatus("Project manifest exported: " + path)
+            app.setStatus("Project exported: " + path)
         }
     }
 }

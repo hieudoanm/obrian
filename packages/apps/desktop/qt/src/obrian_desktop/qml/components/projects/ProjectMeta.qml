@@ -87,6 +87,16 @@ Card {
                 iconName: "datasets"
                 onClicked: card.exportRequested()
             }
+            AppButton {
+                text: "Archive"
+                kind: "ghost"
+                onClicked: card.archiveRequested()
+            }
+            AppButton {
+                text: "Import"
+                kind: "ghost"
+                onClicked: card.importRequested()
+            }
             Item { Layout.fillWidth: true }
             AppButton {
                 text: "Delete"
@@ -98,5 +108,7 @@ Card {
     }
 
     signal exportRequested()
+    signal archiveRequested()
+    signal importRequested()
     signal deleteRequested()
 }

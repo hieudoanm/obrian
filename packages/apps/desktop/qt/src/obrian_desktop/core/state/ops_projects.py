@@ -6,7 +6,7 @@ import time
 import uuid
 from typing import Any
 
-ITEM_KINDS = ("recording", "dataset", "benchmark_run")
+ITEM_KINDS = ("recording", "dataset", "benchmark_run", "pipeline", "result")
 
 
 class ProjectOps:
