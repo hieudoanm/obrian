@@ -71,6 +71,7 @@ ColumnLayout {
             AppButton { text: "Validate"; kind: "ghost"; onClicked: recordingsDetail.validateRecording() }
             AppButton { text: "Locate"; kind: "ghost"; onClicked: recordingsOps.requestLocate() }
             AppButton { text: "Metadata"; kind: "ghost"; onClicked: recordingsTransfer.requestExportMetadata() }
+            AppButton { text: "BIDS…"; kind: "ghost"; onClicked: recordingsTransfer.requestExportBids() }
             AppButton { text: "Experiment"; kind: "ghost"; onClicked: recordingsOps.useInExperiment() }
             AppButton {
                 visible: recordingsDetail.detail.missing

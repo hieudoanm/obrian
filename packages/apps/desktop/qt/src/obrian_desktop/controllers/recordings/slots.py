@@ -41,6 +41,14 @@ class FacadeSlotsMixin:
         self._ctls[7].confirmExport(dest)
 
     @Slot()
+    def requestExportBids(self) -> None:
+        self._ctls[7].requestExportBids()
+
+    @Slot(str)
+    def exportBidsDerivative(self, dest: str) -> None:
+        self._ctls[7].exportBidsDerivative(dest)
+
+    @Slot()
     def requestDerive(self) -> None:
         self._ctls[8].requestDerive()
 

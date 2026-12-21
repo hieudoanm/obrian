@@ -10,6 +10,7 @@ dependencies = [
     "PySide6>=6.6",
     "pyqtgraph>=0.13",
     "nibabel>=5.0",
+    "edfio>=0.1",
     "pillow>=10.0",
 ]
 

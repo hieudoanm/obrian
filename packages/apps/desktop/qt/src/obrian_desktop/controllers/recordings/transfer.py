@@ -19,6 +19,7 @@ class TransferController(ExportMixin, QObject):
     importRequested = Signal()
     importBatchDone = Signal(int, int)  # imported, failed
     exportRequested = Signal(str, str, str)  # kind, json payload, suggested name
+    bidsExportRequested = Signal()
 
     def __init__(
         self,

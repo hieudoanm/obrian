@@ -51,6 +51,28 @@ class ExportMixin:
         self._export_pending = ("events.tsv", tsv, f"{stem}_events.tsv")
         self.exportRequested.emit(*self._export_pending)
 
+    @Slot()
+    def requestExportBids(self) -> None:
+        """Ask the shell to pick a folder for a BIDS derivative export."""
+        self.bidsExportRequested.emit()
+
+    @Slot(str)
+    def exportBidsDerivative(self, dest: str) -> None:
+        """Write the current recording as a BIDS derivative dataset tree."""
+        e = self.session.current
+        if e is None:
+            return
+        try:
+            from obrian_desktop.core.bids_export import export_bids
+
+            rec = self.ctx.reader.load(e.path)
+            root = export_bids(rec, dest)
+        except Exception as exc:
+            self.session.errorOccurred.emit(f"BIDS export failed: {exc}")
+            return
+        self.ctx.state.log("bids_exported", f"BIDS derivative for {e.name} → {root}")
+        self._set_status(f"BIDS derivative → {Path(root).name}")
+
     def _export_name(self, kind: str) -> str:
         e = self.session.current
         stem = (e.name if e else "recording").rsplit(".", 1)[0]

@@ -19,6 +19,7 @@ Item {
             recordingExportDialog.title = "Export " + kind
             recordingExportDialog.open()
         }
+        function onBidsExportRequested() { bidsFolderDialog.open() }
         function onRelinkRequested(id) { relinkDialog.open() }
         function onDeriveDialogRequested() { deriveDialog.open() }
     }
@@ -120,6 +121,13 @@ Item {
         fileMode: Labs.FileDialog.SaveFile
         nameFilters: ["JSON (*.json)"]
         onAccepted: recordingsCtl.confirmExport(selectedFile)
+    }
+
+    // BIDS derivative export — pick the dataset root folder
+    Labs.FolderDialog {
+        id: bidsFolderDialog
+        title: "Export BIDS derivative — choose dataset folder"
+        onAccepted: recordingsTransfer.exportBidsDerivative(selectedFolder)
     }
 
     // Save the current signal-viewer window as a derived .npy recording
