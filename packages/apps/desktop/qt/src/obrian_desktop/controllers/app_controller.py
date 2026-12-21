@@ -7,7 +7,18 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 from obrian_desktop.controllers.theme import Theme
 from obrian_desktop.core.context import DesktopContext
 
-PAGES = ("overview", "models", "recordings", "experiments", "settings")
+PAGES = (
+    "overview",
+    "models",
+    "recordings",
+    "datasets",
+    "workbench",
+    "bench",
+    "studio",
+    "experiments",
+    "tasks",
+    "settings",
+)
 
 
 class AppController(QObject):

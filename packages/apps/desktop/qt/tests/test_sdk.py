@@ -36,7 +36,10 @@ class FakeRuntime:
         return model_id == "m1"
 
     def installed_models(self):
-        return [SimpleNamespace(id="m1"), SimpleNamespace(id="m2")]
+        return [
+            SimpleNamespace(manifest=SimpleNamespace(id="m1")),
+            SimpleNamespace(manifest=SimpleNamespace(id="m2")),
+        ]
 
     def pull(self, model_id):
         self.calls.append(("pull", model_id))

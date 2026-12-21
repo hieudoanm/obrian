@@ -58,7 +58,7 @@ class DesktopSDK:
         return self.runtime.is_installed(model_id)
 
     def installed_ids(self) -> set[str]:
-        return {m.id for m in self.runtime.installed_models()}
+        return {m.manifest.id for m in self.runtime.installed_models()}
 
     def pull(self, model_id: str) -> None:
         """Download + install a checkpoint. Blocking — call from a worker."""
@@ -98,51 +98,10 @@ class DesktopSDK:
     def preview_channels(
         recording: Any, max_channels: int = 24, max_seconds: float = 10.0
     ) -> tuple[list[str], float, Any]:
-        """Downsampled (names, effective_sfreq, data[ch, t]) for the signal viewer.
+        """Downsampled (names, effective_sfreq, data[ch, t]) for the signal viewer."""
+        from obrian_desktop.core.preview import preview_channels
 
-        ``data`` may be a numpy path (file-backed .npy via mmap), an ndarray,
-        or an MNE path — MNE reads are cropped + decimated to bound memory.
-        Returns float32 arrays; raises on unsupported payloads.
-        """
-        import numpy as np
-
-        data = recording.data
-        sfreq = float(recording.sampling_rate or 0.0)
-        names = list(recording.channel_names or [])
-
-        if isinstance(data, np.ndarray):
-            arr = data
-            if arr.ndim == 3:
-                arr = arr[0]
-            if arr.shape[-2] != arr.shape[0] and arr.ndim == 2:
-                pass  # already (ch, t)
-            n_ch = arr.shape[-2] if arr.ndim == 2 else arr.shape[0]
-            if arr.ndim == 2 and arr.shape[0] != n_ch:
-                arr = arr.T
-        elif isinstance(data, Path):
-            arr, names, sfreq = _read_path_preview(data, names, sfreq, max_seconds)
-        else:
-            raise TypeError(f"Cannot preview recording payload of type {type(data).__name__}")
-
-        if arr.ndim != 2:
-            raise ValueError(f"Preview expects 2-D channel x time data, got {arr.shape}")
-        n_ch = min(arr.shape[0], max_channels)
-        arr = arr[:n_ch]
-        names = names[:n_ch] if names else [f"ch{i}" for i in range(n_ch)]
-
-        n_times = arr.shape[1]
-        target = int(max_seconds * sfreq) if sfreq else n_times
-        if n_times > target:
-            step = max(1, n_times // max(1, int(target)))
-            arr = arr[:, ::step]
-            sfreq = sfreq / step if sfreq else 0.0
-        # Bound total points for rendering
-        max_pts = 4000
-        if arr.shape[1] > max_pts:
-            step = int(np.ceil(arr.shape[1] / max_pts))
-            arr = arr[:, ::step]
-            sfreq = sfreq / step if sfreq else 0.0
-        return names, float(sfreq or 0.0), np.asarray(arr, dtype=np.float32)
+        return preview_channels(recording, max_channels=max_channels, max_seconds=max_seconds)
 
     # -- recording inspection (metadata-only, windowed reads, events) -----------
 
@@ -166,6 +125,44 @@ class DesktopSDK:
         from obrian_desktop.core.inspect import file_events
 
         return file_events(path)
+
+    # -- benchmark ---------------------------------------------------------------
+
+    def make_benchmark(self, recording: Any, model_ids: list[str], **config: Any) -> Any:
+        """``obrian.benchmark.Benchmark`` instance — worker thread only.
+
+        The caller owns the returned object: call ``.run()`` for a full
+        ``BenchmarkResult`` (serialise with ``.to_dict(include_outputs=False)``)
+        or ``.run_model(id)`` per model, and ``.cancel()`` for cooperative
+        cancellation between models/runs.
+        """
+        from obrian.benchmark.runner import Benchmark
+
+        return Benchmark(self.runtime, recording, list(model_ids), **config)
+
+    # -- result bundles (Visualization Studio) -------------------------------------
+
+    @staticmethod
+    def load_bundle(path: str | Path) -> tuple[str, Any]:
+        """``.obrian`` bundle → ``("benchmark", BenchmarkResult)`` or
+        ``("result", BrainResult)``. See ``core.bundles``."""
+        from obrian_desktop.core.bundles import load_bundle
+
+        return load_bundle(path)
+
+    @staticmethod
+    def result_arrays(result: Any) -> dict[str, Any]:
+        """Array outputs of a ``BrainResult`` as ``{name: ndarray}``."""
+        from obrian_desktop.core.bundles import result_arrays
+
+        return result_arrays(result)
+
+    @staticmethod
+    def benchmark_figures(result: Any) -> list[dict[str, str]]:
+        """Latency/memory/output-dimension PNGs for a ``BenchmarkResult``."""
+        from obrian_desktop.core.bundles import benchmark_figures
+
+        return benchmark_figures(result)
 
     # -- inference ------------------------------------------------------------------
 
@@ -199,32 +196,5 @@ class DesktopSDK:
         return result.save(path)
 
 
-def _read_path_preview(path: Path, names: list[str], sfreq: float, max_seconds: float):
-    """Read a bounded preview from a file-backed recording."""
-    import numpy as np
-
-    suffix = path.suffix.lower()
-    if suffix in (".npy", ".npz"):
-        if suffix == ".npz":
-            z = np.load(path)
-            arr = z[z.files[0]]
-        else:
-            arr = np.load(path, mmap_mode="r")
-        if arr.ndim == 3:
-            arr = arr[0]
-        return np.asarray(arr, dtype=np.float32), names, sfreq
-
-    # MNE-readable formats — crop to max_seconds before reading data.
-    try:
-        import mne
-    except ImportError as e:
-        raise RuntimeError(
-            "Previewing this file format requires MNE-Python (install obrian[models])."
-        ) from e
-    raw = mne.io.read_raw(path, preload=False, verbose="ERROR")
-    picks = mne.pick_types(raw.info, meg=True, eeg=True, fnirs=True, seeg=True, ecog=True)
-    duration = min(max_seconds, raw.times[-1] if raw.n_times else max_seconds)
-    raw.crop(0, duration)
-    arr = raw.get_data(picks=picks).astype(np.float32)
-    ch_names = [raw.ch_names[i] for i in picks]
-    return arr, ch_names or names, float(raw.info["sfreq"])
+# Backwards-compatible alias — tests import this private helper directly.
+from obrian_desktop.core.preview import read_path_preview as _read_path_preview  # noqa: E402, F401

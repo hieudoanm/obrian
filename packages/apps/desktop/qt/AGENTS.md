@@ -16,17 +16,23 @@ make dev                     # watch-and-restart launcher (scripts/dev.py)
 ## Architecture
 
 - `app.py` — `build_engine(ctx)` wires controllers as QML context properties and loads `qml/Main.qml`; `run()` seeds example recordings, bootstraps the SDK off-thread and execs the event loop.
-- `core/sdk.py` — `DesktopSDK`, the only module that touches `obrian` APIs (lazy `BrainRuntime`).
-- `core/inspect.py` — metadata-only file inspection, bounded windowed reads (decimate before materialising), file events, channel positions. Never loads a whole recording for browsing.
-- `core/state.py` — `DesktopState`, JSON at `<OBRIAN_HOME>/desktop/state.json`: recordings index (cached inspection fields), per-recording user annotations, capped activity log, settings.
-- `core/workers.py` — `TaskManager`/`QThreadPool`; all file/model/inference work is off the GUI thread.
-- `controllers/` — one QObject controller per page, exposed to QML as `<page>Ctl`. Signals carry events (dialogs, errors); `Property`/`Slot` carry data.
-- `qml/` — `Main.qml` shell + navigation + shared dialogs; `components/` themed primitives (`theme.*` context object); `pages/` one QML file per page.
+- `core/sdk.py` — `DesktopSDK`, the only module that touches `obrian` APIs (lazy `BrainRuntime`). **Boundary rule:** UI/controllers never `import obrian` — all SDK access goes through `ctx.sdk`. Heavy objects (`BrainRuntime`, `BrainRecording`) are created lazily.
+- `core/reader.py` — `RecordingReader`, the shared cache for fully-loaded `BrainRecording` objects (keyed by path+mtime+size, LRU-bounded, thread-safe). Detail view, run wizard and compatibility checks all load through `ctx.reader`, never `sdk.load_recording` directly. Call `ctx.reader.invalidate()` when a file may have changed.
+- `core/inspect/` — package: metadata-only file inspection, bounded windowed reads (decimate before materialising), file events, channel positions. Never loads a whole recording for browsing.
+- `core/preprocess.py` — workbench op registry (crop/resample/select_channels), array materialisation, `.npy`+sidecar export.
+- `core/sdk.py::make_benchmark` — thin factory for `obrian.benchmark.Benchmark` (Benchmark Lab page; worker thread only).
+- `core/bids.py` + `core/volume.py` — dataset scanning (BIDS/plain inventory, no pybids) and nibabel NIfTI header probes + slice→PNG extraction for the Datasets page.
+- `core/state/` + `core/store/` — `DesktopState` over a SQLite store (`desktop/state.db`, versioned migrations in `store/db.py`, legacy `state.json` auto-imported). Recordings index (cached inspection fields), per-recording user annotations, dataset registry, capped activity log, settings, persisted task history.
+- `core/tasks.py` + `core/workers.py` — unified task system (`ctx.tasks`): status model, progress, cooperative cancellation, persisted history; `controllers/tasks.py` exposes it to QML. All file/model/inference work is off the GUI thread.
+- `core/viz.py` + `core/bundles.py` — matplotlib figure engine for the Visualization Studio (signal/volume/array/bundle kinds → PNG+b64); `bundles.py` holds `obrian` bundle loaders used by `DesktopSDK` so the `core/sdk.py` boundary is preserved.
+- `controllers/` — one package per page (`recordings/`, `models/`, `experiments/`) plus single-file controllers (`datasets.py`, `workbench.py`, `bench.py`, `studio.py`, `overview.py`, `settings.py`, `tasks.py`), each exposing a single QObject facade to QML as `<page>Ctll`. `recordings/` is split into session/library/detail/annotations/comparison/spatial/signal_view/signal_props/transfer/derive/operations/task_handlers/probe/formatting/builders_* modules sharing a `RecordingSession`; `facade.py` preserves the old single-controller API. Mixin modules hold behaviour; the controller class owns signals + `Property` wrappers.
+- `qml/` — `Main.qml` shell + navigation + shared dialogs; `components/` themed primitives (`theme.*` context object) plus per-page subdirs (`recordings/`, `models/`, `experiments/`, `datasets/`, `workbench/`, `bench/`, `studio/`, `tasks/`, `settings/`, `shell/`); `pages/` thin composition roots, one per page.
+- File-size rule: keep every source file ≤200 lines — split modules/components rather than grow a file.
 
 ## Conventions
 
 - Long-running work goes through `ctx.tasks.submit(...)`; results return via `task_finished`/`task_failed` — never block the GUI thread, and guard stale async results (e.g. viewer requests carry a sequence number).
 - Recordings library entries are pointers to absolute paths — never move/delete/modify source files. User annotations live in `state.json`, never in the recording.
-- New file formats belong in `core/inspect.py` + the SDK loader; unsupported neuroimaging (.nii/.gii/CIFTI) must fail with an explicit reason, not silently.
+- New file formats belong in `core/inspect/` + the SDK loader; unsupported neuroimaging (.nii/.gii/CIFTI) must fail with an explicit reason, not silently.
 - QML: theme everything via `theme.*`; controls live in `qml/components/`; page controllers are the only bridge to Python.
 - Tests: `tests/` uses `pytest-qt` + `FakeSDK` (duck-typed); `obrian_home` fixture isolates `OBRIAN_HOME` per test.

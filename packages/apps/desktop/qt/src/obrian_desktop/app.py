@@ -12,12 +12,17 @@ from PySide6.QtQuickControls2 import QQuickStyle
 
 import obrian_desktop  # noqa: F401  (ensures package import sanity)
 from obrian_desktop.controllers.app_controller import AppController
+from obrian_desktop.controllers.bench import BenchController
+from obrian_desktop.controllers.datasets import DatasetsController
 from obrian_desktop.controllers.experiments import ExperimentsController
 from obrian_desktop.controllers.models import ModelsController
 from obrian_desktop.controllers.overview import OverviewController
 from obrian_desktop.controllers.recordings import RecordingsController
 from obrian_desktop.controllers.settings import SettingsController
+from obrian_desktop.controllers.studio import StudioController
+from obrian_desktop.controllers.tasks import TasksController
 from obrian_desktop.controllers.theme import Theme
+from obrian_desktop.controllers.workbench import WorkbenchController
 from obrian_desktop.core.context import DesktopContext
 from obrian_desktop.core.sdk import DesktopSDK
 from obrian_desktop.core.state import DesktopState
@@ -38,22 +43,35 @@ def build_engine(ctx: DesktopContext) -> tuple[QQmlApplicationEngine, dict[str, 
     """Construct controllers + QML engine. Separated for tests."""
     theme = Theme(ctx.state.settings.theme)
     app_ctl = AppController(ctx, theme)
+    recordings_ctl = RecordingsController(ctx)
     controllers = {
         "app": app_ctl,
         "theme": theme,
         "overviewCtl": OverviewController(ctx),
         "modelsCtl": ModelsController(ctx),
-        "recordingsCtl": RecordingsController(ctx),
+        "recordingsCtl": recordings_ctl,
+        "datasetsCtl": DatasetsController(ctx),
+        "workbenchCtl": WorkbenchController(ctx),
+        "benchCtl": BenchController(ctx),
+        "studioCtl": StudioController(ctx),
         "experimentsCtl": ExperimentsController(ctx),
         "settingsCtl": SettingsController(ctx, theme),
+        "tasksCtl": TasksController(ctx),
+        # Granular recordings controllers for the split QML components.
+        **recordings_ctl.context_properties(),
     }
 
     # Page controllers reachable as ctx.ctl_<page> for navigate()/bootstrap refresh.
     ctx.ctl_overview = controllers["overviewCtl"]  # type: ignore[attr-defined]
     ctx.ctl_models = controllers["modelsCtl"]  # type: ignore[attr-defined]
     ctx.ctl_recordings = controllers["recordingsCtl"]  # type: ignore[attr-defined]
+    ctx.ctl_datasets = controllers["datasetsCtl"]  # type: ignore[attr-defined]
+    ctx.ctl_workbench = controllers["workbenchCtl"]  # type: ignore[attr-defined]
+    ctx.ctl_bench = controllers["benchCtl"]  # type: ignore[attr-defined]
+    ctx.ctl_studio = controllers["studioCtl"]  # type: ignore[attr-defined]
     ctx.ctl_experiments = controllers["experimentsCtl"]  # type: ignore[attr-defined]
     ctx.ctl_settings = controllers["settingsCtl"]  # type: ignore[attr-defined]
+    ctx.ctl_tasks = controllers["tasksCtl"]  # type: ignore[attr-defined]
 
     # Context callbacks used by controllers / pages.
     ctx.navigate = app_ctl.navigate

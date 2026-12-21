@@ -9,6 +9,8 @@ dependencies = [
     "obrian[hf,models,bids,braindecode,universal-brain,brainof,brainlm]",
     "PySide6>=6.6",
     "pyqtgraph>=0.13",
+    "nibabel>=5.0",
+    "pillow>=10.0",
 ]
 
 [project.scripts]

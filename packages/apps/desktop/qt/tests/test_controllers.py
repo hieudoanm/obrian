@@ -456,11 +456,12 @@ def test_models_compat_flow(qtbot, tmp_path):
     assert any("looks fine" in t for t in texts)
     assert any("careful" in t for t in texts)
 
-    # compat failure path
+    # compat failure path — bypass the shared reader cache
     def bad_load(path, modality=None):
         raise RuntimeError("cannot load")
 
     sdk.load_recording = bad_load
+    ctx.reader.invalidate()
     ctl.checkCompat(rec_id)
     qtbot.waitUntil(
         lambda: any("failed" in r["text"].lower() for r in ctl.compatReport), timeout=5000
@@ -469,6 +470,7 @@ def test_models_compat_flow(qtbot, tmp_path):
     # inspect_compatibility raising → neutral row
     sdk.load_recording = lambda p, modality=None: FakeRecording()
     sdk.inspect_compatibility = lambda m, r: (_ for _ in ()).throw(RuntimeError("nope"))
+    ctx.reader.invalidate()
     ctl.checkCompat(rec_id)
     qtbot.waitUntil(
         lambda: any("Check failed" in r["text"] for r in ctl.compatReport), timeout=5000
