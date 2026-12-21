@@ -11,11 +11,12 @@ Statuses: **Full** = verified end-to-end · **Limited** = works with documented 
 | OPM-MEG | Experimental — loads only if the file parses as FIF/MNE; no OPM-specific geometry handling | Limited | Limited | Limited | Limited | No verified adapter path |
 | iEEG | Full (`.fif` SEEG/ECoG channel types) | Full | Full | Full | Full (`.fif` for MNE-native) | Per adapter (several iEEG-verified adapters exist) |
 | fMRI | No — NIfTI volumes rejected by `BrainRecording` (explicit error); slice browsing works in Datasets | Limited (volume proxy metadata) | Limited (orthogonal slice planes + timepoints) | No | No | Parcellated `.npy` inputs only (per-model parcel count) |
-| fNIRS | Full (`.snirf` via MNE) | Full | Limited | Limited | Limited (`.npy`+sidecar) | Per adapter (SNIRF→MNE path) |
+| fNIRS | Full (`.snirf` via MNE) | Full | Limited | Limited | Full (`.snirf` when probe geometry present, else `.npy`+sidecar) | Per adapter (SNIRF→MNE path) |
 
 ## Notes
 
 - Average reference applies to EEG-eligible channel types (eeg/seeg/ecog), excludes marked-bad and auxiliary channels, and is refused for MEG.
 - NIfTI/CIFTI model ingestion is not implemented; fMRI adapters consume parcellated time series (`.npy`/`.npz`), not volumes.
 - `.npz`/`.npy`+sidecar is the derivative format for non-MNE-native sources; `format_limitations` is recorded in every sidecar.
-- File annotations (MNE events/markers) are captured into recording metadata, re-timed by resample/crop transforms (clipped to the kept window), and carried in derivative sidecars. User annotations in app state remain tied to the source recording.
+- File annotations (MNE events/markers) are captured into recording metadata, re-timed by resample/crop transforms (clipped to the kept window), and carried in derivative sidecars and SNIRF stim groups. User annotations in app state remain tied to the source recording.
+- `.snirf` derivatives require `S#_D# <wavelength>` channel names plus 12-float positions (source/detector/midpoint geometry + wavelength); fNIRS recordings lacking them stay on `.npy`+sidecar. BIDS-derivative export is not implemented.

@@ -180,8 +180,8 @@ def test_fmri_nifti4d_affine_and_slices(tmp_path):
 
 
 def test_fnirs_snirf_channels_and_export(tmp_path):
-    """Real SNIRF: fNIRS channel types preserved; npy derivative exported."""
-    pytest.importorskip("mne")
+    """Real SNIRF: fNIRS channel types preserved; npy+snirf derivatives."""
+    mne = pytest.importorskip("mne")
     from tests.fixtures import fixture_path
 
     p = fixture_path("fnirs-snirf")
@@ -195,6 +195,12 @@ def test_fnirs_snirf_channels_and_export(tmp_path):
     dest = export_derivative(arr, tmp_path / "fnirs_out.npy")
     sidecar = json.loads(dest.with_suffix(".npy.json").read_text())
     assert sidecar["schema"] == "obrian.derivative/1"
+    # real SNIRF source carries probe geometry → .snirf derivative round-trips
+    snirf_dest = export_derivative(arr, tmp_path / "fnirs_out.snirf")
+    assert snirf_dest.suffix == ".snirf"
+    raw = mne.io.read_raw_snirf(str(snirf_dest), preload=False, verbose="ERROR")
+    assert raw.info["sfreq"] == pytest.approx(rec.sampling_rate or raw.info["sfreq"])
+    assert len(raw.ch_names) == len(rec.channel_names or [])
 
 
 def test_ieeg_fif_generated(tmp_path):

@@ -73,15 +73,21 @@ class RunnerMixin:
         out, log = apply_ops(rec, ops)
         out_dir = self._out_dir or str(self.ctx.state.root_dir / "preprocessed")
         written = export_derivative(
-            out, self._dest_for(entry, out_dir), ops=ops, extra=(extras or {}).get(entry.id)
+            out,
+            self._dest_for(entry, out_dir, out),
+            ops=ops,
+            extra=(extras or {}).get(entry.id),
         )
         return self._result_row(entry, written, out, log, ops)
 
-    def _dest_for(self, entry: Any, out_dir: str) -> Path:
+    def _dest_for(self, entry: Any, out_dir: str, rec: Any = None) -> Path:
         """Collision-safe derivative path — stable per recording, versioned on repeat."""
+        from obrian_desktop.core.snirf_export import can_export_snirf
+
         stem = Path(entry.name).stem
         base = f"{stem}-{str(entry.id)[:8]}_preprocessed"
-        return allocate_path(out_dir, base, ".npy")
+        ext = ".snirf" if rec is not None and can_export_snirf(rec) else ".npy"
+        return allocate_path(out_dir, base, ext)
 
     @staticmethod
     def _result_row(entry: Any, written: Path, out: Any, log: list, ops: list) -> dict:
@@ -133,7 +139,7 @@ class RunnerMixin:
                     continue
                 written = export_derivative(
                     out,
-                    self._dest_for(entry, out_dir),
+                    self._dest_for(entry, out_dir, out),
                     ops=ops,
                     extra=(extras or {}).get(entry.id),
                 )

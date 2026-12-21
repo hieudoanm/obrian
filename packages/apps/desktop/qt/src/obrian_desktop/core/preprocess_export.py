@@ -164,12 +164,16 @@ def export_derivative(
     """Format-aware derivative export.
 
     MNE-native EEG-family recordings go to ``.fif`` (names, types, sfreq,
-    loc vectors, annotations preserved); everything else stays on the
-    verified ``.npy`` + JSON-sidecar path. The returned path carries the
-    chosen extension.
+    loc vectors, annotations preserved); fNIRS recordings with full probe
+    geometry go to ``.snirf`` when the destination asks for it; everything
+    else stays on the verified ``.npy`` + JSON-sidecar path. The returned
+    path carries the chosen extension.
     """
     from obrian_desktop.core.mne_export import can_export_fif, export_fif
+    from obrian_desktop.core.snirf_export import export_snirf
 
+    if Path(out_path).suffix.lower() == ".snirf":
+        return export_snirf(rec, out_path, ops, extra=extra)
     if can_export_fif(rec):
         try:
             return export_fif(rec, out_path, ops, extra=extra)
