@@ -222,6 +222,12 @@ ApplicationWindow {
             recRemoveDialog.itemName = "this recording"
             recRemoveDialog.open()
         }
+        function onExportRequested(kind, json, suggestedName) {
+            recordingExportDialog.title = "Export " + kind
+            recordingExportDialog.open()
+        }
+        function onRelinkRequested(id) { relinkDialog.open() }
+        function onDeriveDialogRequested() { deriveDialog.open() }
     }
 
     Connections {
@@ -270,6 +276,7 @@ ApplicationWindow {
         property string pSfreq: ""
         property string pCh: ""
         property string pDur: ""
+        property string pFmt: ""
         background: Rectangle { radius: 10; color: theme.surface; border.color: theme.border }
         header: Text {
             text: "Import recording"
@@ -287,7 +294,8 @@ ApplicationWindow {
                         { k: "Modality", v: probeDialog.pModality },
                         { k: "Sampling rate", v: probeDialog.pSfreq },
                         { k: "Channels", v: probeDialog.pCh },
-                        { k: "Duration", v: probeDialog.pDur }
+                        { k: "Duration", v: probeDialog.pDur },
+                        { k: "Format", v: probeDialog.pFmt }
                     ]
                     delegate: Row {
                         spacing: 8
@@ -309,15 +317,43 @@ ApplicationWindow {
     }
     Connections {
         target: recordingsCtl
-        function onImportProbeReady(name, modality, sfreq, ch, dur) {
+        function onImportProbeReady(name, modality, sfreq, ch, dur, fmt) {
             if (name === "") { probeDialog.close(); return }
             probeDialog.pName = name
             probeDialog.pModality = modality
             probeDialog.pSfreq = sfreq
             probeDialog.pCh = ch
             probeDialog.pDur = dur
+            probeDialog.pFmt = fmt
             probeDialog.open()
         }
+    }
+
+    // Relink a library entry whose file moved
+    Labs.FileDialog {
+        id: relinkDialog
+        title: "Relink recording — choose the moved file"
+        fileMode: Labs.FileDialog.OpenFile
+        nameFilters: ["Neuro data (*.npy *.npz *.fif *.edf *.bdf *.vhdr *.snirf *.nir *.hdr)", "All files (*)"]
+        onAccepted: recordingsCtl.confirmRelink(selectedFile)
+    }
+
+    // Export metadata / annotations JSON produced by the recordings controller
+    Labs.FileDialog {
+        id: recordingExportDialog
+        title: "Export JSON"
+        fileMode: Labs.FileDialog.SaveFile
+        nameFilters: ["JSON (*.json)"]
+        onAccepted: recordingsCtl.confirmExport(selectedFile)
+    }
+
+    // Save the current signal-viewer window as a derived .npy recording
+    Labs.FileDialog {
+        id: deriveDialog
+        title: "Save window as derived recording"
+        fileMode: Labs.FileDialog.SaveFile
+        nameFilters: ["NumPy array (*.npy)"]
+        onAccepted: recordingsCtl.confirmDerive(selectedFile)
     }
 
     // Experiments wizard file pickers

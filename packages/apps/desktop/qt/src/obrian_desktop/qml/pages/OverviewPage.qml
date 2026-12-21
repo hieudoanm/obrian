@@ -176,7 +176,7 @@ Item {
                             AppButton {
                                 text: "Import recording"
                                 iconName: "recordings"
-                                onClicked: recordingsCtl.openImport()
+                                onClicked: recordingsCtl.requestImport()
                             }
                             AppButton {
                                 text: "Browse models"

@@ -84,6 +84,34 @@ class FakeSDK:
             )
         )
         self.raise_on = set()
+        self._inspect_meta = {
+            "ok": True,
+            "modality": "eeg",
+            "format": "npy",
+            "sfreq": 128.0,
+            "n_channels": 2,
+            "n_samples": 256,
+            "duration_s": 2.0,
+            "units": "V",
+            "shape": [2, 256],
+            "dtype": "float32",
+            "channel_names": ["a", "b"],
+            "channel_types": ["eeg", "eeg"],
+            "channel_units": ["V", "V"],
+            "bad_channels": [],
+            "has_positions": False,
+            "channel_positions": [],
+            "n_events": 0,
+        }
+        self._window = {
+            "names": ["a", "b"],
+            "sfreq": 128.0,
+            "t0": 0.0,
+            "t1": 2.0,
+            "rows": 2,
+            "cols": 100,
+            "data": [0.0] * 200,
+        }
 
     def _maybe_raise(self, name):
         if name in self.raise_on:
@@ -124,7 +152,20 @@ class FakeSDK:
         return {"device": "cpu"}
 
     def load_recording(self, path, modality=None):
+        self._maybe_raise("load_recording")
         return FakeRecording()
+
+    def inspect_file(self, path):
+        self._maybe_raise("inspect_file")
+        self.calls.append(("inspect_file", str(path)))
+        return dict(self._inspect_meta)
+
+    def read_window(self, path, **kw):
+        self._maybe_raise("read_window")
+        out = dict(self._window)
+        out["t0"] = kw.get("start_s", 0.0)
+        out["t1"] = kw.get("stop_s") or 2.0
+        return out
 
     def preview_channels(self, recording):
         return (["a", "b"], 128.0, np.zeros((2, 100), dtype=np.float32))
@@ -426,7 +467,7 @@ def test_models_compat_flow(qtbot, tmp_path):
     )
 
     # inspect_compatibility raising → neutral row
-    sdk.load_recording = FakeSDK.load_recording
+    sdk.load_recording = lambda p, modality=None: FakeRecording()
     sdk.inspect_compatibility = lambda m, r: (_ for _ in ()).throw(RuntimeError("nope"))
     ctl.checkCompat(rec_id)
     qtbot.waitUntil(
@@ -454,6 +495,23 @@ def _recordings(qtbot, tmp_path, sdk=None, entries=None):
     return ctl, ctx
 
 
+def _npy(tmp_path, name="a.npy", sfreq=128.0):
+    """A real .npy + .json sidecar so inspect/window reads work end-to-end."""
+    p = tmp_path / name
+    np.save(p, np.zeros((2, 256), dtype=np.float32))
+    p.with_suffix(".npy.json").write_text(
+        json.dumps(
+            {
+                "sampling_rate": sfreq,
+                "modality": "eeg",
+                "units": "V",
+                "channel_names": ["a", "b"],
+            }
+        )
+    )
+    return p
+
+
 def test_recordings_list_and_search(qtbot, tmp_path):
     ctl, ctx = _recordings(
         qtbot, tmp_path, entries=[("/data/a.npy", "eeg"), ("/data/b.fif", "meg")]
@@ -479,44 +537,62 @@ def test_recordings_empty(qtbot, tmp_path):
     assert "0 / 0" in ctl.countText
 
 
+def _open_and_wait(ctl, qtbot, entry_id):
+    """Open a recording and wait for inspect + first viewer window."""
+    ctl.openRecording(entry_id)
+    qtbot.waitUntil(lambda: ctl.viewerHasData or ctl.viewerError != "", timeout=5000)
+
+
 def test_recordings_detail_flow(qtbot, tmp_path):
-    ctl, ctx = _recordings(qtbot, tmp_path, entries=[("/data/a.npy", "eeg")])
+    f = _npy(tmp_path)
+    ctl, ctx = _recordings(qtbot, tmp_path, entries=[(str(f), "eeg")])
     entry_id = ctx.state.recordings[0].id
     ctl.openRecording("nonexistent")  # no-op
     assert not ctl.detailVisible
-    ctl.openRecording(entry_id)
+    _open_and_wait(ctl, qtbot, entry_id)
     assert ctl.detailVisible
     assert ctl.detail["name"] == "a.npy"
-    assert ctl.detail["meta"] == "Reading metadata…"
-    qtbot.waitUntil(lambda: "Modality:" in ctl.detail["meta"], timeout=5000)
-    assert ctl.detail["findings"] == [{"text": "Valid", "kind": "success"}]
-    assert ctl.detail["previewEnabled"] is True
+    assert ctl.detail["canSignal"]
+    assert ctl.viewerRows == 2
+    assert ctl.viewerCols == 100
+    assert len(ctl.viewerData) == 200
+    assert ctl.visibleChannelCount == 2
+    assert ctl.channelRows[0]["name"] == "a"
+    assert any(f_["kind"] == "success" for f_ in ctl.findings)
+    assert ctl.overviewRows and ctl.metadataSections
+    assert '"schema"' in ctl.metadataJson
 
-    # preview after recording loaded
-    ctl.requestPreview()
-    qtbot.waitUntil(lambda: ctl.previewRows == 2, timeout=5000)
-    assert ctl.previewCols == 100
-    assert len(ctl.previewChannels) == 2
-    assert ctl.previewSfreq == 128.0
-    assert len(ctl.previewData) == 200
+    # annotations round-trip through state (never the source file)
+    ctl.addAnnotation(0.5, 0.25, "blink")
+    assert len(ctl.eventRows) == 1
+    ann_id = ctl.eventRows[0]["id"]
+    assert ctl.eventRows[0]["editable"]
+    ctl.updateAnnotation(ann_id, 0.6, 0.1, "blink2")
+    assert ctl.eventRows[0]["description"] == "blink2"
+    ctl.deleteAnnotation(ann_id)
+    assert ctl.eventRows == []
 
     removed = []
     ctl.removeRequested.connect(lambda i: removed.append(i))
     ctl.requestRemove()
     assert removed == [entry_id]
     ctl.confirmRemove()
-    assert ctl.ctx.state.recordings == []
+    assert ctx.state.recordings == []
     assert not ctl.detailVisible
 
 
 def test_recordings_detail_findings_variants(qtbot, tmp_path):
     # findings() raising → validation error row
+    f = _npy(tmp_path)
     sdk = FakeSDK()
     sdk.load_recording = lambda p, modality=None: FakeRecording(fail_findings=True)
-    ctl, ctx = _recordings(qtbot, tmp_path, sdk=sdk, entries=[("/data/a.npy", None)])
-    ctl.openRecording(ctx.state.recordings[0].id)
-    qtbot.waitUntil(lambda: "Modality:" in ctl.detail["meta"], timeout=5000)
-    assert any("Validation error" in f["text"] for f in ctl.detail["findings"])
+    ctl, ctx = _recordings(qtbot, tmp_path, sdk=sdk, entries=[(str(f), None)])
+    _open_and_wait(ctl, qtbot, ctx.state.recordings[0].id)
+    ctl.validateRecording()
+    qtbot.waitUntil(
+        lambda: any("Validation error" in x["text"] for x in ctl.findings),
+        timeout=5000,
+    )
 
     # real findings with severities
     sdk2 = FakeSDK()
@@ -527,43 +603,67 @@ def test_recordings_detail_findings_variants(qtbot, tmp_path):
             SimpleNamespace(severity="info", message="fyi"),
         ]
     )
-    ctl2, ctx2 = _recordings(qtbot, tmp_path / "b", sdk=sdk2, entries=[("/data/c.npy", "eeg")])
-    ctl2.openRecording(ctx2.state.recordings[0].id)
-    qtbot.waitUntil(lambda: "Modality:" in ctl2.detail["meta"], timeout=5000)
-    kinds = {f["kind"] for f in ctl2.detail["findings"]}
+    f2 = _npy(tmp_path, "c.npy")
+    ctl2, ctx2 = _recordings(qtbot, tmp_path / "b", sdk=sdk2, entries=[(str(f2), "eeg")])
+    _open_and_wait(ctl2, qtbot, ctx2.state.recordings[0].id)
+    ctl2.validateRecording()
+    qtbot.waitUntil(lambda: len(ctl2.findings) >= 3, timeout=5000)
+    kinds = {f_["kind"] for f_ in ctl2.findings}
     assert kinds == {"error", "warning", "neutral"}
 
 
-def test_recordings_load_failure(qtbot, tmp_path):
+def test_recordings_inspect_failure(qtbot, tmp_path):
+    f = _npy(tmp_path)
     sdk = FakeSDK()
 
-    def bad(path, modality=None):
+    def bad(path):
         raise RuntimeError("corrupt file")
 
-    sdk.load_recording = bad
-    ctl, ctx = _recordings(qtbot, tmp_path, sdk=sdk, entries=[("/data/a.npy", "eeg")])
+    sdk.inspect_file = bad
+    ctl, ctx = _recordings(qtbot, tmp_path, sdk=sdk, entries=[(str(f), "eeg")])
     ctl.openRecording(ctx.state.recordings[0].id)
-    qtbot.waitUntil(lambda: "Failed to read" in ctl.detail["meta"], timeout=5000)
+    qtbot.waitUntil(lambda: any(f_["kind"] == "error" for f_ in ctl.findings), timeout=5000)
+    assert "Inspection failed" in ctl.findings[0]["text"]
+    assert ctl.detail["statusText"] == "Inspection failed"
+    entry = ctx.state.recording(ctx.state.recordings[0].id)
+    assert entry.status == "error"
 
 
-def test_recordings_preview_failure_and_guards(qtbot, tmp_path):
-    ctl, ctx = _recordings(qtbot, tmp_path, entries=[("/data/a.npy", "eeg")])
-    ctl.requestPreview()  # no recording loaded → no-op
-    assert ctl.previewRows == 0
-    ctl.openRecording(ctx.state.recordings[0].id)
-    qtbot.waitUntil(lambda: "Modality:" in ctl.detail["meta"], timeout=5000)
+def test_recordings_viewer_failure_and_guards(qtbot, tmp_path):
+    f = _npy(tmp_path)
+    ctl, ctx = _recordings(qtbot, tmp_path, entries=[(str(f), "eeg")])
+    entry_id = ctx.state.recordings[0].id
+    ctl.viewerReset()  # no recording open → safe no-op
+    assert ctl.viewerRows == 0
+    _open_and_wait(ctl, qtbot, entry_id)
+    assert ctl.viewerHasData
 
     errors = []
     ctl.errorOccurred.connect(lambda m: errors.append(m))
     sdk = ctl.ctx.sdk
 
-    def bad_prev(rec):
-        raise RuntimeError("preview broke")
+    def bad_win(path, **kw):
+        raise RuntimeError("window broke")
 
-    sdk.preview_channels = bad_prev
-    ctl.requestPreview()
-    qtbot.waitUntil(lambda: bool(errors), timeout=5000)
-    assert "Preview failed" in errors[0]
+    sdk.read_window = bad_win
+    ctl.viewerZoom(1.5)
+    qtbot.waitUntil(lambda: ctl.viewerError != "", timeout=5000)
+    assert "window broke" in ctl.viewerError
+
+    # pan/zoom/toggle are safe no-ops or recover once reads work again
+    sdk.read_window = FakeSDK.read_window.__get__(sdk)
+    ctl.viewerReset()
+    qtbot.waitUntil(lambda: ctl.viewerHasData and ctl.viewerError == "", timeout=5000)
+    ctl.viewerPan(0.5)
+    qtbot.wait(50)
+    ctl.viewerZoom(0.5)
+    qtbot.wait(50)
+    ctl.toggleChannelVisible("b")
+    assert ctl.visibleChannelCount == 1
+    ctl.setAllChannelsVisible(False)
+    assert ctl.visibleChannelCount == 0
+    ctl.setAllChannelsVisible(True)
+    assert ctl.visibleChannelCount == 2
 
 
 def test_recordings_import_flow(qtbot, tmp_path):
@@ -572,50 +672,188 @@ def test_recordings_import_flow(qtbot, tmp_path):
 
     errors = []
     ctl.errorOccurred.connect(lambda m: errors.append(m))
-    ctl.probeImport("/tmp/file.xyz")  # unsupported suffix
+    bad_xyz = tmp_path / "file.xyz"
+    bad_xyz.write_text("x")
+    ctl.probeImport(str(bad_xyz))  # unsupported suffix
     assert errors and "Unsupported format" in errors[0]
 
     # probe a real npy file
-    arr = np.zeros((4, 128), dtype=np.float32)
-    npy = tmp_path / "imp.npy"
-    np.save(npy, arr)
+    npy = _npy(tmp_path, "imp.npy")
     probes = []
     ctl.importProbeReady.connect(lambda *a: probes.append(a))
     ctl.probeImport(str(npy))
     qtbot.waitUntil(lambda: bool(probes), timeout=5000)
-    name, modality, sfreq, ch, dur = probes[-1]
+    name, modality, sfreq, ch, dur, fmt = probes[-1]
     assert name == "imp.npy"
     assert modality == "eeg"
+    assert fmt == "npy"
 
     # confirmImport registers + closes probe
     before = len(ctx.state.recordings)
     ctl.confirmImport()
     assert len(ctx.state.recordings) == before + 1
-    assert probes[-1] == ("", "", "", "", "")
+    assert probes[-1] == ("", "", "", "", "", "")
     ctl.confirmImport()  # probe consumed → no-op
 
-    # import failure path
-    def bad_load(path, modality=None):
-        raise RuntimeError("bad import")
+    # probe failure path
+    def bad_inspect(path):
+        return {"ok": False, "error": "bad import"}
 
-    sdk.load_recording = bad_load
+    sdk.inspect_file = bad_inspect
     ctl.probeImport(str(npy))
     qtbot.waitUntil(lambda: len(errors) > 1, timeout=5000)
-    assert "Import failed" in errors[-1]
+    assert "Cannot import" in errors[-1]
 
-    # openImport emits signal
-    ctl.importRequested.connect(lambda: None)
-    ctl.openImport()
+    # batch import path (drag & drop / multi-select)
+    sdk.inspect_file = FakeSDK.inspect_file.__get__(sdk)
+    batch_dir = tmp_path / "batch"
+    batch_dir.mkdir()
+    sdk2 = FakeSDK()
+    real_insp = sdk2.inspect_file
+
+    def insp(p):
+        if "nope" in str(p):
+            return {"ok": False, "error": "missing"}
+        return real_insp(p)
+
+    sdk2.inspect_file = insp
+    ctl2, ctx2 = _recordings(qtbot, batch_dir, sdk=sdk2)
+    done = []
+    ctl2.importBatchDone.connect(lambda ok, fail: done.append((ok, fail)))
+    b1 = _npy(batch_dir, "b1.npy")
+    b2 = _npy(batch_dir, "b2.npy")
+    ctl2.importPaths([str(b1), str(b2), str(batch_dir / "nope.npy")])
+    qtbot.waitUntil(lambda: bool(done), timeout=5000)
+    assert done[-1] == (2, 1)
+    assert len(ctx2.state.recordings) == 2
+
+    # openImport request emits signal
+    seen = []
+    ctl2.importRequested.connect(lambda: seen.append(1))
+    ctl2.requestImport()
+    assert seen == [1]
 
 
 def test_recordings_close_detail(qtbot, tmp_path):
-    ctl, ctx = _recordings(qtbot, tmp_path, entries=[("/data/a.npy", "eeg")])
+    f = _npy(tmp_path)
+    ctl, ctx = _recordings(qtbot, tmp_path, entries=[(str(f), "eeg")])
     ctl.openRecording(ctx.state.recordings[0].id)
     ctl.closeDetail()
     assert not ctl.detailVisible
     assert ctl.detail["name"] == ""
     # late task result for closed detail is ignored safely
     qtbot.wait(50)
+
+
+def test_recordings_filters_sort_and_status(qtbot, tmp_path):
+    f1 = _npy(tmp_path, "a.npy", sfreq=32.0)
+    f2 = _npy(tmp_path, "b.npy", sfreq=200.0)
+    ctl, ctx = _recordings(qtbot, tmp_path)
+    ctx.state.add_recording(
+        str(f1),
+        meta={"ok": True, "format": "npy", "modality": "eeg", "sfreq": 32.0},
+    )
+    ctx.state.add_recording(
+        str(f2),
+        meta={"ok": True, "format": "npy", "modality": "meg", "sfreq": 200.0},
+    )
+    ctx.state.add_recording(str(tmp_path / "gone.npy"), modality="eeg")
+    ctl.refresh()
+    assert len(ctl.items) == 3
+    ctl.setModalityFilter("meg")
+    assert len(ctl.items) == 1
+    ctl.setModalityFilter("")
+    ctl.setFormatFilter("npy")
+    assert len(ctl.items) == 2  # gone.npy has no detected format → "unknown"
+    ctl.setStatusFilter("missing")
+    assert len(ctl.items) == 0  # still under the format filter
+    ctl.setFormatFilter("")
+    ctl.setStatusFilter("missing")
+    assert len(ctl.items) == 1
+    assert ctl.items[0]["missing"]
+    ctl.setStatusFilter("")
+    ctl.setSfreqFilter("lt64")
+    assert [i["name"] for i in ctl.items] == ["a.npy"]
+    ctl.setSfreqFilter("")
+    ctl.setSort("name")
+    names = [i["name"] for i in ctl.items]
+    assert names == sorted(names)
+    ctl.setSort("bogus")  # falls back to newest
+    assert len(ctl.items) == 3
+
+
+def test_recordings_annotations_export_and_compare(qtbot, tmp_path):
+    f1 = _npy(tmp_path, "a.npy")
+    f2 = _npy(tmp_path, "b.npy")
+    ctl, ctx = _recordings(qtbot, tmp_path, entries=[(str(f1), "eeg"), (str(f2), "eeg")])
+    ids = [e.id for e in ctx.state.recordings]
+    ctl.openRecording(ids[0])
+    _open_and_wait(ctl, qtbot, ids[0])
+    ctl.addAnnotation(1.0, 0.5, "event A")
+
+    # annotation export payload
+    payloads = []
+    ctl.exportRequested.connect(lambda k, j, n: payloads.append((k, j, n)))
+    ctl.requestExportAnnotations()
+    assert payloads and payloads[0][0] == "annotations"
+    dest = tmp_path / "ann.json"
+    ctl.confirmExport(str(dest))
+    doc = json.loads(dest.read_text())
+    assert doc["recording"]["id"] == ids[0]
+    assert doc["annotations"][0]["text"] == "event A"
+
+    # metadata export
+    ctl.requestExportMetadata()
+    assert payloads[-1][0] == "metadata"
+
+    # compare flow
+    picked = []
+    ctl.comparePickerRequested.connect(lambda: picked.append(1))
+    ctl.startCompare()
+    assert picked == [1]
+    recs = ctx.state.recordings
+    other = recs[1].id if recs[1].id != ids[0] else recs[0].id
+    ctl.pickCompare(other)
+    assert ctl.comparisonVisible
+    assert ctl.comparisonRows
+    ctl.clearCompare()
+    assert not ctl.comparisonVisible
+
+    # locate + relink
+    located = []
+    ctl.locateRequested.connect(lambda p: located.append(p))
+    ctl.requestLocate()
+    assert located == [ctx.state.recording(ids[0]).path]
+
+    missing = tmp_path / "moved.npy"
+    e3 = ctx.state.add_recording(missing, modality="eeg")
+    ctl.openRecording(e3.id)
+    assert ctl.detail["missing"]
+    relinked = []
+    ctl.relinkRequested.connect(lambda i: relinked.append(i))
+    ctl.requestRelink()
+    assert relinked == [e3.id]
+    ctl.confirmRelink(str(f2))
+    qtbot.waitUntil(lambda: not ctl.detail["missing"], timeout=5000)
+    assert Path(ctx.state.recording(e3.id).path) == f2.resolve()
+
+
+def test_recordings_derive_window(qtbot, tmp_path):
+    f = _npy(tmp_path)
+    ctl, ctx = _recordings(qtbot, tmp_path, entries=[(str(f), "eeg")])
+    entry_id = ctx.state.recordings[0].id
+    ctl.openRecording(entry_id)
+    _open_and_wait(ctl, qtbot, entry_id)
+    asked = []
+    ctl.deriveDialogRequested.connect(lambda: asked.append(1))
+    ctl.requestDerive()
+    assert asked == [1]
+    dest = tmp_path / "win.npy"
+    ctl.confirmDerive(str(dest))
+    qtbot.waitUntil(lambda: len(ctx.state.recordings) == 2, timeout=5000)
+    derived = [e for e in ctx.state.recordings if e.derived_from == entry_id]
+    assert derived and derived[0].name == "win.npy"
+    assert dest.with_suffix(".npy.json").is_file()
 
 
 # -- ExperimentsController ---------------------------------------------------------

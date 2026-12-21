@@ -58,7 +58,7 @@ def build_engine(ctx: DesktopContext) -> tuple[QQmlApplicationEngine, dict[str, 
     # Context callbacks used by controllers / pages.
     ctx.navigate = app_ctl.navigate
     ctx.set_status = app_ctl.setStatus
-    ctx.open_import_dialog = controllers["recordingsCtl"].openImport  # type: ignore[attr-defined]
+    ctx.open_import_dialog = controllers["recordingsCtl"].requestImport  # type: ignore[attr-defined]
     ctx.open_new_experiment = controllers["experimentsCtl"].openWizard  # type: ignore[attr-defined]
 
     engine = QQmlApplicationEngine()

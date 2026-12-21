@@ -144,6 +144,29 @@ class DesktopSDK:
             sfreq = sfreq / step if sfreq else 0.0
         return names, float(sfreq or 0.0), np.asarray(arr, dtype=np.float32)
 
+    # -- recording inspection (metadata-only, windowed reads, events) -----------
+
+    @staticmethod
+    def inspect_file(path: str | Path) -> dict[str, Any]:
+        """Metadata-only probe — never loads signal data. See core.inspect."""
+        from obrian_desktop.core.inspect import inspect_file
+
+        return inspect_file(path)
+
+    @staticmethod
+    def read_window(path: str | Path, **kwargs: Any) -> dict[str, Any]:
+        """Bounded, decimated channel×time slice for the signal viewer."""
+        from obrian_desktop.core.inspect import read_window
+
+        return read_window(path, **kwargs)
+
+    @staticmethod
+    def file_events(path: str | Path) -> list[dict[str, Any]]:
+        """Events/annotations stored inside the recording file."""
+        from obrian_desktop.core.inspect import file_events
+
+        return file_events(path)
+
     # -- inference ------------------------------------------------------------------
 
     @staticmethod
