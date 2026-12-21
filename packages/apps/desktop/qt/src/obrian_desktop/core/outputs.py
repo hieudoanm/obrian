@@ -163,3 +163,34 @@ def remove_outputs(*paths: str | Path) -> None:
             Path(p).unlink(missing_ok=True)
         except OSError:
             pass
+
+
+def cleanup_stale_outputs(directories: list[str | Path]) -> int:
+    """Remove orphaned atomic-write temporaries from a previous session.
+
+    Only files matching OBrian's own tmp naming — ``.<name>.*.tmp``
+    siblings (``tempfile.mkstemp`` in ``_tmp_sibling``) and
+    ``.<stem>.tmp.fif`` MNE-export staging files — are touched. User
+    files, including anything not created by OBrian, are left alone.
+    Returns the number of files removed.
+    """
+    import re
+
+    patterns = (re.compile(r"^\..+\.tmp$"), re.compile(r"^\..+\.tmp\.fif$"))
+    removed = 0
+    for d in directories:
+        try:
+            directory = Path(d)
+        except TypeError:
+            continue
+        if not directory.is_dir():
+            continue
+        for child in directory.iterdir():
+            if not child.is_file() or not any(p.match(child.name) for p in patterns):
+                continue
+            try:
+                child.unlink()
+                removed += 1
+            except OSError:
+                pass
+    return removed

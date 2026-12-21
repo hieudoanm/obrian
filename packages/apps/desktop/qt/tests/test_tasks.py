@@ -125,3 +125,69 @@ def test_interrupted_task_recovery(tmp_path):
     assert hist["old-run"] == "interrupted"
     assert hist["done-run"] == "succeeded"
     st2.close()
+
+
+def test_invalid_transitions_rejected(qapp):
+    """Terminal states can't be overwritten; queued can't jump to succeeded."""
+    from obrian_desktop.core.tasks import TaskManager
+
+    tm = TaskManager()
+    tid = tm.submit(lambda: 1, name="t")
+    # simulate signals in order
+    tm._on_started(tid)
+    assert tm.info(tid)["status"] == "running"
+    tm._on_finished(tid, 1)
+    assert tm.info(tid)["status"] == "succeeded"
+    # late duplicate finish must not resurrect/change the record
+    tm._on_failed(tid, "late error")
+    assert tm.info(tid)["status"] == "succeeded"
+    # unknown transition is a no-op, not a crash
+    assert tm._transition_locked(tid, "running") is False
+
+
+def test_cancel_before_start_marks_cancelled(qapp):
+    from obrian_desktop.core.tasks import TaskManager
+
+    tm = TaskManager()
+    tid = tm.submit(lambda: 1, name="t")
+    tm.cancel(tid)
+    assert tm.info(tid)["status"] == "cancelling"
+    tm._on_failed(tid, "cancelled")
+    assert tm.info(tid)["status"] == "cancelled"
+
+
+def test_shutdown_cancels_and_waits(qapp):
+    import threading
+
+    from obrian_desktop.core.tasks import TaskManager
+
+    tm = TaskManager()
+    release = threading.Event()
+    tid = tm.submit(lambda: release.wait(30), name="slow")
+    # let it start
+    import time
+
+    deadline = time.time() + 5
+    while tm.info(tid)["status"] != "running" and time.time() < deadline:
+        time.sleep(0.01)
+    tm.shutdown(timeout_ms=2000)
+    assert tm.info(tid)["status"] in ("cancelling", "cancelled", "failed")
+    release.set()
+
+
+def test_cleanup_stale_outputs(tmp_path):
+    from obrian_desktop.core.outputs import cleanup_stale_outputs
+
+    d = tmp_path / "out"
+    d.mkdir()
+    stale = d / ".rec.npy.abcd1234.tmp"
+    stale.write_bytes(b"partial")
+    fif_tmp = d / ".rec.tmp.fif"
+    fif_tmp.write_bytes(b"partial")
+    keep = d / "rec.npy"
+    keep.write_bytes(b"done")
+    user = d / "notes.tmp"  # not OBrian's hidden-tmp pattern
+    user.write_bytes(b"user")
+    assert cleanup_stale_outputs([d]) == 2
+    assert not stale.exists() and not fif_tmp.exists()
+    assert keep.exists() and user.exists()

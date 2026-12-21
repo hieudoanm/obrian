@@ -32,6 +32,8 @@ class TasksController(QObject):
             pass
         self.ctx.tasks.tasks_changed.connect(self._on_tasks_changed)
         self.ctx.tasks.task_done.connect(self._persist_terminal)
+        self.ctx.tasks.task_started.connect(self._persist_started)
+        self._sweep_stale_outputs()
 
     # -- QML read model ------------------------------------------------------
 
@@ -73,6 +75,29 @@ class TasksController(QObject):
         self.runningCountChanged.emit()
 
     # -- persistence -----------------------------------------------------------
+
+    def _persist_started(self, task_id: int, _name: str) -> None:
+        """Record in-flight tasks so a crash leaves an ``interrupted`` row."""
+        info = self.ctx.tasks.info(task_id)
+        if info is not None:
+            try:
+                self.ctx.state.record_task(info)
+            except Exception:
+                pass
+
+    def _sweep_stale_outputs(self) -> None:
+        """Delete orphaned OBrian tmp files from dirs we manage."""
+        from obrian_desktop.core.outputs import cleanup_stale_outputs
+
+        dirs = [self.ctx.state.root_dir, self.ctx.state.root_dir / "preprocessed"]
+        try:
+            dirs.append(self.ctx.sdk.runtime.config.results_dir)
+        except Exception:
+            pass
+        try:
+            cleanup_stale_outputs(dirs)
+        except Exception:
+            pass
 
     def _persist_terminal(self, task_id: int) -> None:
         info = self.ctx.tasks.info(task_id)

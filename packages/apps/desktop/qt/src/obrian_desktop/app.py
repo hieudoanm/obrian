@@ -126,7 +126,8 @@ def run(argv: list[str] | None = None) -> int:
     app_ctl.bootstrap()  # type: ignore[attr-defined]
 
     code = app.exec()
-    # Release model pins and unload any task-held models before teardown.
+    # Cooperative shutdown: cancel tasks (bounded wait), release model pins.
+    ctx.tasks.shutdown()  # type: ignore[union-attr]
     ctx.models.shutdown()  # type: ignore[union-attr]
     # Destroy the engine (scene + context properties) while the Python
     # controllers are still alive, so QML bindings never re-evaluate
