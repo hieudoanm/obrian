@@ -7,7 +7,9 @@ Native desktop app for the `obrian` SDK — PySide6 + QML. It is a GUI _client_ 
 ```bash
 cd packages/apps/desktop/qt
 uv sync --group dev          # install
-uv run pytest                # QT_QPA_PLATFORM=offscreen via conftest
+uv run pytest                # QT_QPA_PLATFORM=offscreen via conftest (unit only)
+make test-integration        # real fixtures (MNE/NIfTI/SNIRF), sha256-verified, cached
+make test-scientific         # DSP validation vs MNE + coded findings
 uv run ruff check . && uv run ruff format .
 obrian-desktop               # launch (or: python -m obrian_desktop)
 make dev                     # watch-and-restart launcher (scripts/dev.py)
@@ -23,6 +25,9 @@ make dev                     # watch-and-restart launcher (scripts/dev.py)
 - `core/sdk.py::make_benchmark` — thin factory for `obrian.benchmark.Benchmark` (Benchmark Lab page; worker thread only). `controllers/bench/` is a package: `session.py` (multi-recording/model selection, device+run config), `runner.py` (sweep execution, persistence via `state.save_benchmark_run`), `history.py`/`history_rows.py` (run history, view, compare rows), `serialize.py` (JSON-safe result payloads + adapter-preprocessing summary).
 - `core/bids/` — dataset indexing package: entity parsing (`entities.py`), file classification (`classify.py`), bounded background scanner with progress/cancel/traversal limits (`scan.py`), BIDS hierarchy + sidecar aggregation (`build.py`), TSV/JSON sidecar readers (`sidecars.py`), structural rule checks (`checks.py`) and the on-demand validator (`validate.py`) — filename recognition is NOT compliance checking.
 - `core/volume/` — lazy NIfTI access: `proxy.py` (nibabel dataobj proxy, affine-aware axial/coronal/sagittal views, 4-D timepoints, LRU cache) + `render.py` (normalize/stats/PNG). `__init__.py` keeps the old `inspect_volume`/`read_slice`/`volume_series` API.
+- `core/validation.py` — coded recording findings (error/warning/info, per-op blocking); `core/model_input.py` — `obrian.model-input/1` inspection + provenance manifest stamping.
+- `core/project_archive.py` — `obrian.project/2` manifest + `obrian.project-archive/1` zip import/export with untrusted-archive limits (traversal/symlink/duplicates/bomb sizes), sha256 verify, missing-resource preservation, privacy `path_mode`.
+- `tests/fixtures.py` + `tests/fixtures/registry.yaml` — sha256-verified public fixtures (`integration` marker).
 - `core/provenance.py` + `core/preprocess_export.py` — derivation contract (source/method/params/software versions) embedded in `.npy.json` sidecars; export split out of `preprocess.py` for the ≤200-line rule.
 - `core/state/` + `core/store/` — `DesktopState` over a SQLite store (`desktop/state.db`, versioned migrations in `store/db.py`, legacy `state.json` auto-imported). Recordings index (cached inspection fields), per-recording user annotations, dataset registry, capped activity log, settings, persisted task history.
 - `core/tasks.py` + `core/workers.py` — unified task system (`ctx.tasks`): status model, progress, cooperative cancellation, persisted history; `controllers/tasks.py` exposes it to QML. All file/model/inference work is off the GUI thread.
@@ -37,4 +42,4 @@ make dev                     # watch-and-restart launcher (scripts/dev.py)
 - Recordings library entries are pointers to absolute paths — never move/delete/modify source files. User annotations live in `state.db`, never in the recording.
 - New file formats belong in `core/inspect/` + the SDK loader; unsupported neuroimaging (.nii/.gii/CIFTI) must fail with an explicit reason, not silently.
 - QML: theme everything via `theme.*`; controls live in `qml/components/`; page controllers are the only bridge to Python.
-- Tests: `tests/` uses `pytest-qt` + `FakeSDK` (duck-typed); `obrian_home` fixture isolates `OBRIAN_HOME` per test.
+- Tests: `tests/` uses `pytest-qt` + `FakeSDK` (duck-typed); `obrian_home` fixture isolates `OBRIAN_HOME` per test. `test_real_formats.py`/`test_perf.py`/`test_scientific*.py`/`test_acceptance.py` are the scientific-validation tier — `make test` excludes `integration`-marked tests; docs: `docs/capability-matrix.md`, `docs/perf-baseline.md`.
