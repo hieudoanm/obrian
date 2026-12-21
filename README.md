@@ -14,6 +14,7 @@ A local-first runtime for pretrained brain foundation models — the Ollama expe
 - **Transactional installs** — checkpoints download into a temp dir under a per-model lock and commit atomically; pinned upstream revisions and pull-time checksums are recorded. Failed pulls leave nothing behind.
 - **Local REST API + SDK** — FastAPI server (localhost by default, opt-in remote bind with mandatory API key) and a thin `BrainClient`.
 - **fNIRS done right** — per-channel units distinguish optical density (OD) from haemoglobin concentration (M); MEG keeps magnetometer/gradiometer geometry; iEEG is not confused with EEG.
+- **OBrian Desktop** — a native PySide6/QML app (`packages/apps/desktop/qt`): model catalogue with install/load/compatibility, a recording explorer (library, signal viewer, annotations, spatial layout, comparison, derived exports), a guided experiment runner and `.obrian` result browser — all on the same `obrian` SDK.
 
 ## Install
 
@@ -154,7 +155,7 @@ Verification is **per modality**, not per model. The `examples/models/single/` s
 
 ## Repository layout
 
-| Path | What it is | | `packages/libs/obrian` | `obrian` package + `obrian` CLI (uv project) | | `packages/landing` | Next.js 16 static-export site → GitHub Pages | | `examples/models/` | Executed notebooks: `all.ipynb` compares all EEG models | | `examples/benchmark/` | Benchmark Lab notebooks: compare models on one recording (16:9 figure export) | | `docs/` | Requirements, features, architecture, API spec |
+| Path | What it is | | `packages/libs/obrian` | `obrian` package + `obrian` CLI (uv project) | | `packages/landing` | Next.js 16 static-export site → GitHub Pages | | `packages/apps/desktop/qt` | OBrian Desktop — native PySide6/QML app: model catalogue, recording explorer, experiment runner | | `examples/models/` | Executed notebooks: `all.ipynb` compares all EEG models | | `examples/benchmark/` | Benchmark Lab notebooks: compare models on one recording (16:9 figure export) | | `docs/` | Requirements, features, architecture, API spec |
 
 ## Development
 

@@ -35,6 +35,27 @@ make run                     # single launch
 
 All long-running work (checkpoint pulls, model loads, recording reads, inference) runs on a `QThreadPool` — the UI stays responsive.
 
+## Recording Explorer
+
+The Recordings page is a full explorer, not just an importer:
+
+- **Library** — persistent index of recording _pointers_ (absolute paths; source files are never moved, modified or deleted). Search plus modality/format/sampling-rate/channel-count/duration/status filters and nine sort orders; cached inspection metadata makes filtering instant.
+- **Import** — single-file picker with a metadata probe + confirmation dialog, multi-select, and drag & drop anywhere on the page. Unsupported formats (incl. NIfTI/CIFTI volumes) fail with an explicit reason.
+- **Detail tabs** — Overview (metadata grid + validation findings), Channels (per-channel type/unit/bad/position table with viewer toggles), Signal (lazy windowed viewer: pan/zoom, ≤32 channels, column-decimated to ~2400 points, per-channel z-normalise, event markers, "save window as derived `.npy`"), Events & Annotations, Spatial (2-D sensor layout when position metadata exists), Metadata (structured sections + JSON export), Compare (side-by-side factual diff vs any other entry).
+- **Annotations** — user markers (onset/duration/text) stored in app state, merged at display time with file-native events read live from the recording; never written back into the source file.
+- **Operations** — validate via the SDK (`BrainRecording.findings()`), locate in file manager, export metadata/annotations JSON, relink a moved file (entry, annotations and history preserved, then re-inspected), remove from library, and hand off to the Experiments wizard.
+
+## Application state
+
+Desktop state lives in `<OBRIAN_HOME>/desktop/state.json` (default `~/.obrian`):
+
+- `recordings[]` — library entries: `id`, `name`, `path`, `modality`, cached inspection fields (`format`, `sfreq`, `n_channels`, `n_samples`, `duration_s`, `file_size`, `subject`, `session`, `task`), `status`/`status_detail`, `last_opened`, `derived_from`, and a `metadata` bag (`shape`, `dtype`, `units`, `has_positions`, `n_events`, `channel_types`). Cached fields are refreshed on open/import/relink; `status: "missing"` is computed live from the filesystem, not stored.
+- `annotations` — per-recording user markers `{id, onset_s, duration_s, text, created_at, updated_at}`.
+- `activity[]` — capped (50) audit log of imports, exports, annotations, relinks, removals.
+- `settings` — `theme` (`dark`/`light`/`system`), `default_device`, `output_dir`, `examples_seeded`.
+
+File-native events/annotations are _not_ copied into state — they are read from the recording on demand and merged with user annotations for display/export.
+
 ## Layout
 
 ```

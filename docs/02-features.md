@@ -47,3 +47,20 @@ See [`06-api-specification.md`](06-api-specification.md) — `/api/version`, `/a
 | `epint` | braindecode | eeg | channel-independent, 256 Hz, 12 s |
 
 All adapters require the `braindecode` extra except `universal-brain`, which needs its own extra. All manifests are `status: experimental`.
+
+## OBrian Desktop (`obrian-desktop`, `packages/apps/desktop/qt`)
+
+Native PySide6/QML client of the same SDK — a GUI, never a second implementation of the runtime.
+
+| Area | Behaviour |
+| --- | --- |
+| Overview | Environment summary (installed models, library recordings, saved results, device), quick actions, activity feed, first-run onboarding |
+| Models | Searchable/filterable registry browser; detail view (capabilities, input contract, licence, source); install / load / unload / remove on background workers; per-recording compatibility verdict via `inspect_compatibility` |
+| Recordings | Library of recording pointers (`.npy/.npz/.fif/.edf/.bdf/.vhdr/.snirf/.nir/.hdr`) — files are never moved or modified. Search + modality/format/sfreq/channels/duration/status filters, 9 sort orders; import via picker (metadata probe + confirm), multi-select, drag & drop; detail view with Overview / Channels / Signal / Events & Annotations / Spatial / Metadata / Compare tabs |
+| Signal viewer | Lazy windowed reads (≤32 channels, ~2400-point decimation, never whole-file loads): pan/zoom, per-channel toggles, z-normalise, file-event + annotation markers, "save window as derived `.npy`" with sidecar |
+| Annotations | User markers (onset/duration/text) in `desktop/state.json`, merged at display time with file-native events; JSON export; never written into source files |
+| Operations | Validate (`BrainRecording.findings()`), locate, export metadata/annotations JSON, relink moved files, remove from library, hand off to the experiment wizard |
+| Experiments | Guided wizard (recording → installed model → compatibility → device → output dir), background inference, `.obrian` result bundles, saved-results browser with provenance, export |
+| Settings | Theme (`dark`/`light`/`system`), default device, output directory, about |
+
+Unsupported neuroimaging inputs (NIfTI/CIFTI/GIFTI/MGZ volumes) fail with an explicit reason everywhere — CLI, REST, desktop — matching the SDK's ingestion boundary.

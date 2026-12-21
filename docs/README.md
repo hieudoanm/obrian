@@ -15,7 +15,7 @@ Product strategy · Functional requirements · Architecture · Data model · Del
 | 04 | [`04-architecture.md`](04-architecture.md) | Package layout, adapter contract, runtime flow |
 | 05 | [`05-data-model.md`](05-data-model.md) | BrainRecording, ModelManifest, filesystem state |
 | 06 | [`06-api-specification.md`](06-api-specification.md) | CLI commands, REST endpoints, Python SDK |
-| 07 | [`07-ui-ux-design.md`](07-ui-ux-design.md) | Landing site and terminal UX |
+| 07 | [`07-ui-ux-design.md`](07-ui-ux-design.md) | Landing site, terminal and desktop-app UX |
 | 08 | [`08-tech-stack.md`](08-tech-stack.md) | Allowed technologies and dependency policy |
 | 09 | [`09-testing-strategy.md`](09-testing-strategy.md) | Test layers, fixtures, acceptance criteria |
 | 10 | [`10-implementation-plan.md`](10-implementation-plan.md) | Phased delivery plan |

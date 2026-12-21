@@ -33,10 +33,24 @@ YAML → pydantic. Fields: `id`, `name`, `version`, `provider`, `description`, `
 │   └── checkpoints/<artifact>/   # HF snapshot files
 ├── cache/                 # reserved
 ├── logs/                  # reserved
-└── runtime-state.json     # {"loaded": [{"model": id, "device": dev}]}
+├── runtime-state.json     # {"loaded": [{"model": id, "device": dev, "pid": …}]} — pid-tagged
+└── desktop/state.json     # OBrian Desktop state (see below)
 ```
 
 `checkpoint_hashes()` SHA-256s weight files (`.safetensors .bin .pt .pth .ckpt .h5`, skipping `.cache`) under `checkpoints/` once at pull time.
+
+## Desktop state (`~/.obrian/desktop/state.json`)
+
+Written by `obrian-desktop` (`DesktopState`); the SDK never reads it.
+
+| Key | Contents |
+| --- | --- |
+| `recordings[]` | Library entries: `id`, `name`, `path` (absolute pointer — file is never moved), `modality`, cached inspection fields (`format`, `sfreq`, `n_channels`, `n_samples`, `duration_s`, `file_size`, `subject`, `session`, `task`), `status`/`status_detail` (`unknown\|ok\|error`; missing is computed live), `last_opened`, `derived_from`, `metadata` bag (`shape`, `dtype`, `units`, `has_positions`, `n_events`, `channel_types`) |
+| `annotations` | Per-recording user markers `{id, onset_s, duration_s, text, created_at, updated_at}` — app state only, never inside source files |
+| `activity[]` | Capped (50) audit log: imports, exports, annotations, relinks, removals |
+| `settings` | `theme` (`dark`/`light`/`system`), `default_device`, `output_dir`, `examples_seeded` |
+
+File-native events/annotations are read live from recordings at display time and merged with user annotations — they are not copied into state.
 
 ## Encode result
 

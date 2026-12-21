@@ -6,7 +6,7 @@ All implementation lives in `packages/libs/obrian/src/obrian/` (Python ≥ 3.12,
 
 ```text
 obrian/
-├── cli/main.py            # typer app: version/search/pull/list/show/inspect/ps/rm/run/serve
+├── cli/main.py            # typer app: version/search/pull/list/show/inspect/ps/rm/run/serve/bench
 ├── core/
 │   ├── config.py          # Config — everything under ~/.obrian (OBRIAN_HOME override)
 │   ├── registry.py        # Registry — loads manifests/*.yaml (+ optional extra dirs)
@@ -15,23 +15,48 @@ obrian/
 │   ├── downloader.py      # HF snapshot_download per artifact → checkpoints/<name>/
 │   ├── device.py          # detect_device — CUDA > MPS > CPU, torch optional
 │   ├── provenance.py      # collect_provenance — metadata-only execution record
+│   ├── preprocessing.py   # PreprocessingRecord + window_stats()
+│   ├── inspection.py      # `obrian inspect` — metadata-only model reports
+│   ├── release.py         # release validation + `obrian version` plumbing
 │   └── exceptions.py      # OpenBrainError hierarchy (typed errors)
 ├── data/
 │   ├── recording.py       # BrainRecording pydantic model (opaque `data` payload)
+│   ├── dataset.py         # BrainDataset — lazy entries, sidecars, filtering
 │   └── formats/           # load_recording — .npy/.npz (numpy) and MNE formats; metadata only
 ├── models/
 │   ├── manifest.py        # ModelManifest/Artifact/Requirements/LicenseInfo (pydantic)
 │   ├── base.py            # BaseModelAdapter ABC — load/unload/validate_input/encode/get_info
 │   ├── loader.py          # load_adapter — importlib from manifest.adapter.{module,class}
-│   └── adapters/
-│       ├── _shared.py             # shared EEG pipeline: read/select/resample/scale/window
-│       ├── braindecode_base.py    # BraindecodeEegAdapter — subclass declares constants
-│       ├── universal_brain/       # standalone adapter (Meta UB, own preprocessing)
-│       └── {bendr,biot-six-datasets,brainbert,brant,cbramod,labram,eegpt,codebrain,neurorvq,eegdino-small,epint}/  # thin BraindecodeEegAdapter subclasses
+│   └── adapters/<name>/   # one dir per model family; shared helpers in _shared.py
+├── pipeline.py            # BrainPipeline — file/recording/dataset → result
+├── compare.py             # BrainComparator — factual multi-model comparison
+├── benchmark/             # Benchmark Lab + leaderboard (tasks registry, probe, ranked JSON)
 ├── manifests/             # model yaml manifests (force-included)
 ├── api/app.py             # create_app() — FastAPI, OpenBrainError → 400
-└── sdk/client.py          # BrainClient — httpx wrapper over /api/* ([sdk] extra)
+└── sdk/                   # BrainClient + AsyncBrainClient over shared _Endpoints ([sdk] extra)
 ```
+
+## OBrian Desktop (`packages/apps/desktop/qt`)
+
+PySide6/QML shell over the same `obrian` package — installed editable via `[tool.uv.sources]`.
+
+```text
+obrian_desktop/
+├── app.py               # build_engine(ctx) — controllers → QML context props → Main.qml
+├── core/
+│   ├── sdk.py           # DesktopSDK — the ONLY module importing obrian APIs (lazy BrainRuntime)
+│   ├── inspect.py       # metadata-only file inspection, windowed reads, events, positions
+│   ├── state.py         # DesktopState — JSON at <OBRIAN_HOME>/desktop/state.json
+│   ├── workers.py       # TaskManager/QThreadPool — all heavy work off the GUI thread
+│   ├── context.py       # DesktopContext — dependency injection
+│   └── examples.py      # synthetic example recordings (first-run seed)
+├── controllers/         # one QObject per page (app, overview, models, recordings,
+│                        #   experiments, settings, theme) — Property/Signal/Slot bridge
+├── theme/               # design tokens exposed to QML as `theme.*`
+└── qml/                 # Main.qml shell + components/ + pages/ (one file per page)
+```
+
+Design rules specific to the desktop app: the recordings library is a pointer index (source files are never moved/modified); user annotations live in `desktop/state.json`, never inside recordings; file inspection and windowed reads are lazy and bounded; all file/model/inference work runs on `ctx.tasks` workers.
 
 ## Request flow (`obrian run` / `POST /api/encode`)
 

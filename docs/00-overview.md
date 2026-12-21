@@ -4,7 +4,7 @@ Product vision and scope for `obrian` (`obrian`).
 
 - **What it is:** a local runtime for brain foundation models — a model registry (YAML manifests), a pull/run lifecycle, per-model adapters that wrap each model's original implementation, a `obrian` CLI, a local FastAPI server and a Python SDK — plus a static landing site.
 - **Why it exists:** running a brain foundation model today means cloning repos, resolving bespoke dependencies and writing custom checkpoint code. `obrian` gives one consistent interface: discover → pull → run → serve.
-- **Surfaces:** `packages/libs/obrian` (`obrian` package, `obrian` binary), `packages/landing` (Next.js site → GitHub Pages).
+- **Surfaces:** `packages/libs/obrian` (`obrian` package, `obrian` binary), `packages/landing` (Next.js site → GitHub Pages), `packages/apps/desktop/qt` (OBrian Desktop — native PySide6/QML app).
 - **Scope boundary:** inference runtime only. Not a training framework, not an analysis library, not a replacement for PyTorch/MNE. Model-native execution: adapters wrap upstream implementations; preprocessing is explicit and recorded, never silent.
 - **Current model set:** 90 manifests — `universal-brain-base` (Meta; EEG/MEG/iEEG/fMRI/fNIRS), `brainof`, `brainomni-base`, `brainlm`, `reve`, `luna`, and braindecode-family EEG/iEEG models. All `status: experimental`.
 
