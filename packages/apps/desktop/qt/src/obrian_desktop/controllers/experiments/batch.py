@@ -78,6 +78,13 @@ class BatchMixin:
         self._batch_sel.clear()
         self.batchChanged.emit()
 
+    @Slot("QVariantList")
+    def setBatchRecordings(self, ids: list[str]) -> None:
+        """Replace the batch selection (project handoff, tests)."""
+        valid = {e.id for e in self.ctx.state.recordings}
+        self._batch_sel = {i for i in ids if i in valid}
+        self.batchChanged.emit()
+
     @Slot(str)
     def setBatchModel(self, model_id: str) -> None:
         self._batch_model = model_id

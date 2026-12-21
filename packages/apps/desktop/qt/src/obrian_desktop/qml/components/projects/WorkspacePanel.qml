@@ -30,11 +30,30 @@ Card {
                 font.weight: Font.Bold
                 Layout.fillWidth: true
             }
-            AppButton {
-                text: "Add item"
-                kind: "ghost"
-                iconName: "recordings"
-                onClicked: card.addRequested()
+            RowLayout {
+                spacing: 4
+                AppButton {
+                    text: "→ Bench"
+                    kind: "ghost"
+                    enabled: projectsCtl.workspace.some(function(i) { return i.kind === "recording" && i.exists; })
+                    onClicked: projectsCtl.handoff("bench")
+                    ToolTip.visible: hovered
+                    ToolTip.text: "Send project recordings to Benchmark Lab"
+                }
+                AppButton {
+                    text: "→ Batch"
+                    kind: "ghost"
+                    enabled: projectsCtl.workspace.some(function(i) { return i.kind === "recording" && i.exists; })
+                    onClicked: projectsCtl.handoff("experiments")
+                    ToolTip.visible: hovered
+                    ToolTip.text: "Send project recordings to batch Experiments"
+                }
+                AppButton {
+                    text: "Add item"
+                    kind: "ghost"
+                    iconName: "recordings"
+                    onClicked: card.addRequested()
+                }
             }
         }
 

@@ -174,3 +174,12 @@ def test_batch_model_load_failure(tmp_path, qapp):
     # error surfaced via task failure or empty rows — either is acceptable,
     # but the controller must not stay busy
     assert not ctl.batchRunning
+
+
+def test_set_batch_recordings(tmp_path, qapp):
+    ctl, ctx, _, _ = _ctl(tmp_path, qapp)
+    ids = [r.id for r in ctx.state.recordings]
+    ctl.setBatchRecordings([ids[0], ids[2], "bogus"])
+    assert ctl.batchCount == 2
+    ctl.setBatchRecordings([])
+    assert ctl.batchCount == 0

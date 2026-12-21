@@ -348,3 +348,18 @@ def test_device_config(bench_ctx, qapp):
     ctl.run()
     _wait(qapp, ctl)
     assert sdk.benches[0].cfg["device"] == "mps"
+
+
+def test_set_selected_recordings(bench_ctx, qapp):
+    ctx, _ = bench_ctx
+    p2 = ctx.state.root_dir / "rec2.npy"
+    np.save(p2, np.zeros((2, 256), dtype=np.float32))
+    ctx.state.add_recording(p2)
+    ctl = BenchController(ctx)
+    ctl.refresh()
+    ids = [r["id"] for r in ctl.recordings]
+    assert len(ids) >= 2
+    ctl.setSelectedRecordings([ids[0], "bogus-id"])
+    assert ctl.selectedCount == 1 and ctl.selectedId == ids[0]
+    ctl.setSelectedRecordings([])
+    assert ctl.selectedCount == 0

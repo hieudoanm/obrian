@@ -93,6 +93,20 @@ class ItemsMixin:
             self.ctx.ctl_bench.viewRun(ref_id)
         self.ctx.navigate(page)
 
+    @Slot(str)
+    def handoff(self, target: str) -> None:
+        """Send the project's recordings to Benchmark Lab or batch Experiments."""
+        ids = [it["ref_id"] for it in self._items if it["kind"] == "recording" and it["exists"]]
+        if not ids:
+            self.errorOccurred.emit("Project has no available recordings to hand off")
+            return
+        if target == "bench":
+            self.ctx.ctl_bench.setSelectedRecordings(ids)
+            self.ctx.navigate("bench")
+        elif target == "experiments":
+            self.ctx.ctl_experiments.setBatchRecordings(ids)
+            self.ctx.navigate("experiments")
+
     # -- internals ---------------------------------------------------------------
 
     def _resolve_items(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

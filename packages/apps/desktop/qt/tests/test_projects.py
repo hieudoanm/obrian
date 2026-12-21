@@ -185,6 +185,31 @@ def test_controller_open_item(ctx, state, tmp_path, monkeypatch):
     assert nav[-1] == "recordings"
 
 
+def test_controller_handoff(ctx, state, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    rec, ds, _ = _seed(state, tmp_path)
+    ctl = _ctl(ctx)
+    ctl.createProject("P")
+    ctl.addItem("recording", rec.id)
+    ctl.addItem("dataset", ds.id)  # non-recording → not handed off
+    nav = []
+    got = {}
+    monkeypatch.setattr(ctx, "navigate", lambda p: nav.append(p))
+    ctx.ctl_bench = SimpleNamespace(
+        setSelectedRecordings=lambda ids: got.__setitem__("bench", list(ids))
+    )
+    ctx.ctl_experiments = SimpleNamespace(
+        setBatchRecordings=lambda ids: got.__setitem__("exp", list(ids))
+    )
+    ctl.handoff("bench")
+    assert nav == ["bench"] and got["bench"] == [rec.id]
+    ctl.handoff("experiments")
+    assert nav[-1] == "experiments" and got["exp"] == [rec.id]
+    ctl.handoff("bogus")  # unknown target → no-op
+    assert len(nav) == 2
+
+
 def test_controller_export(ctx, state, tmp_path):
     rec, _, _ = _seed(state, tmp_path)
     ctl = _ctl(ctx)

@@ -91,6 +91,13 @@ class SessionMixin:
         self._selected_ids = {entry_id} if entry_id else set()
         self.recordingsChanged.emit()
 
+    @Slot("QVariantList")
+    def setSelectedRecordings(self, ids: list[str]) -> None:
+        """Replace the multi-selection (project handoff, tests)."""
+        valid = {r.id for r in self.ctx.state.recordings if r.exists}
+        self._selected_ids = {i for i in ids if i in valid}
+        self.recordingsChanged.emit()
+
     @Slot()
     def selectAllRecordings(self) -> None:
         self._selected_ids = {r.id for r in self._recordings}
