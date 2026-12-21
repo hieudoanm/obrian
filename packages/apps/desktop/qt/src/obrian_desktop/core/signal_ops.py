@@ -105,7 +105,7 @@ def _op_freqs(key: str, params: dict[str, Any]) -> tuple[float, ...] | None:
         return (f,) if f else None
     if key == "lowpass":
         f = num(params.get("freq_hz"))
-        return (0.0, f) if f else None
+        return (f,) if f else None
     if key == "notch":
         f0, bw = num(params.get("freq_hz")), num(params.get("bandwidth_hz")) or 2.0
         return (f0, bw) if f0 else None
