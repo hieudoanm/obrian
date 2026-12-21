@@ -141,6 +141,12 @@ Hardening contracts that hold across the app:
 | BIDS `events.tsv`, dataset scans | export/discovery | Supported (structural validator, not the official BIDS Validator) |
 | CIFTI/GIFTI/MGZ, SNIRF-as-derivative, NWB | — | Unsupported |
 
+## Capability matrix & performance
+
+- `docs/capability-matrix.md` — per-modality import/inspect/visualise/preprocess/export/inference statuses.
+- `docs/perf-baseline.md` — measured workload timings and memory bounds; `tests/test_perf.py` enforces the bounds.
+- Integration fixtures: `make test-integration` (real MNE/NIfTI/SNIRF files, sha256-verified, cached under `~/.cache/obrian-test-fixtures`); `make test-scientific` for the DSP validation suite.
+
 ## Known limitations
 
 - Recordings library is a GUI-side pointer index (the SDK has no library concept); entries reference absolute paths.

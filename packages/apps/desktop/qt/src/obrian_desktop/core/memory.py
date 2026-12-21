@@ -58,14 +58,16 @@ def estimate_recording_bytes(rec: Any) -> dict[str, Any]:
     shape = tuple(rec.shape or ())
     dtype = getattr(rec, "dtype", None) or (rec.metadata or {}).get("dtype") or "float32"
     base = estimate_array_bytes(shape, dtype)
-    work = estimate_array_bytes(shape, "float64")
+    # sosfiltfilt upcasts to float64 and reflect-pads both edges; measured
+    # peak ≈ array + ~4 float64-sized intermediates on large inputs.
+    work = 4 * estimate_array_bytes(shape, "float64")
     return {
         "est_bytes": base + work,
         "array_bytes": base,
         "work_bytes": work,
         "dtype": str(dtype),
         "shape": list(shape),
-        "note": "approximate — array + one float64 work copy",
+        "note": "approximate — array + ~4 float64 filter work copies",
     }
 
 
