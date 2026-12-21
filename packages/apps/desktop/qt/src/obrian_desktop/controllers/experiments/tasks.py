@@ -92,6 +92,9 @@ class TaskMixin:
         def job():
             with self.ctx.models.lease(model_id, device=device) as handle:
                 result = self.ctx.sdk.encode(handle, self._recording_obj)
+                from obrian_desktop.core.model_input import stamp_result_manifest
+
+                stamp_result_manifest(result, self._recording_obj, self._manifest)
                 saved = self.ctx.sdk.save_result(result, out_path)
                 return {"result": result, "path": saved, "handle": handle}
 

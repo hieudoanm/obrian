@@ -38,6 +38,7 @@ class ExperimentsController(
         self._wiz_device = "auto"
         self._wiz_output = ""
         self._wiz_compat = ""
+        self._wiz_input: dict = {}
         self._wiz_progress = ""
         self._recording_obj = None
         self._manifest = None
@@ -113,6 +114,10 @@ class ExperimentsController(
     @Property(str, notify=wizardChanged)
     def wizardCompat(self) -> str:
         return self._wiz_compat
+
+    @Property("QVariantMap", notify=wizardChanged)
+    def wizardInputInfo(self):
+        return self._wiz_input
 
     @Property(str, notify=wizardChanged)
     def wizardProgress(self) -> str:

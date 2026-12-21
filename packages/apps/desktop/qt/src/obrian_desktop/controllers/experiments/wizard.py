@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from PySide6.QtCore import Slot
 
 
@@ -27,12 +29,14 @@ class WizardMixin:
         self._wiz_open = True
         self._wiz_rec_id = ""
         self._wiz_model_id = ""
+        self._wiz_input = {}
         self._wiz_device = self.ctx.state.settings.default_device or "auto"
         try:
             self._wiz_output = str(self.ctx.sdk.runtime.config.results_dir)
         except Exception:
             self._wiz_output = ""
         self._wiz_compat = ""
+        self._wiz_input = {}
         self._wiz_progress = ""
         self._recording_obj = None
         self._manifest = None
@@ -70,6 +74,9 @@ class WizardMixin:
     @Slot(str)
     def setWizardDevice(self, device: str) -> None:
         self._wiz_device = device
+        if self._wiz_input:
+            self._wiz_input["device"] = device or "unknown"
+            self.wizardChanged.emit()
 
     @Slot(str)
     def setWizardOutput(self, path: str) -> None:
@@ -92,7 +99,22 @@ class WizardMixin:
         }.get(report.status, report.status)
         details = "; ".join(f.message for f in report.findings[:3])
         self._wiz_compat = f"{kind}. {details}" if details else kind
+        self._wiz_input = self._build_input_info(report)
         self.wizardChanged.emit()
+
+    def _build_input_info(self, report: Any) -> dict[str, Any]:
+        """Structured model-input inspection for the wizard (A4)."""
+        from obrian_desktop.core.model_input import inspect_model_input
+
+        try:
+            return inspect_model_input(
+                self._recording_obj,
+                self._manifest,
+                device=self._wiz_device or "auto",
+                compatibility=report,
+            )
+        except Exception as exc:
+            return {"schema": "obrian.model-input/1", "error": str(exc)}
 
     def _wiz_defaults(self) -> None:
         self._wiz_output = ""

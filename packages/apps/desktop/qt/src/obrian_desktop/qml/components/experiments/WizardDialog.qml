@@ -101,6 +101,43 @@ Dialog {
                 }
             }
 
+            // Effective model input (A4) — what the adapter will receive
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 5
+                visible: experimentsCtl.wizardInputInfo && experimentsCtl.wizardInputInfo.schema === "obrian.model-input/1" && !experimentsCtl.wizardInputInfo.error
+                Text { text: "Model input"; color: theme.text_muted; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Repeater {
+                    model: {
+                        var info = experimentsCtl.wizardInputInfo
+                        var rec = info.source_recording || {}
+                        var rows = []
+                        if (rec.modality) rows.push("Modality: " + rec.modality)
+                        if (rec.sampling_rate_hz) rows.push("Sampling rate: " + rec.sampling_rate_hz + " Hz")
+                        if (rec.channel_names && rec.channel_names.length) rows.push("Channels: " + rec.channel_names.length)
+                        if (rec.shape && rec.shape.length) rows.push("Shape: " + rec.shape.join(" × ") + "  " + (rec.dtype || ""))
+                        var fp = rec.fingerprint || {}
+                        if (fp.sha256) rows.push("Fingerprint: " + String(fp.sha256).slice(0, 16) + "…")
+                        var pre = (info.adapter_contract && info.adapter_contract.preprocessing) || {}
+                        if (pre.resampling) rows.push("Adapter resampling: " + pre.resampling)
+                        if (pre.normalization) rows.push("Adapter normalization: " + pre.normalization)
+                        if (pre.scaling) rows.push("Adapter scaling: " + pre.scaling)
+                        var win = pre.window || {}
+                        if (win.duration_seconds) rows.push("Adapter window: " + win.duration_seconds + " s")
+                        var note = info.final_input && info.final_input.note
+                        if (note) rows.push(note)
+                        return rows
+                    }
+                    Text {
+                        text: modelData
+                        color: theme.text_secondary
+                        font.pixelSize: 11
+                        wrapMode: Text.WrapAnywhere
+                        Layout.fillWidth: true
+                    }
+                }
+            }
+
             // Device
             ColumnLayout {
                 Layout.fillWidth: true

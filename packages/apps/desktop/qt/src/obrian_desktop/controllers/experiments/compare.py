@@ -6,7 +6,10 @@ from typing import Any
 
 from PySide6.QtCore import Property, Signal, Slot
 
-from obrian_desktop.controllers.experiments.helpers import _peek_bundle
+from obrian_desktop.controllers.experiments.helpers import (
+    _peek_bundle,
+    _preprocess_summary,
+)
 
 MAX_COMPARE = 4
 
@@ -18,6 +21,7 @@ _FIELDS = (
     ("Output shape", lambda m: _shape(m)),
     ("Device", lambda m: _device(m)),
     ("Recording", lambda m: _recording(m)),
+    ("Input preprocessing", lambda m: _preprocess_summary(_prov(m))),
 )
 
 

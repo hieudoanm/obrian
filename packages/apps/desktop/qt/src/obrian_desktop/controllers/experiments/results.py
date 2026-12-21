@@ -7,7 +7,11 @@ from typing import Any
 
 from PySide6.QtCore import Slot
 
-from obrian_desktop.controllers.experiments.helpers import _peek_bundle, _short
+from obrian_desktop.controllers.experiments.helpers import (
+    _peek_bundle,
+    _preprocess_summary,
+    _short,
+)
 
 
 class ResultsMixin:
@@ -44,6 +48,7 @@ class ResultsMixin:
             dev = prov.get("device") or (prov.get("runtime") or {}).get("device")
             rec = prov.get("recording", prov.get("input", "—"))
             lines.append(f"Device: {dev or '—'}    Recording: {rec}")
+            lines.append(f"Input preprocessing: {_preprocess_summary(prov)}")
         return {
             "title": meta.get("model", path.stem),
             "meta": "\n".join(lines),

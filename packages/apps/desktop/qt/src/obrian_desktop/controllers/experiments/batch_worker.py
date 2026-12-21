@@ -29,6 +29,10 @@ def run_one(ctx, model, entry, out_dir: Path, model_id: str, item: dict[str, Any
     try:
         rec = ctx.sdk.load_recording(entry.path, entry.modality)
         result = ctx.sdk.encode(model, rec)
+        from obrian_desktop.core.model_input import stamp_result_manifest
+
+        manifest = ctx.sdk.get_model(model_id)
+        stamp_result_manifest(result, rec, manifest)
         stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(entry.name).stem) or "rec"
         base = f"{model_id}_{stem}-{str(entry.id)[:8]}"
         dest = allocate_path(out_dir, base, ".obrian")
