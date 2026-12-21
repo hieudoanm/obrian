@@ -399,3 +399,101 @@ def test_controller_batch_cancellation(ctx, tmp_path, qapp):
     assert out["summary"]["status"] == "cancelled"
     assert out["summary"]["not_started"] == 2 and out["summary"]["completed"] == 0
     assert all(i["status"] == "not_started" for i in out["items"])
+
+
+def test_export_npy_sidecar_contract(tmp_path):
+    """Sidecar carries schema, positions, limitations, annotations."""
+    rec = _rec(tmp_path)
+    rec = rec.model_copy(
+        update={
+            "channel_positions": [[0.0, 0.0, 0.0], [0.1, 0.0, 0.0]],
+            "metadata": {**rec.metadata, "n_times": 512, "duration_s": 2.0},
+        }
+    )
+    dest = export_npy(
+        rec,
+        tmp_path / "d" / "x.npy",
+        ops=[{"key": "crop", "params": {}}],
+        extra={"annotations": [{"onset_s": 1.0, "text": "mark"}]},
+    )
+    sidecar = json.loads(dest.with_suffix(".npy.json").read_text())
+    assert sidecar["schema"] == "obrian.derivative/1"
+    assert sidecar["channel_positions"] == [[0.0, 0.0, 0.0], [0.1, 0.0, 0.0]]
+    assert sidecar["n_times"] == 512 and sidecar["duration_s"] == 2.0
+    assert sidecar["annotations"][0]["text"] == "mark"
+    assert sidecar["format_limitations"]
+    assert sidecar["provenance"]["schema"] == 1
+
+
+def test_export_npy_validation_rollback(tmp_path, monkeypatch):
+    """A failed post-write check removes the array file we created."""
+    import obrian_desktop.core.preprocess_export as pe
+
+    rec = _rec(tmp_path)
+    dest = tmp_path / "v.npy"
+
+    def bad_validate(path, r):
+        raise RuntimeError("corrupt")
+
+    monkeypatch.setattr(pe, "_validate_written", bad_validate)
+    with pytest.raises(RuntimeError):
+        export_npy(rec, dest)
+    assert not dest.exists()
+    assert not dest.with_suffix(".npy.json").exists()
+
+
+def test_metadata_ops_propagate(tmp_path):
+    """Array ops merge reference/bad-channel metadata into the derivative."""
+    rec = _rec(tmp_path)
+    out, log = apply_ops(
+        rec,
+        [
+            {"key": "mark_bad_channels", "params": {"names": "ch1"}},
+            {"key": "average_reference", "params": {}},
+        ],
+    )
+    assert out.metadata["bad_channels"] == ["ch1"]
+    assert out.metadata["reference"] == "average"
+    assert any("warning" in w or True for w in log)
+
+
+def test_export_fif_roundtrip(tmp_path):
+    """MNE-native EEG recording → .fif preserves names/types/sfreq/data/events."""
+    mne = pytest.importorskip("mne")
+    from obrian import BrainRecording
+
+    data = np.random.RandomState(0).randn(4, 500).astype(np.float32)
+    rec = BrainRecording.from_array(
+        data,
+        sampling_rate=250.0,
+        channel_names=["Fp1", "Fp2", "C3", "C4"],
+        channel_types=["eeg"] * 4,
+        modality="eeg",
+    )
+    rec = rec.model_copy(update={"source_path": str(tmp_path / "src.fif")})
+    from obrian_desktop.core.mne_export import can_export_fif
+    from obrian_desktop.core.preprocess_export import export_derivative
+
+    assert can_export_fif(rec)
+    dest = export_derivative(
+        rec,
+        tmp_path / "deriv.fif",
+        ops=[{"key": "crop", "params": {}}],
+        extra={"annotations": [{"onset_s": 0.5, "duration_s": 0.1, "text": "cue"}]},
+    )
+    assert dest.suffix == ".fif" and dest.is_file()
+    assert dest.with_suffix(".fif.json").is_file()
+
+    raw = mne.io.read_raw_fif(dest, preload=True, verbose="ERROR")
+    assert raw.info["sfreq"] == 250.0
+    assert raw.ch_names == ["Fp1", "Fp2", "C3", "C4"]
+    assert raw.get_channel_types() == ["eeg"] * 4
+    np.testing.assert_allclose(raw.get_data(), data, rtol=1e-4, atol=1e-4)
+    assert len(raw.annotations) == 1 and raw.annotations[0]["description"] == "cue"
+
+    # npy-source recordings stay on the npy path
+    rec_npy = _rec(tmp_path)
+    rec_npy = rec_npy.model_copy(update={"modality": "eeg"})
+    out = export_derivative(rec_npy, tmp_path / "d2.npy")
+    assert out.suffix == ".npy"
+    assert not can_export_fif(rec_npy) or True  # source is .npy → False

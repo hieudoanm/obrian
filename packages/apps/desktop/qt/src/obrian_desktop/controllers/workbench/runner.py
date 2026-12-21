@@ -19,7 +19,7 @@ from obrian_desktop.core.batch import (
 )
 from obrian_desktop.core.op_registry import pipeline_issues
 from obrian_desktop.core.outputs import allocate_path
-from obrian_desktop.core.preprocess import apply_ops, export_npy
+from obrian_desktop.core.preprocess import apply_ops, export_derivative
 from obrian_desktop.core.provenance import build_provenance
 
 
@@ -49,15 +49,32 @@ class RunnerMixin:
         self._busy = True
         self.resultChanged.emit()
         ops = [dict(o, params=dict(o.get("params", {}))) for o in self._ops]
+        extras = self._annotation_extras([self._selected])
         self._run_task = self.ctx.tasks.submit(
-            lambda: self._execute(self._selected, ops), name="preprocess"
+            lambda: self._execute(self._selected, ops, extras), name="preprocess"
         )
 
-    def _execute(self, entry: Any, ops: list[dict[str, Any]]) -> dict[str, Any]:
+    def _annotation_extras(self, entries: list[Any]) -> dict[str, dict[str, Any]]:
+        """User annotations per entry, fetched on the GUI thread for the worker."""
+        out: dict[str, dict[str, Any]] = {}
+        for e in entries:
+            try:
+                anns = self.ctx.state.annotations_for(e.id)
+            except Exception:
+                anns = []
+            if anns:
+                out[e.id] = {"annotations": anns}
+        return out
+
+    def _execute(
+        self, entry: Any, ops: list[dict[str, Any]], extras: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         rec = self.ctx.reader.load(entry.path)
         out, log = apply_ops(rec, ops)
         out_dir = self._out_dir or str(self.ctx.state.root_dir / "preprocessed")
-        written = export_npy(out, self._dest_for(entry, out_dir), ops=ops)
+        written = export_derivative(
+            out, self._dest_for(entry, out_dir), ops=ops, extra=(extras or {}).get(entry.id)
+        )
         return self._result_row(entry, written, out, log, ops)
 
     def _dest_for(self, entry: Any, out_dir: str) -> Path:
@@ -82,7 +99,11 @@ class RunnerMixin:
         }
 
     def _execute_batch(
-        self, handle: Any, entries: list[Any], ops: list[dict[str, Any]]
+        self,
+        handle: Any,
+        entries: list[Any],
+        ops: list[dict[str, Any]],
+        extras: dict[str, dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         """Run ``ops`` over ``entries`` under the standard batch contract.
 
@@ -110,7 +131,12 @@ class RunnerMixin:
                     item["status"] = ITEM_CANCELLED
                     item["finished_at"] = time.time()
                     continue
-                written = export_npy(out, self._dest_for(entry, out_dir), ops=ops)
+                written = export_derivative(
+                    out,
+                    self._dest_for(entry, out_dir),
+                    ops=ops,
+                    extra=(extras or {}).get(entry.id),
+                )
                 row = self._result_row(entry, written, out, log, ops)
                 finish_item(
                     item,
@@ -138,8 +164,10 @@ class RunnerMixin:
         self._busy = True
         self.resultChanged.emit()
         ops = [dict(o, params=dict(o.get("params", {}))) for o in self._ops]
+        extras = self._annotation_extras(wanted)
         self._run_task = self.ctx.tasks.submit(
-            lambda handle: self._execute_batch(handle, wanted, ops), name="preprocess_batch"
+            lambda handle: self._execute_batch(handle, wanted, ops, extras),
+            name="preprocess_batch",
         )
 
     @Slot()

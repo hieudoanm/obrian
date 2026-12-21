@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 
 from obrian_desktop.core.op_registry import OPS, op_label, pipeline_issues
+from obrian_desktop.core.preprocess_export import export_derivative
 from obrian_desktop.core.preprocess_export import export_npy as export_npy
 from obrian_desktop.core.signal_ops import ARRAY_OPS, apply_array_op
 
@@ -22,6 +23,7 @@ __all__ = [
     "OPS",
     "apply_array_op",
     "apply_ops",
+    "export_derivative",
     "export_npy",
     "materialise",
     "op_label",
