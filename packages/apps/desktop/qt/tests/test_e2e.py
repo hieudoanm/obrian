@@ -94,3 +94,40 @@ def test_workbench_to_project_export(tmp_path, qapp):
     assert str(p) in paths and derived.path in paths
     notes = [i["note"] for i in manifest["items"]]
     assert "raw" in notes
+
+
+def test_same_stem_batch_unique_outputs_and_sources_untouched(tmp_path, qapp):
+    """Two recordings named ``rec.npy`` in different dirs → distinct outputs."""
+    ctx = _ctx(tmp_path)
+    d1, d2 = tmp_path / "sub-01", tmp_path / "sub-02"
+    d1.mkdir()
+    d2.mkdir()
+    originals = []
+    for d, seed in ((d1, 1), (d2, 2)):
+        p = d / "rec.npy"
+        np.save(p, (1e-6 * np.random.default_rng(seed).standard_normal((4, 512))).astype("float32"))
+        (d / "rec.npy.json").write_text(json.dumps({"sampling_rate": 256.0, "modality": "eeg"}))
+        originals.append(p.read_bytes())
+        ctx.state.add_recording(p, modality="eeg")
+
+    wb = WorkbenchController(ctx)
+    wb.refresh()
+    wb.selectRecording(ctx.state.recordings[0].id)
+    wb.addOp("crop")
+    wb.updateOpParam(0, "stop_s", "0.4")
+    ids = [r.id for r in ctx.state.recordings]
+    wb.runBatch(ids)
+    assert _wait(qapp, lambda: not wb.busy)
+    res = wb.result
+    assert res["ok"] and res["batch"] and res["summary"]["completed"] == 2
+
+    outs = [i["output"] for i in res["items"]]
+    assert len(set(outs)) == 2, outs
+    derived = [r for r in ctx.state.recordings if r.derived_from]
+    assert len(derived) == 2
+    # sources byte-identical
+    assert (d1 / "rec.npy").read_bytes() == originals[0]
+    assert (d2 / "rec.npy").read_bytes() == originals[1]
+    # batch outcomes persisted for restart inspection
+    runs = ctx.state.batch_runs("workbench")
+    assert runs and runs[0]["summary"]["completed"] == 2
