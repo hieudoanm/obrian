@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject, Signal, Slot
 
+from obrian_desktop.controllers.recordings.exporter import ExportMixin
 from obrian_desktop.controllers.recordings.formatting import fmt_duration, fmt_num, fmt_sfreq
 from obrian_desktop.controllers.recordings.session import RecordingSession, TaskRouter
 from obrian_desktop.core.context import DesktopContext
 from obrian_desktop.core.inspect import SUPPORTED_SUFFIXES, inspect_file
 
 
-class TransferController(QObject):
+class TransferController(ExportMixin, QObject):
     importProbeReady = Signal(str, str, str, str, str, str)  # name,mod,sfreq,ch,dur,fmt
     importRequested = Signal()
     importBatchDone = Signal(int, int)  # imported, failed
@@ -136,54 +136,6 @@ class TransferController(QObject):
             self.session.errorOccurred.emit(f"Some files could not be imported:\n{shown}")
         if ok:
             self._set_status(f"Imported {ok} recording(s)" + (f", {fail} failed" if fail else ""))
-
-    # ------------------------------------------------------------- export
-
-    @Slot()
-    def requestExportMetadata(self) -> None:
-        if self._detail is None:
-            return
-        e = self.session.current
-        if e is None:
-            return
-        self._export_pending = (
-            "metadata",
-            self._detail.metadataJson,
-            self._export_name("metadata"),
-        )
-        self.exportRequested.emit(*self._export_pending)
-
-    @Slot()
-    def requestExportAnnotations(self) -> None:
-        e = self.session.current
-        if e is None:
-            return
-        payload = json.dumps(self.ctx.state.annotation_export(e.id), indent=2)
-        self._export_pending = ("annotations", payload, self._export_name("annotations"))
-        self.exportRequested.emit(*self._export_pending)
-
-    def _export_name(self, kind: str) -> str:
-        e = self.session.current
-        stem = (e.name if e else "recording").rsplit(".", 1)[0]
-        return f"{stem}-{kind}.json"
-
-    @Slot(str)
-    def confirmExport(self, dest: str) -> None:
-        pending = self._export_pending
-        self._export_pending = None
-        if pending is None:
-            return
-        kind, payload, _ = pending
-        path = Path(dest)
-        try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(payload)
-        except OSError as exc:
-            self.session.errorOccurred.emit(f"Export failed: {exc}")
-            return
-        name = self.session.current.name if self.session.current else "?"
-        self.ctx.state.log("metadata_exported", f"Exported {kind} for {name}")
-        self._set_status(f"Exported {path.name}")
 
     def on_session_changed(self) -> None:
         pass

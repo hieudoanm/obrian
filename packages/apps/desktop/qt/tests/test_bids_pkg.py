@@ -259,3 +259,25 @@ def test_checks_entity_order_and_format(tmp_path):
     seen: set = set()
     checks.sidecar_columns(f, Path("sub-01/eeg/x.vhdr"), cls, seen, out)
     assert any(f2["field"] == "duration" for f2 in out)
+
+
+def test_events_tsv_annotations():
+    from obrian_desktop.core.bids.events import annotations_to_events_tsv
+
+    anns = [
+        {"onset_s": 1.5, "duration_s": 0.25, "text": "cue\tmark"},
+        {"onset_s": None, "duration_s": 0.0, "text": "skip"},
+        {"onset_s": 3.0, "duration_s": None, "text": ""},
+    ]
+    tsv = annotations_to_events_tsv(anns, sfreq=250.0)
+    lines = tsv.strip().split("\n")
+    assert lines[0].split("\t") == ["onset", "duration", "trial_type", "value", "sample"]
+    assert len(lines) == 3  # None-onset row skipped
+    row = lines[1].split("\t")
+    assert row[0] == "1.500000" and row[2] == "cue mark" and row[4] == "375"
+    row3 = lines[2].split("\t")
+    assert row3[2] == "event" and row3[3] == ""
+
+    nosfreq = annotations_to_events_tsv(anns).strip().split("\n")
+    assert "sample" not in nosfreq[0].split("\t")
+    assert len(nosfreq[1].split("\t")) == 4

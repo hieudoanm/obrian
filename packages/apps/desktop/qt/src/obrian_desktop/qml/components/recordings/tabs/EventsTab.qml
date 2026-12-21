@@ -46,6 +46,7 @@ Card {
                     }
                     Item { Layout.fillWidth: true }
                     AppButton { text: "Export…"; kind: "ghost"; onClicked: recordingsTransfer.requestExportAnnotations() }
+                    AppButton { text: "BIDS…"; kind: "ghost"; onClicked: recordingsTransfer.requestExportEventsTsv() }
                 }
                 ListView {
                     Layout.fillWidth: true

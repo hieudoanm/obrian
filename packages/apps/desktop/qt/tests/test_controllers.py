@@ -804,6 +804,16 @@ def test_recordings_annotations_export_and_compare(qtbot, tmp_path):
     assert doc["recording"]["id"] == ids[0]
     assert doc["annotations"][0]["text"] == "event A"
 
+    # BIDS events.tsv export
+    ctl.requestExportEventsTsv()
+    kind, tsv, name = payloads[-1]
+    assert kind == "events.tsv" and name.endswith("_events.tsv")
+    lines = tsv.strip().split("\n")
+    assert lines[0].split("\t")[:4] == ["onset", "duration", "trial_type", "value"]
+    assert "sample" in lines[0].split("\t")
+    row = lines[1].split("\t")
+    assert row[0] == "1.000000" and row[2] == "event A"
+
     # metadata export
     ctl.requestExportMetadata()
     assert payloads[-1][0] == "metadata"
