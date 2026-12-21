@@ -99,6 +99,19 @@ MIGRATIONS: list[tuple[int, str]] = [
         );
         """,
     ),
+    (
+        6,
+        """
+        CREATE TABLE pipelines (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            ops TEXT NOT NULL,
+            created_at REAL,
+            updated_at REAL
+        );
+        CREATE INDEX idx_pipelines_updated ON pipelines(updated_at DESC);
+        """,
+    ),
 ]
 
 

@@ -23,7 +23,7 @@ Item {
                 font.letterSpacing: -0.3
             }
             Text {
-                text: "Chain crop / resample / channel-selection steps on a library recording and export a re-importable .npy."
+                text: "Chain signal-processing steps — filters, referencing, crop, resample — on a library recording and export a re-importable .npy with provenance."
                 color: theme.text_secondary
                 font.pixelSize: 13
                 wrapMode: Text.Wrap

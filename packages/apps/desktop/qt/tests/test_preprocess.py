@@ -25,7 +25,7 @@ def _rec(tmp_path, n_ch=4, n_times=512, sfreq=256.0):
 
 
 def test_op_registry_and_labels():
-    assert set(OPS) == {"crop", "resample", "select_channels"}
+    assert {"crop", "resample", "select_channels", "bandpass", "notch"} <= set(OPS)
     assert "Crop" in op_label({"key": "crop", "params": {"start_s": 1, "stop_s": ""}})
     assert "128" in op_label({"key": "resample", "params": {"to_hz": 128, "method": "fft"}})
     assert "2 channels" in op_label({"key": "select_channels", "params": {"names": "C1, C2"}})
@@ -118,9 +118,12 @@ def test_controller_pipeline(ctx, tmp_path, qapp):
         if not ctl.busy:
             break
     assert ctl.result["ok"] and ctl.result["path"].endswith(".npy")
-    # ops persisted on the recording entry
-    entry = ctx.state.recordings[0]
-    assert entry.metadata["workbench_ops"][0]["key"] == "crop"
+    # ops persisted on the source recording entry
+    src = next(r for r in ctx.state.recordings if r.path.endswith("rec.npy"))
+    assert src.metadata["workbench_ops"][0]["key"] == "crop"
+    # derivative registered and linked to its source
+    derived = next(r for r in ctx.state.recordings if r.path.endswith("_preprocessed.npy"))
+    assert derived.derived_from == src.id
     ctl.removeOp(0)
     assert len(ctl.ops) == 1
     ctl.clearOps()
@@ -180,3 +183,130 @@ def test_provenance_merge_metadata():
     assert merged["sfreq"] == 256.0 and merged["shape"] == [2, 100]
     assert merged["provenance"] == [{"schema": 1}, prov]
     assert merge_metadata(None, {}) == {}
+
+
+# -- M2: array ops, compatibility, pipeline configs ---------------------------------
+
+
+def test_signal_filters():
+    import numpy as np
+
+    from obrian_desktop.core.signal_ops import apply_array_op
+
+    sfreq, n = 256.0, 2048
+    t = np.arange(n) / sfreq
+    data = np.stack(
+        [
+            np.sin(2 * np.pi * 10 * t),  # in band
+            np.sin(2 * np.pi * 100 * t),  # above band
+        ]
+    ).astype(np.float32)
+    out, meta, warns = apply_array_op("bandpass", data, sfreq, {"low_hz": 1.0, "high_hz": 40.0})
+    assert out.shape == data.shape
+    # steady-state (interior) response: 10 Hz survives, 100 Hz is rejected
+    mid = out[:, 200:-200]
+    assert np.abs(mid[0]).max() > 0.3
+    assert np.abs(mid[1]).max() < 0.05
+    out, _, _ = apply_array_op("notch", data, sfreq, {"freq_hz": 10.0, "bandwidth_hz": 2.0})
+    assert np.abs(out[0, 200:-200]).max() < 0.05  # 10 Hz nulled in steady state
+    out, _, _ = apply_array_op("highpass", data, sfreq, {"freq_hz": 50.0})
+    mid = out[:, 200:-200]
+    assert np.abs(mid[0]).max() < 0.1 and np.abs(mid[1]).max() > 0.3
+
+
+def test_signal_op_guards():
+    import numpy as np
+
+    from obrian_desktop.core.signal_ops import apply_array_op
+
+    data = np.zeros((2, 100), dtype=np.float32)
+    with pytest.raises(ValueError, match="sampling rate"):
+        apply_array_op("lowpass", data, None, {"freq_hz": 40})
+    out, _, warns = apply_array_op("bandpass", data, 100.0, {"low_hz": 1, "high_hz": 999})
+    assert warns and "clamped" in warns[0]  # high edge ≥ Nyquist → clamped
+    out, meta, _ = apply_array_op("average_reference", data, 100.0, {})
+    assert meta["reference"] == "average"
+    one = np.zeros((1, 100), dtype=np.float32)
+    out2, _, warns2 = apply_array_op("average_reference", one, 100.0, {})
+    assert warns2 and out2 is one
+    _, meta, _ = apply_array_op("mark_bad_channels", data, 100.0, {"names": "Fp1, Fp2"})
+    assert meta["bad_channels"] == ["Fp1", "Fp2"]
+    with pytest.raises(ValueError, match="Unknown array op"):
+        apply_array_op("bogus", data, 100.0, {})
+
+
+def test_apply_ops_array_and_disabled(tmp_path):
+    rec = _rec(tmp_path, n_ch=2, n_times=512)
+    out, log = apply_ops(
+        rec,
+        [
+            {"key": "bandpass", "params": {"low_hz": 1, "high_hz": 40}},
+            {"key": "crop", "params": {"start_s": 0, "stop_s": 0.5}, "enabled": False},
+        ],
+    )
+    assert len(log) == 1  # disabled crop skipped
+    assert out.shape[-1] == 512
+
+
+def test_pipeline_issues():
+    from obrian_desktop.core.op_registry import pipeline_issues
+
+    ops = [
+        {"key": "bandpass", "params": {}},
+        {"key": "average_reference", "params": {}},
+        {"key": "bogus", "params": {}},
+        {"key": "notch", "params": {}, "enabled": False},
+    ]
+    issues = pipeline_issues("eeg", ops)
+    assert len(issues) == 1 and issues[0]["key"] == "bogus" and issues[0]["level"] == "error"
+    issues = pipeline_issues("fmri", [{"key": "bandpass", "params": {}}])
+    assert issues and issues[0]["level"] == "error"
+    issues = pipeline_issues("", [{"key": "bandpass", "params": {}}])
+    assert issues and issues[0]["level"] == "warning"
+    assert pipeline_issues("eeg", []) == []
+
+
+def test_pipeline_configs_state(tmp_path):
+    from obrian_desktop.core.state import DesktopState
+
+    state = DesktopState(path=tmp_path / "s.json")
+    assert state.pipelines() == []
+    ops = [{"key": "bandpass", "params": {"low_hz": 1}, "enabled": True}]
+    p1 = state.save_pipeline("My pipeline", ops)
+    p2 = state.save_pipeline("My pipeline", ops + [{"key": "notch", "params": {}}])
+    assert p1["id"] == p2["id"]  # same name → update
+    assert len(state.pipelines()) == 1
+    assert state.pipelines()[0]["ops"][-1]["key"] == "notch"
+    state.delete_pipeline(p1["id"])
+    assert state.pipelines() == []
+
+
+def test_controller_pipeline_v2(ctx, tmp_path, qapp):
+    ctl = _ctl(ctx, tmp_path)
+    ctl.refresh()
+    ctl.selectRecording(ctl.recordings[0]["id"])
+    ctl.addOp("bandpass")
+    ctl.addOp("notch")
+    # reorder: notch first
+    ctl.moveOp(1, -1)
+    assert ctl.ops[0]["key"] == "notch"
+    ctl.setOpEnabled(0, False)
+    assert ctl.ops[0]["enabled"] is False
+    # incompatible op blocks the run
+    state_entry = ctx.state.recordings[0]
+    ctx.state.update_recording(state_entry.id, modality="fmri")
+    ctl.selectRecording(state_entry.id)
+    ctl.addOp("highpass")
+    errors = []
+    ctl.errorOccurred.connect(errors.append)
+    ctl.run()
+    qapp.processEvents()
+    assert errors and "incompatible" in errors[0]
+    # saved pipeline roundtrip
+    ctl2_ops = [{"key": "crop", "params": {"start_s": 0, "stop_s": ""}, "enabled": True}]
+    ctx.state.save_pipeline("test-pipe", ctl2_ops)
+    pid = ctx.state.pipelines()[0]["id"]
+    ctl.loadPipeline(pid)
+    assert ctl.ops[0]["key"] == "crop"
+    ctl.deletePipeline(pid)
+    assert ctl.pipelines == []

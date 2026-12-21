@@ -1,10 +1,9 @@
-"""Preprocessing workbench core — op registry, array materialisation, npy export.
+"""Preprocessing workbench core — materialisation, op dispatch, preview.
 
-Ops wrap ``BrainRecording`` transforms (crop / resample / select_channels).
-File-backed recordings are materialised to arrays first (NumPy direct,
-MNE ``preload=True`` with the loader's channel picks). Export writes the
-``.npy`` + ``.npy.json`` sidecar pair the SDK loader understands, so
-preprocessed output can be re-imported into the library.
+Ops come from ``op_registry.OPS``: ``recording``-kind ops call
+``BrainRecording`` methods; ``array``-kind ops transform the materialised
+ndarray via ``signal_ops`` (scipy SOS filters, average reference, bad-
+channel marking). Export lives in ``preprocess_export``.
 """
 
 from __future__ import annotations
@@ -12,69 +11,30 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
+from obrian_desktop.core.op_registry import OPS, op_label, pipeline_issues
 from obrian_desktop.core.preprocess_export import export_npy as export_npy
+from obrian_desktop.core.signal_ops import ARRAY_OPS, apply_array_op
 
-# -- op registry ---------------------------------------------------------------
-
-OPS: dict[str, dict[str, Any]] = {
-    "crop": {
-        "label": "Crop (time)",
-        "params": [
-            {"key": "start_s", "label": "Start (s)", "kind": "number", "default": 0.0},
-            {"key": "stop_s", "label": "Stop (s, blank = end)", "kind": "text", "default": ""},
-        ],
-    },
-    "resample": {
-        "label": "Resample",
-        "params": [
-            {"key": "to_hz", "label": "Target Hz", "kind": "number", "default": 128.0},
-            {
-                "key": "method",
-                "label": "Method",
-                "kind": "choice",
-                "choices": ["fft", "polyphase"],
-                "default": "fft",
-            },
-        ],
-    },
-    "select_channels": {
-        "label": "Select channels",
-        "params": [
-            {
-                "key": "names",
-                "label": "Names (comma-sep, blank = keep all)",
-                "kind": "text",
-                "default": "",
-            },
-        ],
-    },
-}
+__all__ = [
+    "ARRAY_OPS",
+    "OPS",
+    "apply_array_op",
+    "apply_ops",
+    "export_npy",
+    "materialise",
+    "op_label",
+    "pipeline_issues",
+    "preview",
+]
 
 
-def op_label(op: dict[str, Any]) -> str:
-    """Human-readable one-liner for an op instance."""
-    key, p = op["key"], op.get("params", {})
-    if key == "crop":
-        stop = p.get("stop_s")
-        return f"Crop {p.get('start_s', 0)}s → {stop if stop not in (None, '') else 'end'}"
-    if key == "resample":
-        return f"Resample → {p.get('to_hz')} Hz ({p.get('method', 'fft')})"
-    if key == "select_channels":
-        names = [n.strip() for n in str(p.get("names", "")).split(",") if n.strip()]
-        if not names:
-            return "Select channels (all)"
-        plural = "s" if len(names) != 1 else ""
-        return f"Select {len(names)} channel{plural}"
-    return key
-
-
-# -- materialise / apply ---------------------------------------------------------
+# -- materialise -----------------------------------------------------------------
 
 
 def materialise(rec: Any) -> Any:
     """Return an array-backed copy of ``rec`` (loads file data if needed)."""
-    import numpy as np
-
     if isinstance(rec.data, np.ndarray):
         return rec
     src = rec.source_path or (rec.data if isinstance(rec.data, (str, Path)) else None)
@@ -102,19 +62,32 @@ def materialise(rec: Any) -> Any:
 
 def _materialise_mne(path: Path, rec: Any) -> Any:
     import mne
-    import numpy as np
 
     raw = mne.io.read_raw(path, preload=True, verbose="ERROR")
     picks = mne.pick_types(raw.info, meg=True, eeg=True, fnirs=True, seeg=True, ecog=True)
     return np.asarray(raw.get_data(picks=picks), dtype=np.float32)
 
 
+# -- apply -----------------------------------------------------------------------
+
+
 def apply_ops(rec: Any, ops: list[dict[str, Any]]) -> tuple[Any, list[str]]:
-    """Run ops in order; returns ``(recording, log_lines)``."""
+    """Run enabled ops in order; returns ``(recording, log_lines)``.
+
+    ``recording``-kind ops call ``BrainRecording`` methods; ``array``-kind
+    ops run on the materialised ndarray and merge metadata (reference,
+    bad_channels, warnings). Disabled steps (``enabled: false``) are skipped.
+    """
     out, log = materialise(rec), []
     for op in ops:
+        if op.get("enabled") is False:
+            continue
         key, p = op.get("key"), op.get("params", {})
-        if key == "crop":
+        spec = OPS.get(key, {})
+        if spec.get("kind") == "array" or key in ARRAY_OPS:
+            out, warns = _apply_array(out, key, p)
+            log.extend(f"warning: {w}" for w in warns)
+        elif key == "crop":
             stop = p.get("stop_s")
             out = out.crop(
                 start=float(p.get("start_s", 0) or 0),
@@ -132,12 +105,30 @@ def apply_ops(rec: Any, ops: list[dict[str, Any]]) -> tuple[Any, list[str]]:
     return out, log
 
 
+def _apply_array(rec: Any, key: str, params: dict[str, Any]) -> tuple[Any, list[str]]:
+    data, meta, warns = apply_array_op(
+        key,
+        np.asarray(rec.data),
+        rec.sampling_rate,
+        params,
+        list(rec.channel_names or []),
+    )
+    if meta or warns:
+        rec = rec.model_copy(update={"data": data, "metadata": {**(rec.metadata or {}), **meta}})
+    return rec, warns
+
+
+# -- preview -----------------------------------------------------------------------
+
+
 def preview(rec: Any, ops: list[dict[str, Any]]) -> dict[str, Any]:
     """Cheap output-shape estimate without touching sample data."""
     n_ch = len(rec.channel_names) or (rec.shape[0] if rec.shape else 0)
     n_times = rec.metadata.get("n_times") or (rec.shape[-1] if rec.shape else 0)
     sr = rec.sampling_rate
     for op in ops:
+        if op.get("enabled") is False:
+            continue
         p = op.get("params", {})
         if op.get("key") == "resample" and sr:
             to = float(p.get("to_hz") or sr)

@@ -2,21 +2,116 @@ import QtQuick
 import QtQuick.Layouts
 import "../../components"
 
-// Scrollable pipeline editor — ordered op cards + preview summary.
+// Scrollable pipeline editor — saved configs, compatibility issues,
+// ordered op cards + preview summary.
 Flickable {
     id: flick
     clip: true
     contentHeight: col.implicitHeight + 16
+
+    // Saved pipeline id currently shown in the picker (parallel to pipeModel).
+    property string currentPipeId: ""
+    readonly property var pipeModel: workbenchCtl.pipelines.map(function(p) {
+        return p.name + "  ·  " + p.ops.length + " step" + (p.ops.length === 1 ? "" : "s");
+    })
+
+    function pipeIdAt(index) {
+        var pipes = workbenchCtl.pipelines;
+        return index >= 0 && index < pipes.length ? pipes[index].id : "";
+    }
 
     ColumnLayout {
         id: col
         width: flick.width
         spacing: 10
 
+        // Saved pipeline configs — load / save / delete.
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: pipeRow.implicitHeight + 16
+            radius: 9
+            color: theme.surface
+            border.color: theme.border
+            RowLayout {
+                id: pipeRow
+                anchors.fill: parent
+                anchors.margins: 8
+                spacing: 8
+                Text {
+                    text: "Pipelines"
+                    color: theme.text_secondary
+                    font.pixelSize: 11
+                    font.weight: Font.Bold
+                }
+                OptionCombo {
+                    id: pipePicker
+                    Layout.fillWidth: true
+                    model: flick.pipeModel
+                    enabled: flick.pipeModel.length > 0
+                    onActivated: function(index) {
+                        flick.currentPipeId = flick.pipeIdAt(index);
+                        if (flick.currentPipeId !== "")
+                            workbenchCtl.loadPipeline(flick.currentPipeId);
+                    }
+                }
+                Input {
+                    id: pipeName
+                    Layout.preferredWidth: 130
+                    placeholderText: "name…"
+                }
+                AppButton {
+                    text: "Save"
+                    kind: "ghost"
+                    enabled: workbenchCtl.ops.length > 0
+                    onClicked: {
+                        var n = pipeName.text.trim();
+                        if (n === "") return;
+                        workbenchCtl.savePipeline(n);
+                        pipeName.text = "";
+                    }
+                }
+                AppButton {
+                    text: "Delete"
+                    kind: "ghost"
+                    enabled: flick.currentPipeId !== ""
+                    onClicked: {
+                        if (flick.currentPipeId !== "")
+                            workbenchCtl.deletePipeline(flick.currentPipeId);
+                        flick.currentPipeId = "";
+                        pipePicker.currentIndex = 0;
+                    }
+                }
+            }
+        }
         OpPalette {
             id: palette
             Layout.fillWidth: true
             Layout.preferredHeight: palette.implicitHeight
+        }
+
+        // Compatibility issues for the current source + pipeline.
+        Repeater {
+            model: workbenchCtl.issues
+            delegate: Rectangle {
+                required property var modelData
+                Layout.fillWidth: true
+                implicitHeight: issText.implicitHeight + 12
+                radius: 7
+                color: modelData.level === "error"
+                       ? Qt.rgba(theme.error.r, theme.error.g, theme.error.b, 0.10)
+                       : Qt.rgba(theme.warning.r, theme.warning.g, theme.warning.b, 0.10)
+                border.color: modelData.level === "error" ? theme.error : theme.warning
+                Text {
+                    id: issText
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    text: (modelData.level === "error" ? "✕ " : "⚠ ")
+                          + "step " + (modelData.index + 1) + ": " + modelData.message
+                    color: modelData.level === "error" ? theme.error : theme.warning
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                }
+            }
         }
 
         Repeater {

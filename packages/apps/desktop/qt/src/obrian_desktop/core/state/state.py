@@ -27,6 +27,7 @@ from obrian_desktop.core.state.ops_annotations import AnnotationOps
 from obrian_desktop.core.state.ops_datasets import DatasetOps
 from obrian_desktop.core.state.ops_integrity import IntegrityOps
 from obrian_desktop.core.state.ops_misc import MiscOps
+from obrian_desktop.core.state.ops_pipelines import PipelineOps
 from obrian_desktop.core.state.ops_recordings import RecordingOps
 from obrian_desktop.core.state.ops_scans import ScanOps
 from obrian_desktop.core.state.ops_tasks import TaskOps
@@ -36,7 +37,14 @@ __all__ = ["ActivityItem", "DatasetEntry", "DesktopSettings", "DesktopState", "R
 
 
 class DesktopState(
-    RecordingOps, AnnotationOps, MiscOps, TaskOps, IntegrityOps, DatasetOps, ScanOps
+    RecordingOps,
+    AnnotationOps,
+    MiscOps,
+    TaskOps,
+    IntegrityOps,
+    DatasetOps,
+    ScanOps,
+    PipelineOps,
 ):
     """SQLite-backed GUI state. Cheap to construct; migrates on open."""
 
