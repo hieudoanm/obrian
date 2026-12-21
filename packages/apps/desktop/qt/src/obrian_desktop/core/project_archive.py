@@ -34,6 +34,13 @@ MANIFEST_V2 = "obrian.project/2"
 ARCHIVE_SCHEMA = "obrian.project-archive/1"
 IMPORTS_DIRNAME = "project_imports"
 
+#: Untrusted-archive limits — reject bombs before extracting anything.
+MAX_ARCHIVE_MEMBERS = 10_000
+MAX_TOTAL_UNCOMPRESSED = 8 * 1024**3  # 8 GiB
+MAX_MEMBER_UNCOMPRESSED = 4 * 1024**3  # 4 GiB per file
+
+_PATH_MODES = ("full", "relative", "omit")
+
 #: item kinds whose ref_id is a file path that can be packaged
 _FILE_KINDS = {"result"}
 #: kinds exported as embedded config snapshots (no file copy needed)
@@ -52,15 +59,45 @@ def _resource_id(kind: str, ref_id: str) -> str:
     return f"{kind}:{ref_id}"
 
 
+def _clean_path(path: Any, mode: str, base: Path | None) -> str | None:
+    """Privacy filter for manifest paths: full | relative | omit."""
+    if path in (None, ""):
+        return None
+    if mode == "omit":
+        return None
+    p = Path(str(path))
+    if mode == "relative" and base is not None:
+        try:
+            return str(p.relative_to(base))
+        except ValueError:
+            return p.name  # outside base → basename only
+    return str(path)
+
+
 def build_manifest_v2(
     project: dict[str, Any],
     items: list[dict[str, Any]],
     *,
     exported_at: float | None = None,
+    path_mode: str = "full",
+    path_base: Path | None = None,
 ) -> dict[str, Any]:
     """Manifest v2 — v1 fields plus typed ``resources`` + relationships."""
+    if path_mode not in _PATH_MODES:
+        raise ValueError(f"Unknown path_mode '{path_mode}' (full|relative|omit)")
+    items = [
+        {
+            **it,
+            "resolved": {
+                **(it.get("resolved") or {}),
+                "path": _clean_path((it.get("resolved") or {}).get("path"), path_mode, path_base),
+            },
+        }
+        for it in items
+    ]
     base = build_manifest(project, items, exported_at=exported_at)
     base["schema"] = MANIFEST_V2
+    base["privacy"] = {"path_mode": path_mode}
     project_id = str(project.get("id") or "")
     resources = []
     for it in items:
@@ -169,14 +206,18 @@ def export_archive(
     directory: str | Path,
     *,
     include_recordings: bool = False,
+    path_mode: str = "full",
 ) -> tuple[Path, dict[str, Any]]:
     """Write ``<slug>.obrian-project.zip``; returns ``(path, estimate)``."""
     estimate = estimate_archive(state, items, include_recordings=include_recordings)
-    manifest = build_manifest_v2(project, items)
+    manifest = build_manifest_v2(
+        project, items, path_mode=path_mode, path_base=Path(state.root_dir)
+    )
     manifest["archive"] = {
         "schema": ARCHIVE_SCHEMA,
         "created_at": time.time(),
         "includes_recordings": include_recordings,
+        "path_mode": path_mode,
         "files": [
             {"arcname": f["arcname"], "sha256": f["sha256"], "bytes": f["bytes"]}
             for f in estimate["files"]
@@ -203,15 +244,41 @@ def export_archive(
 # -- import ---------------------------------------------------------------------
 
 
+def _is_symlink(info: zipfile.ZipInfo) -> bool:
+    mode = (info.external_attr >> 16) & 0o170000
+    return mode == 0o120000
+
+
 def _safe_members(zf: zipfile.ZipFile) -> list[str]:
-    """Archive members that are safe to extract (no traversal/absolute)."""
-    out = []
-    for name in zf.namelist():
+    """Validate an untrusted archive; return member names.
+
+    Rejects path traversal, absolute paths, symlink entries, duplicate
+    names, excessive member counts and decompression-bomb sizes — all
+    checked from central-directory metadata before any payload is read.
+    """
+    infos = zf.infolist()
+    if len(infos) > MAX_ARCHIVE_MEMBERS:
+        raise ValueError(f"Archive has {len(infos)} members (limit {MAX_ARCHIVE_MEMBERS})")
+    names: list[str] = []
+    seen: set[str] = set()
+    total = 0
+    for info in infos:
+        name = info.filename
         p = Path(name)
-        if p.is_absolute() or ".." in p.parts:
+        if p.is_absolute() or ".." in p.parts or name.startswith("/"):
             raise ValueError(f"Unsafe archive member: {name}")
-        out.append(name)
-    return out
+        if _is_symlink(info):
+            raise ValueError(f"Symlink entries are not allowed: {name}")
+        if name in seen:
+            raise ValueError(f"Duplicate archive member: {name}")
+        seen.add(name)
+        names.append(name)
+        total += info.file_size
+        if info.file_size > MAX_MEMBER_UNCOMPRESSED:
+            raise ValueError(f"Member too large: {name} ({info.file_size} bytes)")
+    if total > MAX_TOTAL_UNCOMPRESSED:
+        raise ValueError(f"Archive expands beyond limit ({total} bytes uncompressed)")
+    return names
 
 
 def inspect_archive(path: str | Path) -> dict[str, Any]:
@@ -223,7 +290,7 @@ def inspect_archive(path: str | Path) -> dict[str, Any]:
             if "manifest.json" not in names:
                 return {"ok": False, "error": "not an OBrian project archive (no manifest.json)"}
             manifest = json.loads(zf.read("manifest.json"))
-    except (zipfile.BadZipFile, json.JSONDecodeError, OSError) as exc:
+    except (zipfile.BadZipFile, json.JSONDecodeError, OSError, ValueError) as exc:
         return {"ok": False, "error": f"Cannot read archive: {exc}"}
     schema = manifest.get("schema")
     if schema not in (SCHEMA_V1, MANIFEST_V2):
@@ -274,7 +341,11 @@ def import_archive(state: Any, path: str | Path) -> dict[str, Any]:
         for arc, meta in expected.items():
             if arc not in zf.namelist():
                 raise ValueError(f"Archive missing declared file: {arc}")
-            digest = hashlib.sha256(zf.read(arc)).hexdigest()
+            try:
+                payload = zf.read(arc)
+            except (zipfile.BadZipFile, RuntimeError, OSError) as exc:
+                raise ValueError(f"Corrupt archive entry {arc}: {exc}") from exc
+            digest = hashlib.sha256(payload).hexdigest()
             if digest != meta.get("sha256"):
                 raise ValueError(f"Integrity check failed for {arc}")
 
@@ -293,7 +364,10 @@ def import_archive(state: Any, path: str | Path) -> dict[str, Any]:
         snap_ids: dict[str, str] = {}
         for name in zf.namelist():
             if name.startswith("pipelines/") and name.endswith(".json"):
-                snap = json.loads(zf.read(name))
+                try:
+                    snap = json.loads(zf.read(name))
+                except (zipfile.BadZipFile, json.JSONDecodeError) as exc:
+                    raise ValueError(f"Corrupt pipeline snapshot {name}: {exc}") from exc
                 existing = {pp["name"] for pp in state.pipelines()}
                 pname = snap.get("name") or "Imported pipeline"
                 if pname in existing:
@@ -301,7 +375,10 @@ def import_archive(state: Any, path: str | Path) -> dict[str, Any]:
                 rec = state.save_pipeline(pname, snap.get("ops") or [])
                 snap_ids[snap.get("id") or name] = rec["id"]
             elif name.startswith("benchmarks/") and name.endswith(".json"):
-                snap = json.loads(zf.read(name))
+                try:
+                    snap = json.loads(zf.read(name))
+                except (zipfile.BadZipFile, json.JSONDecodeError) as exc:
+                    raise ValueError(f"Corrupt benchmark snapshot {name}: {exc}") from exc
                 # preserve the run id so project items link without remapping
                 state.save_benchmark_run(
                     status=snap.get("status") or "imported",
@@ -315,7 +392,8 @@ def import_archive(state: Any, path: str | Path) -> dict[str, Any]:
                     run_id=snap.get("id") or None,
                 )
 
-    # recreate the project + items
+    # recreate the project + items — a failure here must not leave a
+    # partially restored project behind
     pid = state.create_project(
         manifest.get("name") or "Imported project",
         manifest.get("description") or "",
@@ -323,36 +401,47 @@ def import_archive(state: Any, path: str | Path) -> dict[str, Any]:
     state.update_project(pid, notes=manifest.get("notes") or "")
 
     n_linked = n_unresolved = 0
-    for it in manifest.get("items") or []:
-        kind, ref = it.get("kind", ""), str(it.get("ref_id", ""))
-        note = it.get("note") or ""
-        new_ref = ref
-        if kind == "pipeline":
-            new_ref = snap_ids.get(ref, ref)
-            if new_ref == ref:
-                n_unresolved += 1
-                continue
-        elif kind == "benchmark_run":
-            if not state.benchmark_run(ref):
-                n_unresolved += 1
-                continue
-        elif kind == "result":
-            arc = next((a for a in extracted if a.endswith("/" + Path(ref).name)), None)
-            if arc is None:
-                n_unresolved += 1
-                continue
-            new_ref = str(extracted[arc])
-        elif kind == "recording":
-            # recording ref_ids are per-state — only re-link when the
-            # archive carried the file (include_recordings export)
-            arc = next((a for a in extracted if a.startswith("files/recording/")), None)
-            if arc is None:
-                n_unresolved += 1
-                continue
-            imported_rec = state.add_recording(str(extracted[arc]))
-            new_ref = imported_rec.id
-        if state.add_project_item(pid, kind, new_ref, note):
-            n_linked += 1
+    try:
+        for it in manifest.get("items") or []:
+            kind, ref = it.get("kind", ""), str(it.get("ref_id", ""))
+            note = it.get("note") or ""
+            new_ref = ref
+            missing_note = ""
+            if kind == "pipeline":
+                new_ref = snap_ids.get(ref, ref)
+                if new_ref == ref:
+                    missing_note = "missing — relink the pipeline in OBrian"
+            elif kind == "benchmark_run":
+                if not state.benchmark_run(ref):
+                    missing_note = "missing — benchmark run not in archive"
+            elif kind == "result":
+                arc = next((a for a in extracted if a.endswith("/" + Path(ref).name)), None)
+                if arc is None:
+                    missing_note = "missing — result bundle not in archive; relink the .obrian file"
+                else:
+                    new_ref = str(extracted[arc])
+            elif kind == "recording":
+                # recording ref_ids are per-state — only re-link when the
+                # archive carried the file (include_recordings export)
+                arc = next((a for a in extracted if a.startswith("files/recording/")), None)
+                if arc is None:
+                    missing_note = (
+                        "missing — source recording excluded from archive; "
+                        "re-add the recording file to relink"
+                    )
+                else:
+                    imported_rec = state.add_recording(str(extracted[arc]))
+                    new_ref = imported_rec.id
+            full_note = f"{note} {missing_note}".strip() if missing_note else note
+            if state.add_project_item(pid, kind, new_ref, full_note):
+                if missing_note:
+                    n_unresolved += 1
+                else:
+                    n_linked += 1
+    except Exception:
+        # never leave a partially restored project behind
+        state.delete_project(pid)
+        raise
     return {
         "ok": True,
         "project_id": pid,

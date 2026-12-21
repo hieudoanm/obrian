@@ -62,6 +62,22 @@ Item {
                         deleteDialog.open()
                     }
                 }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    CheckBox {
+                        id: privacyPaths
+                        text: "Privacy export: relative paths only"
+                        checked: false
+                    }
+                    Text {
+                        text: "Applied to archive export — local paths become relative to the OBrian home or are reduced to filenames."
+                        color: theme.text_muted
+                        font.pixelSize: 11
+                        wrapMode: Text.WrapAnywhere
+                        Layout.fillWidth: true
+                    }
+                }
                 WorkspacePanel {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -141,11 +157,13 @@ Item {
         property bool asArchive: false
         onAccepted: {
             if (asArchive)
-                projectsCtl.exportProjectArchive(selectedFolder, false)
+                projectsCtl.exportProjectArchive(selectedFolder, false, privacyPaths.checked ? "relative" : "full")
             else
                 projectsCtl.exportProject(selectedFolder)
         }
     }
+
+
 
     Labs.FileDialog {
         id: importDialog

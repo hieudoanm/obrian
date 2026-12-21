@@ -44,8 +44,10 @@ class ExportMixin:
             return
         self.projectExported.emit(str(path))
 
-    @Slot(str, bool)
-    def exportProjectArchive(self, directory: str, include_recordings: bool) -> None:
+    @Slot(str, bool, str)
+    def exportProjectArchive(
+        self, directory: str, include_recordings: bool, path_mode: str = "full"
+    ) -> None:
         """Write ``<name>.obrian-project.zip`` — manifest + result bundles."""
         if not self._selected or not directory:
             return
@@ -71,6 +73,7 @@ class ExportMixin:
                 items,
                 directory,
                 include_recordings=include_recordings,
+                path_mode=path_mode,
             )
         except (OSError, ValueError) as exc:
             self.errorOccurred.emit(f"Archive export failed: {exc}")
