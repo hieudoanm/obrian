@@ -3,61 +3,23 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import "../../components"
 
-// Left rail — recording picker, run config, run/cancel, run metadata.
+// Left rail — device + run config, run/cancel, run metadata (fair input).
 Card {
     id: card
-    Layout.preferredWidth: 300
-    Layout.fillHeight: true
-    Layout.minimumHeight: 200
+    Layout.fillWidth: true
+    implicitHeight: col.implicitHeight + 24
 
     ColumnLayout {
+        id: col
         anchors.fill: parent
-        anchors.margins: 14
+        anchors.margins: 12
         spacing: 10
 
         Text {
-            text: "Benchmark Lab"
+            text: "Run config"
             color: theme.text
-            font.pixelSize: 15
+            font.pixelSize: 13
             font.weight: Font.Bold
-        }
-        Text {
-            text: "Recording"
-            color: theme.text_muted
-            font.pixelSize: 10
-            font.weight: Font.Bold
-        }
-
-        ListView {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: 70
-            Layout.maximumHeight: 200
-            clip: true
-            spacing: 2
-            model: benchCtl.recordings
-
-            delegate: Rectangle {
-                width: ListView.view.width
-                height: 32
-                radius: 7
-                color: benchCtl.selectedId === modelData.id ? theme.hover : "transparent"
-                Text {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    verticalAlignment: Text.AlignVCenter
-                    text: modelData.name
-                    color: theme.text
-                    font.pixelSize: 12
-                    elide: Text.ElideRight
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: benchCtl.selectRecording(modelData.id)
-                }
-            }
         }
 
         RowLayout {
@@ -66,7 +28,20 @@ Card {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Text { text: "Warmup runs"; color: theme.text_secondary; font.pixelSize: 11 }
+                Text { text: "Device"; color: theme.text_secondary; font.pixelSize: 11 }
+                OptionCombo {
+                    Layout.fillWidth: true
+                    model: ["auto", "cpu", "mps", "cuda"]
+                    currentIndex: Math.max(0, ["auto", "cpu", "mps", "cuda"].indexOf(benchCtl.device))
+                    onActivated: function(i) {
+                        benchCtl.setDevice(["auto", "cpu", "mps", "cuda"][i])
+                    }
+                }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+                Text { text: "Warmup"; color: theme.text_secondary; font.pixelSize: 11 }
                 SpinBox {
                     from: 0; to: 10
                     value: benchCtl.warmupRuns
@@ -76,7 +51,7 @@ Card {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Text { text: "Measured runs"; color: theme.text_secondary; font.pixelSize: 11 }
+                Text { text: "Measured"; color: theme.text_secondary; font.pixelSize: 11 }
                 SpinBox {
                     from: 1; to: 20
                     value: benchCtl.measuredRuns
@@ -91,7 +66,7 @@ Card {
             AppButton {
                 Layout.fillWidth: true
                 text: benchCtl.busy ? "Running…" : "Run benchmark"
-                enabled: benchCtl.selectedId !== "" && !benchCtl.busy
+                enabled: benchCtl.selectedCount > 0 && !benchCtl.busy
                 onClicked: benchCtl.run()
             }
             AppButton {
@@ -102,6 +77,7 @@ Card {
             }
         }
 
+        // What every model actually received — same recording object for all.
         Rectangle {
             visible: Object.keys(benchCtl.meta).length > 0
             Layout.fillWidth: true
@@ -121,8 +97,31 @@ Card {
                     font.weight: Font.Bold
                 }
                 Text {
+                    visible: benchCtl.meta.n_recordings > 1
+                    text: benchCtl.meta.n_recordings + " recordings: "
+                          + (benchCtl.meta.recording_names || []).join(", ")
+                    color: theme.text_secondary
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                GridLayout {
+                    visible: benchCtl.meta.recording !== undefined
+                    columns: 2
+                    columnSpacing: 10
+                    rowSpacing: 2
+                    Repeater {
+                        model: card.briefRows()
+                        delegate: RowLayout {
+                            required property var modelData
+                            Text { text: modelData.k; color: theme.text_muted; font.pixelSize: 10; Layout.preferredWidth: 70 }
+                            Text { text: modelData.v; color: theme.text; font.pixelSize: 10 }
+                        }
+                    }
+                }
+                Text {
                     visible: benchCtl.meta.fingerprint !== undefined && benchCtl.meta.fingerprint !== ""
-                    text: "recording " + String(benchCtl.meta.fingerprint || "")
+                    text: "fingerprint " + String(benchCtl.meta.fingerprint || "")
                     color: theme.text_muted
                     font.pixelSize: 10
                 }
@@ -135,7 +134,7 @@ Card {
                     Layout.fillWidth: true
                 }
                 Text {
-                    visible: benchCtl.meta.error !== undefined
+                    visible: benchCtl.meta.error !== undefined && benchCtl.meta.error !== null
                     text: String(benchCtl.meta.error || "")
                     color: theme.error
                     font.pixelSize: 10
@@ -144,5 +143,18 @@ Card {
                 }
             }
         }
+    }
+
+    function briefRows() {
+        var r = benchCtl.meta.recording || {};
+        var rows = [];
+        if (r.modality) rows.push({k: "modality", v: r.modality});
+        if (r.sampling_rate) rows.push({k: "sfreq", v: r.sampling_rate + " Hz"});
+        if (r.n_channels !== undefined) rows.push({k: "channels", v: r.n_channels});
+        if (r.n_samples !== undefined) rows.push({k: "samples", v: r.n_samples});
+        if (r.duration_s !== undefined && r.duration_s !== null)
+            rows.push({k: "duration", v: r.duration_s + " s"});
+        if (r.units) rows.push({k: "units", v: r.units});
+        return rows;
     }
 }

@@ -23,7 +23,7 @@ Item {
                 font.letterSpacing: -0.3
             }
             Text {
-                text: "Measure load time, latency and memory of installed models on one recording — factual timings only, no quality claims."
+                text: "Measure load time, latency and memory of installed models — across one or more recordings, with saved runs and side-by-side comparison. Factual timings only, no quality claims."
                 color: theme.text_secondary
                 font.pixelSize: 13
                 wrapMode: Text.Wrap
@@ -37,12 +37,23 @@ Item {
             spacing: 16
 
             ColumnLayout {
-                spacing: 16
+                spacing: 12
+                Layout.fillHeight: true
+
+                RecordingPicker {}
                 ConfigPanel {}
                 ModelPicker { Layout.fillHeight: true }
+                RunsPanel { Layout.fillHeight: true }
             }
 
-            ResultsGrid { Layout.fillWidth: true }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 12
+
+                CompareGrid {}
+                ResultsGrid { Layout.fillWidth: true; Layout.fillHeight: true }
+            }
         }
     }
 }

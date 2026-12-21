@@ -24,6 +24,7 @@ from obrian_desktop.core.state.models import (
     RecordingEntry,
 )
 from obrian_desktop.core.state.ops_annotations import AnnotationOps
+from obrian_desktop.core.state.ops_benchmarks import BenchmarkOps
 from obrian_desktop.core.state.ops_datasets import DatasetOps
 from obrian_desktop.core.state.ops_integrity import IntegrityOps
 from obrian_desktop.core.state.ops_misc import MiscOps
@@ -45,6 +46,7 @@ class DesktopState(
     DatasetOps,
     ScanOps,
     PipelineOps,
+    BenchmarkOps,
 ):
     """SQLite-backed GUI state. Cheap to construct; migrates on open."""
 

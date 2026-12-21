@@ -112,6 +112,26 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE INDEX idx_pipelines_updated ON pipelines(updated_at DESC);
         """,
     ),
+    (
+        7,
+        """
+        CREATE TABLE benchmark_runs (
+            id TEXT PRIMARY KEY,
+            created_at REAL,
+            status TEXT,
+            label TEXT,
+            batch_id TEXT,
+            config TEXT,
+            recording TEXT,
+            fingerprint TEXT,
+            summary TEXT,
+            detail TEXT,
+            warnings TEXT
+        );
+        CREATE INDEX idx_benchmark_runs_created ON benchmark_runs(created_at DESC);
+        CREATE INDEX idx_benchmark_runs_batch ON benchmark_runs(batch_id);
+        """,
+    ),
 ]
 
 

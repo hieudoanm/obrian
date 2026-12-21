@@ -40,12 +40,42 @@ class FakeBench:
                 "memory_bytes": 5 * 1048576,
             }
         ]
+        models = [
+            {
+                "model": "m1",
+                "model_name": "Model One",
+                "status": "ok",
+                "compatibility_status": "compatible",
+                "device_resolved": "cpu",
+                "load_seconds": 0.5,
+                "latency": {
+                    "count": 3,
+                    "mean": 0.012,
+                    "median": 0.012,
+                    "std": 0.001,
+                    "min": 0.011,
+                    "max": 0.013,
+                },
+                "memory": {"value_bytes": 5 * 1048576},
+                "output_info": {"shape": [1, 128]},
+                "provenance": {
+                    "preprocessing": {
+                        "resampling": {"applied": True, "to_hz": 256.0},
+                        "filters": [{}, {}],
+                        "reference": "average",
+                    }
+                },
+            }
+        ]
+        status = "cancelled" if self.cancelled else "completed"
         return SimpleNamespace(
-            status="cancelled" if self.cancelled else "completed",
+            status=status,
+            config={"warmup_runs": 1, "measured_runs": 3},
             summary=lambda: rows,
-            recording={"modality": "eeg"},
+            recording={"modality": "eeg", "sampling_rate": 256.0},
             recording_fingerprint="fp123",
             warnings=[],
+            to_dict=lambda include_outputs=True: {"models": models, "status": status},
         )
 
 
@@ -132,7 +162,7 @@ def test_run_produces_summary(bench_ctx, qapp):
     assert len(sdk.benches) == 1
     bench = sdk.benches[0]
     assert bench.ids == ["m1", "m2"]
-    assert bench.cfg == {"warmup_runs": 2, "measured_runs": 5}
+    assert bench.cfg == {"warmup_runs": 2, "measured_runs": 5, "device": "auto"}
     assert ctl.summary and ctl.summary[0]["model"] == "m1"
     assert ctl.meta["fingerprint"] == "fp123" and ctl.meta["status"] == "completed"
 
@@ -188,3 +218,133 @@ def test_cancel(bench_ctx, qapp):
         assert ctl.meta.get("status") == "cancelled"
     finally:
         FakeBench.blocking = False
+
+
+# -- M3: multi-recording sweeps, persistence, comparison -------------------------
+
+
+def _add_rec(state, tmp_path, name):
+    p = tmp_path / name
+    np.save(p, np.zeros((2, 256), dtype=np.float32))
+    (tmp_path / f"{name}.json").write_text(json.dumps({"sampling_rate": 256.0}))
+    return state.add_recording(p)
+
+
+def test_multi_recording_sweep(bench_ctx, tmp_path, qapp):
+    ctx, sdk = bench_ctx
+    _add_rec(ctx.state, tmp_path, "rec2.npy")
+    ctl = BenchController(ctx)
+    ctl.refresh()
+    assert len(ctl.recordings) == 2
+    ctl.selectAllRecordings()
+    ctl.toggleModel("m1")
+    ctl.run()
+    _wait(qapp, ctl)
+    assert len(sdk.benches) == 2
+    assert ctl.meta["n_recordings"] == 2
+    assert len(ctl.summary) == 2  # one row per recording
+    assert {r["recording"] for r in ctl.summary} == {"rec.npy", "rec2.npy"}
+    # both runs persisted under one batch
+    runs = ctx.state.benchmark_runs()
+    assert len(runs) == 2 and len({r["batch_id"] for r in runs}) == 1
+    assert ctl.meta["batch_id"] == runs[0]["batch_id"]
+
+
+def test_run_persisted_and_viewable(bench_ctx, qapp):
+    ctx, _ = bench_ctx
+    ctl = BenchController(ctx)
+    ctl.refresh()
+    ctl.selectRecording(ctl.recordings[0]["id"])
+    ctl.toggleModel("m1")
+    ctl.run()
+    _wait(qapp, ctl)
+    runs = ctx.state.benchmark_runs()
+    assert len(runs) == 1 and runs[0]["n_models"] == 1
+    run = ctx.state.benchmark_run(runs[0]["id"])
+    m = run["detail"]["models"][0]
+    assert m["latency"]["median"] == 0.012
+    # view restores summary + meta
+    ctl.viewRun(runs[0]["id"])
+    assert ctl.summary[0]["model"] == "m1"
+    assert ctl.meta["run_id"] == runs[0]["id"]
+    # delete
+    ctl.deleteRun(runs[0]["id"])
+    assert ctx.state.benchmark_runs() == []
+
+
+def test_compare_rows(bench_ctx, qapp):
+    ctx, _ = bench_ctx
+    ctl = BenchController(ctx)
+    ctl.refresh()
+    ctl.selectRecording(ctl.recordings[0]["id"])
+    ctl.toggleModel("m1")
+    ctl.run()
+    _wait(qapp, ctl)
+    rid = ctx.state.benchmark_runs()[0]["id"]
+    ctl.toggleCompareRun(rid)
+    rows = ctl.compareRows
+    assert len(rows) == 1
+    r = rows[0]
+    assert r["median_ms"] == 12.0 and r["memory_mb"] == 5.0
+    assert r["min_ms"] == 11.0 and r["max_ms"] == 13.0
+    assert r["load_s"] == 0.5 and r["device"] == "cpu"
+    ctl.toggleCompareRun(rid)
+    assert ctl.compareRows == []
+    ctl.clearCompareRuns()
+
+
+def test_preprocessing_summary_and_serialize():
+    from obrian_desktop.controllers.bench.serialize import (
+        preprocessing_summary,
+        serialize_result,
+    )
+
+    prov = {
+        "preprocessing": {
+            "resampling": {"applied": True, "to_hz": 256.0},
+            "scaling": {"method": "zscore"},
+            "filters": [{"type": "bandpass"}],
+            "reference": "average",
+            "windowing": {"n_windows": 4},
+        }
+    }
+    s = preprocessing_summary(prov)
+    assert "256Hz" in s and "zscore" in s and "average" in s and "4 windows" in s
+    assert preprocessing_summary({}) == ""
+    assert preprocessing_summary({"preprocessing": {"resampling": {"applied": False}}}) == ""
+
+    entry = SimpleNamespace(id="e1", name="rec", path="/tmp/r.npy", modality="eeg")
+    res = SimpleNamespace(
+        status="completed",
+        recording_fingerprint="fp",
+        recording={"modality": "eeg"},
+        config={"warmup_runs": 1},
+        warnings=["w"],
+        summary=lambda: [{"model": "m1", "status": "ok"}],
+        to_dict=lambda include_outputs=True: {
+            "models": [
+                {
+                    "model": "m1",
+                    "status": "ok",
+                    "latency": {"min": 0.01, "max": 0.02, "median": 0.015},
+                    "provenance": prov,
+                }
+            ]
+        },
+    )
+    payload = serialize_result(res, entry)
+    row = payload["summary"][0]
+    assert row["recording"] == "rec" and row["min_latency_s"] == 0.01
+    assert "256Hz" in row["preprocessing"]
+
+
+def test_device_config(bench_ctx, qapp):
+    ctx, sdk = bench_ctx
+    ctl = BenchController(ctx)
+    ctl.refresh()
+    ctl.selectRecording(ctl.recordings[0]["id"])
+    ctl.toggleModel("m1")
+    ctl.setDevice("mps")
+    ctl.run()
+    _wait(qapp, ctl)
+    assert sdk.benches[0].cfg["device"] == "mps"

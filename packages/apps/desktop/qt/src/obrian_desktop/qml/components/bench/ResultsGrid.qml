@@ -40,7 +40,8 @@ Flickable {
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         Text {
-                            text: modelData.name || modelData.model
+                            text: (modelData.name || modelData.model)
+                                  + (modelData.recording ? "  ·  " + modelData.recording : "")
                             color: theme.text
                             font.pixelSize: 12
                             font.weight: Font.Bold
@@ -66,6 +67,7 @@ Flickable {
                                 { k: "Load", v: modelData.load_s !== null && modelData.load_s !== undefined ? modelData.load_s.toFixed(2) + " s" : "—" },
                                 { k: "Median latency", v: modelData.median_latency_s !== null && modelData.median_latency_s !== undefined ? (modelData.median_latency_s * 1000).toFixed(1) + " ms" : "—" },
                                 { k: "Mean latency", v: modelData.mean_latency_s !== null && modelData.mean_latency_s !== undefined ? (modelData.mean_latency_s * 1000).toFixed(1) + " ms" : "—" },
+                                { k: "Latency min–max", v: modelData.min_latency_s !== undefined && modelData.min_latency_s !== null && modelData.max_latency_s !== undefined && modelData.max_latency_s !== null ? ((modelData.min_latency_s * 1000).toFixed(1) + "–" + (modelData.max_latency_s * 1000).toFixed(1) + " ms") : "—" },
                                 { k: "Memory", v: modelData.memory_bytes ? (modelData.memory_bytes / 1048576).toFixed(1) + " MB" : "—" }
                             ]
                             delegate: RowLayout {
@@ -90,6 +92,14 @@ Flickable {
                         text: "output " + JSON.stringify(modelData.output_shape)
                         color: theme.text_muted
                         font.pixelSize: 10
+                    }
+                    Text {
+                        visible: modelData.preprocessing !== undefined && modelData.preprocessing !== ""
+                        text: "input prep: " + modelData.preprocessing
+                        color: theme.text_secondary
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
                     }
                 }
             }
