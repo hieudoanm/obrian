@@ -51,7 +51,7 @@ Acceptance:
 - Import `.npy`/MNE files by picker, multi-select or drag & drop; metadata-only inspection never loads signal data into memory.
 - The signal viewer reads bounded, decimated windows; pan/zoom and channel toggles stay responsive on large files.
 - File-native events/annotations and user annotations appear on one timeline; annotations persist across sessions and survive file moves (relink).
-- Unsupported formats (volumes, CIFTI/NIfTI) show an explicit reason, never a silent empty view.
+- Unsupported formats (CIFTI/GIFTI/MGZ, and volumes anywhere a `BrainRecording` is required) show an explicit reason, never a silent empty view; NIfTI files can additionally be browsed and slice-previewed from the Datasets page.
 
 ## US-7 — Researcher: compare two recordings before an experiment
 

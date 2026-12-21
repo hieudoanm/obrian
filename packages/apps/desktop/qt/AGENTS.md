@@ -32,7 +32,7 @@ make dev                     # watch-and-restart launcher (scripts/dev.py)
 ## Conventions
 
 - Long-running work goes through `ctx.tasks.submit(...)`; results return via `task_finished`/`task_failed` — never block the GUI thread, and guard stale async results (e.g. viewer requests carry a sequence number).
-- Recordings library entries are pointers to absolute paths — never move/delete/modify source files. User annotations live in `state.json`, never in the recording.
+- Recordings library entries are pointers to absolute paths — never move/delete/modify source files. User annotations live in `state.db`, never in the recording.
 - New file formats belong in `core/inspect/` + the SDK loader; unsupported neuroimaging (.nii/.gii/CIFTI) must fail with an explicit reason, not silently.
 - QML: theme everything via `theme.*`; controls live in `qml/components/`; page controllers are the only bridge to Python.
 - Tests: `tests/` uses `pytest-qt` + `FakeSDK` (duck-typed); `obrian_home` fixture isolates `OBRIAN_HOME` per test.

@@ -11,7 +11,7 @@ Runtime configuration, state, security posture, licences and troubleshooting for
 | `cache/`, `logs/` | `Config.ensure_dirs` | reserved |
 | `results/` | `BrainRuntime` / CLI `--output` | run outputs with provenance records |
 | `runtime-state.json` | `ModelManager` | `{"loaded": [{model, device, pid}]}` — pid-tagged so stale entries are detected |
-| `desktop/state.json` | `obrian-desktop` | recordings library, annotations, activity log, settings — see `05-data-model.md` |
+| `desktop/state.db` | `obrian-desktop` | recordings library, annotations, datasets, task history, activity log, settings — SQLite with versioned migrations; see `05-data-model.md` |
 
 All paths resolve through `obrian.core.config.Config`; tests must set `OBRIAN_HOME` to a tmp dir (legacy `OPEN_BRAIN_HOME` also honoured). Custom manifests are added via `Registry(extra_dirs)` — there is no fixed user-manifests directory.
 
@@ -31,7 +31,7 @@ All paths resolve through `obrian.core.config.Config`; tests must set `OBRIAN_HO
 
 - Code is MIT (`LICENSE`); each manifest declares `license` metadata (`LicenseInfo`) surfaced via `obrian show` and the desktop Models page.
 - Model weights carry their own terms (e.g. some research-only/non-commercial upstream licences) — OBrian redistributes pointers/hashes, not weights; pulls go to the user's `checkpoints/`.
-- Recordings and annotations are local-only: the desktop app stores paths, never copies signal data; annotations live in `desktop/state.json`. Nothing is uploaded.
+- Recordings and annotations are local-only: the desktop app stores paths, never copies signal data; annotations live in `desktop/state.db`. Nothing is uploaded.
 
 ## Troubleshooting
 

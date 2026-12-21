@@ -58,9 +58,14 @@ Native PySide6/QML client of the same SDK — a GUI, never a second implementati
 | Models | Searchable/filterable registry browser; detail view (capabilities, input contract, licence, source); install / load / unload / remove on background workers; per-recording compatibility verdict via `inspect_compatibility` |
 | Recordings | Library of recording pointers (`.npy/.npz/.fif/.edf/.bdf/.vhdr/.snirf/.nir/.hdr`) — files are never moved or modified. Search + modality/format/sfreq/channels/duration/status filters, 9 sort orders; import via picker (metadata probe + confirm), multi-select, drag & drop; detail view with Overview / Channels / Signal / Events & Annotations / Spatial / Metadata / Compare tabs |
 | Signal viewer | Lazy windowed reads (≤32 channels, ~2400-point decimation, never whole-file loads): pan/zoom, per-channel toggles, z-normalise, file-event + annotation markers, "save window as derived `.npy`" with sidecar |
-| Annotations | User markers (onset/duration/text) in `desktop/state.json`, merged at display time with file-native events; JSON export; never written into source files |
+| Annotations | User markers (onset/duration/text) in `desktop/state.db` (SQLite), merged at display time with file-native events; JSON export; never written into source files |
 | Operations | Validate (`BrainRecording.findings()`), locate, export metadata/annotations JSON, relink moved files, remove from library, hand off to the experiment wizard |
 | Experiments | Guided wizard (recording → installed model → compatibility → device → output dir), background inference, `.obrian` result bundles, saved-results browser with provenance, export |
+| Datasets | Dataset registry + scanner: BIDS conventions (`dataset_description.json`, `participants.tsv`, `sub-`/`ses-` entities) or plain inventories, modality counts, file tree; NIfTI volumes get an axial/coronal/sagittal slice viewer; signal files hand off to Recordings |
+| Workbench | Preprocessing pipeline editor over library recordings — ordered ops (crop, resample, select channels) with parameters, live output preview, background run, `<stem>_preprocessed.npy` + JSON sidecar export; pipelines persist per recording |
+| Benchmark | Benchmark Lab — `obrian.benchmark.Benchmark` over a recording × installed-model set on a worker (cancellable), result summary, `.obrian` bundle save |
+| Studio | Visualization Studio — pick a recording or `.obrian` result/benchmark bundle, render matplotlib figures (signal waveform, NIfTI slices, array, bundle diagnostics) to PNG |
+| Tasks | Task Center — live status + persisted history of all background work (imports, pulls, loads, inference, benchmarks, preprocessing, exports) |
 | Settings | Theme (`dark`/`light`/`system`), default device, output directory, about |
 
-Unsupported neuroimaging inputs (NIfTI/CIFTI/GIFTI/MGZ volumes) fail with an explicit reason everywhere — CLI, REST, desktop — matching the SDK's ingestion boundary.
+NIfTI/CIFTI/GIFTI/MGZ volumes can be browsed and slice-previewed in the Datasets page, but remain outside model ingestion — they fail with an explicit reason anywhere a `BrainRecording` is required, matching the SDK's ingestion boundary.

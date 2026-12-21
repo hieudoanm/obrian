@@ -25,11 +25,12 @@ Phased delivery of the OBrian product surface. Each phase ships behind the same 
 - `packages/landing`: static-export Next.js site → GitHub Pages (`/obrian` basePath).
 - `RELEASE.md` maintains the release-facing model catalogue (mirrors the manifest table for the PyPI project page).
 
-## Phase 5 — OBrian Desktop (delivered: Feature A)
+## Phase 5 — OBrian Desktop (delivered)
 
-- PySide6/QML app over `DesktopSDK` — Overview, Models (registry browser + install/load/unload/remove + compatibility verdicts), Recordings Explorer (library, filters, 7-tab detail, windowed signal viewer, annotations, compare, operations), Experiments wizard (run → `.obrian` result bundles), Settings.
-- State in `~/.obrian/desktop/state.json`; heavy work on `QThreadPool`.
-- Remaining desktop roadmap: preprocessing pipelines, batch experiments, representation/evaluation workflows, result comparison dashboards.
+- PySide6/QML app over `DesktopSDK` — Overview, Models (registry browser + install/load/unload/remove + compatibility verdicts), Recordings Explorer (library, filters, tabbed detail, windowed signal viewer, annotations, compare, operations), Experiments wizard (run → `.obrian` result bundles), Settings.
+- Architecture hardening: per-page controller packages and QML component splits (≤200-line files), SQLite state (`desktop/state.db`, versioned migrations, legacy `state.json` import), unified `ctx.tasks` background-task system with persisted history, shared `RecordingReader` cache, file-integrity checksums.
+- New pages: Datasets (BIDS/plain scanner + NIfTI slice viewer), Workbench (preprocessing pipeline editor → `.npy` export), Benchmark Lab (`obrian.benchmark` runner), Studio (matplotlib figure rendering of recordings and `.obrian` bundles), Tasks (task center).
+- Remaining desktop roadmap: batch experiments, representation/evaluation workflows, interactive (non-static) visualizations, result comparison dashboards.
 
 ## Phase 6 — Hardening (ongoing)
 

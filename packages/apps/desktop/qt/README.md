@@ -30,7 +30,12 @@ make run                     # single launch
   - Import `.npy/.npz/.fif/.edf/.bdf/.vhdr/.snirf/.nir/.hdr` via file picker, multi-select or drag & drop, with a metadata probe before registration; missing files can be relinked to their new location without losing annotations.
   - Library grid with search and filters (modality, format, sampling-rate/channel-count/duration buckets, status) plus nine sort orders; cached inspection metadata keeps filtering instant.
   - Detail view with Overview / Channels / Signal / Events & Annotations / Spatial / Metadata / Compare tabs: validation findings, per-channel table (type, unit, bad flag, position availability), a lazy windowed signal viewer (pan/zoom, per-channel toggles, z-normalise, event markers, save-window-as-derived-`.npy`), user annotations stored in app state (never in the source file) with JSON export, a 2-D sensor-layout view when the file carries electrode positions, full structured-metadata export, and side-by-side metadata comparison.
+- **Datasets** — dataset manager and BIDS explorer: register a dataset root, scan it for BIDS conventions (`dataset_description.json`, `participants.tsv`, `sub-`/`ses-` entities) or plain inventories, browse the file tree with modality counts, and inspect files — NIfTI volumes get an axial/coronal/sagittal slice viewer, signal files can be handed to the Recordings library.
+- **Workbench** — preprocessing pipeline editor over a library recording: ordered op cards (crop, resample, select channels) with per-op parameters, a live estimated-output preview, background execution on `ctx.tasks`, and export to `<stem>_preprocessed.npy` plus a JSON sidecar. Pipelines persist per recording.
+- **Benchmark** — Benchmark Lab: pick a library recording and a set of installed models, run the SDK's `obrian.benchmark.Benchmark` on a worker (with cancellation), review the result summary, and save the `.obrian` bundle.
+- **Studio** — Visualization Studio: pick any recording or `.obrian` result/benchmark bundle and render figures with matplotlib — signal waveforms, NIfTI slice montages, array summaries, and bundle diagnostics — then save individual figures as PNG.
 - **Experiments** — guided inference dialog (recording → installed model → compatibility verdict → device → output dir), background execution with elapsed-time status, `.obrian` result bundles saved to the OBrian results directory, a saved-results browser with provenance, and export.
+- **Tasks** — Task Center: live status and persisted history of every background job (imports, pulls, loads, inference, benchmarks, preprocessing, exports) with progress, messages and cancellation.
 - **Settings** — dark/light theme, default device, output directory, About (versions, links).
 
 All long-running work (checkpoint pulls, model loads, recording reads, inference) runs on a `QThreadPool` — the UI stays responsive.
@@ -47,12 +52,14 @@ The Recordings page is a full explorer, not just an importer:
 
 ## Application state
 
-Desktop state lives in `<OBRIAN_HOME>/desktop/state.json` (default `~/.obrian`):
+Desktop state lives in `<OBRIAN_HOME>/desktop/state.db` — a SQLite database with ordered, append-only schema migrations (`core/store/db.py`; a legacy `state.json` is imported once on first run). It holds:
 
-- `recordings[]` — library entries: `id`, `name`, `path`, `modality`, cached inspection fields (`format`, `sfreq`, `n_channels`, `n_samples`, `duration_s`, `file_size`, `subject`, `session`, `task`), `status`/`status_detail`, `last_opened`, `derived_from`, and a `metadata` bag (`shape`, `dtype`, `units`, `has_positions`, `n_events`, `channel_types`). Cached fields are refreshed on open/import/relink; `status: "missing"` is computed live from the filesystem, not stored.
-- `annotations` — per-recording user markers `{id, onset_s, duration_s, text, created_at, updated_at}`.
-- `activity[]` — capped (50) audit log of imports, exports, annotations, relinks, removals.
-- `settings` — `theme` (`dark`/`light`/`system`), `default_device`, `output_dir`, `examples_seeded`.
+- `recordings` — library entries: `id`, `name`, `path`, `modality`, cached inspection fields (`format`, `sfreq`, `n_channels`, `n_samples`, `duration_s`, `file_size`, `subject`, `session`, `task`, `checksum`), `status`/`status_detail`, `last_opened`, `derived_from`, and a `metadata` bag (`shape`, `dtype`, `units`, `has_positions`, `n_events`, `channel_types`, `workbench_ops`). Cached fields are refreshed on open/import/relink; `status: "missing"` is computed live from the filesystem, not stored.
+- `annotations` — per-recording user markers `{entry_id, ann_id, onset_s, duration_s, text, created_at, updated_at}`.
+- `datasets` — registered dataset roots `{id, name, root, kind, added_at}` (`kind` = `bids`/`plain`).
+- `tasks` — persisted background-task history `{id, name, status, message, created, finished}`.
+- `activity` — capped (50) audit log of imports, exports, annotations, relinks, removals.
+- `settings` — key/value store: `theme` (`dark`/`light`/`system`), `default_device`, `output_dir`, `examples_seeded`.
 
 File-native events/annotations are _not_ copied into state — they are read from the recording on demand and merged with user annotations for display/export.
 
@@ -63,18 +70,32 @@ src/obrian_desktop/
   app.py               # entry: QApplication, theme, context, page wiring
   __main__.py          # `python -m obrian_desktop`
   core/
-    sdk.py             # DesktopSDK — the ONLY module that imports obrian APIs
-    inspect.py         # metadata-only file inspection, windowed reads, events, positions
-    state.py           # DesktopState — JSON index at <obrian root>/desktop/state.json
-    workers.py         # TaskManager/Task — QThreadPool background execution
+    sdk.py             # DesktopSDK — SDK access boundary (lazy BrainRuntime)
+    bundles.py         # obrian result/benchmark bundle loaders (used by DesktopSDK)
+    inspect/           # metadata-only file inspection, windowed reads, events, positions
+    state/ + store/    # DesktopState over SQLite (desktop/state.db, versioned migrations)
+    tasks.py           # unified task system — status model, progress, cancellation, history
+    workers.py         # QThreadPool TaskManager
+    reader.py          # shared RecordingReader cache for loaded BrainRecording objects
+    integrity.py       # file-existence/checksum verification for library entries
+    preview.py         # bounded channel previews
+    preprocess.py      # workbench op registry + .npy export
+    bids.py            # BIDS/plain dataset scanner (no pybids)
+    volume.py          # nibabel NIfTI probes + slice→PNG extraction
+    viz.py             # matplotlib figure engine for the Studio page
     context.py         # DesktopContext — dependency injection for pages
     examples.py        # synthetic example recordings seeded on first run
-  controllers/         # QML-facing controllers (app, overview, models, recordings, experiments, settings, theme)
+  controllers/         # QML-facing controllers — packages per page (recordings/,
+                       #   models/, experiments/) + single-file controllers
+                       #   (datasets, workbench, bench, studio, tasks, overview,
+                       #   settings, app_controller, theme)
   theme/               # design tokens exposed to QML as `theme.*`
   qml/
     Main.qml           # window shell, navigation, dialogs
-    components/        # AppButton, Badge, Card, Chip, ConfirmDialog, EmptyState, Icon, Input, NavButton, OptionCombo
-    pages/             # overview, models, recordings, experiments, settings
+    components/        # themed primitives + per-page subdirs (recordings/,
+                       #   models/, experiments/, datasets/, workbench/, bench/,
+                       #   studio/, tasks/, settings/, shell/)
+    pages/             # thin composition roots, one per page
   resources/           # app logo + icons
 scripts/dev.py         # watch-and-restart dev launcher
 ```
@@ -92,6 +113,9 @@ Tests use `pytest-qt` with an isolated `OBRIAN_HOME`; page tests exercise the re
 - Recordings library is a GUI-side pointer index (the SDK has no library concept); entries reference absolute paths.
 - Inference is sequential (one experiment at a time) — concurrent model loads on shared devices are not assumed thread-safe.
 - Signal viewer shows a bounded, column-decimated window (≤ 32 channels, ≤ ~2400 points) for inspection — no filtering/ICA/source reconstruction; the spatial view is a 2-D head-coordinate projection and requires position metadata in the file or sidecar.
-- Annotations and cached inspection metadata live in `<obrian home>/desktop/state.json`; file-native events/annotations are read live and merged at display time.
+- The Workbench applies array-level ops only (crop, resample, channel selection) — no MNE-style pipeline objects, artefact rejection or source reconstruction.
+- Studio figures are static matplotlib PNGs rendered on demand — no interactive plotting or linked views.
+- NIfTI volumes can be browsed and slice-previewed in Datasets, but remain outside model ingestion — they fail with an explicit reason anywhere a `BrainRecording` is required (CIFTI/GIFTI/MGZ likewise).
+- Annotations, cached inspection metadata, datasets and task history live in `<obrian home>/desktop/state.db` (SQLite); file-native events/annotations are read live and merged at display time.
 - No PyInstaller bundle yet; run from source or an environment.
 - Model-specific extras are installed with the package; individual adapters may still report missing optional deps at load time — errors surface in the UI.

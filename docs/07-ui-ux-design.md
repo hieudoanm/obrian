@@ -27,10 +27,10 @@ User-facing surfaces and their design rules. Normative for `packages/landing`, t
 
 ## OBrian Desktop (`packages/apps/desktop/qt`)
 
-- QML pages over Python controllers; all colours via the `theme.*` context object (dark/light/system, OS-scheme aware).
-- One controller per page, exposed as `<page>Ctl`; controllers own state and emit signals — QML never calls into `obrian` directly.
-- All heavy work (checkpoint pulls, inspection, windowed reads, inference) runs on `ctx.tasks` (`QThreadPool`); the GUI thread only handles small payloads. Stale async results are dropped (viewer requests are sequence-numbered).
-- Navigation: sidebar (Overview / Models / Recordings / Experiments / Settings); detail views replace the page content with a back affordance.
-- Recordings page conventions: library = pointer index; annotations and cached metadata live in `desktop/state.json`; file-native events merge at display time; unsupported formats show an explicit reason.
+- QML pages over Python controllers; all colours via the `theme.*` context object (dark/light/system, OS-scheme aware). Every source file stays ≤200 lines — pages are thin composition roots over `components/` subdirs.
+- One controller facade per page, exposed as `<page>Ctl`; controllers own state and emit signals — QML never calls into `obrian` directly.
+- All heavy work (checkpoint pulls, inspection, windowed reads, inference, benchmarks, preprocessing, figure rendering) runs on `ctx.tasks` (`QThreadPool`); the GUI thread only handles small payloads. Stale async results are dropped (viewer requests are sequence-numbered).
+- Navigation: sidebar (Overview / Models / Recordings / Datasets / Workbench / Benchmark / Studio / Experiments / Tasks / Settings); detail views replace the page content with a back affordance.
+- Recordings page conventions: library = pointer index; annotations and cached metadata live in `desktop/state.db` (SQLite, versioned migrations); file-native events merge at display time; unsupported formats show an explicit reason.
 - Dialogs are confirmation-first for destructive/ambiguous actions (import probe, remove, export, relink, derive).
 - First run seeds synthetic example recordings (`examples_seeded` flag) so every page demonstrates real data immediately.

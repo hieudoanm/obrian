@@ -23,7 +23,7 @@ uv run ruff check . && uv run ruff format --check .
 # desktop
 cd packages/apps/desktop/qt
 uv sync --group dev
-QT_QPA_PLATFORM=offscreen uv run pytest -q --cov=obrian_desktop --cov-fail-under=80
+QT_QPA_PLATFORM=offscreen uv run pytest -q --cov=obrian_desktop --cov-fail-under=90
 uv run ruff check . && uv run ruff format --check .
 
 # landing (repo root, pnpm workspace)
@@ -47,5 +47,5 @@ CI: `ci-python.yaml` runs the lib suite on Python 3.12/3.13/3.14 with the canoni
 
 - New adapters ship with a Tier-2 contract test; new CLI/REST surface ships with `test_cli.py`/`test_api.py` cases including `--json` output.
 - Desktop controller tests must cover: filter/sort correctness, async task success _and_ failure paths, and state round-trips (annotations, relink, import).
-- QML changes are verified by the engine-load test (`engine.rootObjects()` non-empty) plus targeted controller tests — there is no QML screenshot harness yet.
+- QML changes are verified by the engine-load test (`engine.rootObjects()` non-empty) plus targeted controller tests; `screenshots/` holds manual per-page captures — there is no automated QML screenshot harness yet.
 - Manifests declare per-modality `verification` honestly: `implemented` / `tested` / `inference_verified` / `hardware_verified` — tests assert claims match what was actually run.

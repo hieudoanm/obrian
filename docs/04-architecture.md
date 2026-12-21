@@ -44,19 +44,30 @@ PySide6/QML shell over the same `obrian` package — installed editable via `[to
 obrian_desktop/
 ├── app.py               # build_engine(ctx) — controllers → QML context props → Main.qml
 ├── core/
-│   ├── sdk.py           # DesktopSDK — the ONLY module importing obrian APIs (lazy BrainRuntime)
-│   ├── inspect.py       # metadata-only file inspection, windowed reads, events, positions
-│   ├── state.py         # DesktopState — JSON at <OBRIAN_HOME>/desktop/state.json
-│   ├── workers.py       # TaskManager/QThreadPool — all heavy work off the GUI thread
+│   ├── sdk.py           # DesktopSDK — SDK access boundary (lazy BrainRuntime);
+│   │                   #   bundle loaders live in bundles.py to keep this file small
+│   ├── inspect/         # metadata-only file inspection, windowed reads, events, positions
+│   ├── state/ + store/  # DesktopState over SQLite (<OBRIAN_HOME>/desktop/state.db,
+│   │                   #   versioned migrations; legacy state.json auto-imported)
+│   ├── tasks.py         # unified task system — status model, progress, cancellation, history
+│   ├── workers.py       # QThreadPool TaskManager — all heavy work off the GUI thread
+│   ├── reader.py        # shared RecordingReader cache for loaded BrainRecording objects
+│   ├── integrity.py     # file-existence/checksum verification for library entries
+│   ├── preprocess.py    # workbench op registry + .npy export
+│   ├── bids.py          # BIDS/plain dataset scanner (no pybids)
+│   ├── volume.py        # nibabel NIfTI probes + slice→PNG extraction
+│   ├── viz.py           # matplotlib figure engine for the Studio page
 │   ├── context.py       # DesktopContext — dependency injection
 │   └── examples.py      # synthetic example recordings (first-run seed)
-├── controllers/         # one QObject per page (app, overview, models, recordings,
-│                        #   experiments, settings, theme) — Property/Signal/Slot bridge
+├── controllers/         # one QObject facade per page — packages for recordings/,
+│                        #   models/, experiments/; single files for datasets,
+│                        #   workbench, bench, studio, tasks, overview, settings
 ├── theme/               # design tokens exposed to QML as `theme.*`
-└── qml/                 # Main.qml shell + components/ + pages/ (one file per page)
+└── qml/                 # Main.qml shell + components/ (primitives + per-page
+                         #   subdirs) + pages/ (thin composition roots)
 ```
 
-Design rules specific to the desktop app: the recordings library is a pointer index (source files are never moved/modified); user annotations live in `desktop/state.json`, never inside recordings; file inspection and windowed reads are lazy and bounded; all file/model/inference work runs on `ctx.tasks` workers.
+Design rules specific to the desktop app: the recordings library is a pointer index (source files are never moved/modified); user annotations live in `desktop/state.db`, never inside recordings; file inspection and windowed reads are lazy and bounded; all file/model/inference work runs on `ctx.tasks` workers; only `core/sdk.py` (and its `bundles.py` helper) imports `obrian`.
 
 ## Request flow (`obrian run` / `POST /api/encode`)
 
