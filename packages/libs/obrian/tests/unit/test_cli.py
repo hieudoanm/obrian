@@ -297,3 +297,152 @@ def test_serve_loopback_needs_no_key(config, monkeypatch):
     result = runner.invoke(cli.app, ["serve", "--port", "0"])
     assert result.exit_code == 0
     assert called
+
+
+def _fake_board():
+    class FakeBoard:
+        models = {"m1": {}}
+
+        def to_dict(self):
+            return {"schema": "obrian-leaderboard/1", "models": {"m1": {}}}
+
+        def rankings(self):
+            return {"overall": [{"model": "m1", "avg_rank": 1.0}]}
+
+        def save(self, path):
+            from pathlib import Path
+
+            Path(path).write_text("{}")
+
+    return FakeBoard()
+
+
+def test_bench_runs_and_writes_leaderboard(monkeypatch, tmp_path):
+    import obrian.benchmark.bench as bench_mod
+
+    captured = {}
+
+    class FakeRunner:
+        def __init__(self, runtime, **kwargs):
+            captured.update(kwargs)
+
+        def run(self):
+            return _fake_board()
+
+    monkeypatch.setattr(bench_mod, "LeaderboardRunner", FakeRunner)
+    monkeypatch.setattr(cli, "_runtime", lambda: object())
+    out = tmp_path / "lb.json"
+    result = runner.invoke(
+        cli.app,
+        [
+            "bench",
+            "--tasks",
+            "t1,t2",
+            "--models",
+            "m1,m2",
+            "--modalities",
+            "eeg,fmri",
+            "--device",
+            "cpu",
+            "-o",
+            str(out),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert captured["tasks"] == ["t1", "t2"]
+    assert captured["models"] == ["m1", "m2"]
+    assert captured["modalities"] == ["eeg", "fmri"]
+    assert captured["device"] == "cpu"
+    assert "leaderboard" in result.output
+
+
+def test_bench_json_output_and_defaults(monkeypatch):
+    import obrian.benchmark.bench as bench_mod
+
+    class FakeRunner:
+        def __init__(self, runtime, **kwargs):
+            pass
+
+        def run(self):
+            return _fake_board()
+
+    monkeypatch.setattr(bench_mod, "LeaderboardRunner", FakeRunner)
+    monkeypatch.setattr(cli, "_runtime", lambda: object())
+    result = runner.invoke(cli.app, ["bench", "--json"])
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert payload["schema"] == "obrian-leaderboard/1"
+
+
+def test_bench_failure_paths(monkeypatch):
+    import obrian.benchmark.bench as bench_mod
+    from obrian.core.exceptions import OpenBrainError
+
+    class BoomRunner:
+        def __init__(self, runtime, **kwargs):
+            pass
+
+        def run(self):
+            raise RuntimeError("kaput")
+
+    monkeypatch.setattr(bench_mod, "LeaderboardRunner", BoomRunner)
+    monkeypatch.setattr(cli, "_runtime", lambda: object())
+    result = runner.invoke(cli.app, ["bench"])
+    assert result.exit_code == 1
+    assert "Benchmark run failed" in result.output
+
+    class ObrainRunner(BoomRunner):
+        def run(self):
+            raise OpenBrainError("no tasks")
+
+    monkeypatch.setattr(bench_mod, "LeaderboardRunner", ObrainRunner)
+    result = runner.invoke(cli.app, ["bench"])
+    assert result.exit_code == 1
+    assert "no tasks" in result.output
+
+
+def _leaderboard_part(model_id, task_id, acc):
+    return {
+        "schema": "obrian-leaderboard/1",
+        "generated_at": "2026-01-01T00:00:00+00:00",
+        "obrian_version": "0.0.1",
+        "device": "cpu",
+        "tasks": {task_id: {}},
+        "task_errors": {},
+        "models": {
+            model_id: {
+                "params": None,
+                "checkpoint": None,
+                "tasks": {
+                    task_id: {
+                        "splits": {"cross-subject": {"balanced_accuracy": acc}},
+                        "n_samples": 10,
+                        "embedding_dim": 8,
+                        "error": None,
+                    }
+                },
+            }
+        },
+    }
+
+
+def test_bench_merge_combines_parts(tmp_path):
+    p1 = tmp_path / "p1.json"
+    p2 = tmp_path / "p2.json"
+    p1.write_text(json.dumps(_leaderboard_part("m1", "t1", 0.9)))
+    p2.write_text(json.dumps(_leaderboard_part("m2", "t2", 0.8)))
+    out = tmp_path / "merged" / "lb.json"
+    result = runner.invoke(cli.app, ["bench-merge", str(p1), str(p2), "-o", str(out)])
+    assert result.exit_code == 0, result.output
+    merged = json.loads(out.read_text())
+    assert set(merged["models"]) == {"m1", "m2"}
+    assert set(merged["tasks"]) == {"t1", "t2"}
+    assert "merged 2 parts" in result.output
+
+
+def test_bench_merge_bad_input(tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    result = runner.invoke(cli.app, ["bench-merge", str(bad)])
+    assert result.exit_code == 1
+    assert "Leaderboard merge failed" in result.output
