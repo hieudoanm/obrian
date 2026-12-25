@@ -22,3 +22,4 @@ extend-exclude = ["single", "*.ipynb"]  # single/ = per-model scripts; notebooks
 # Match packages/libs/obrian: torchaudio's native extension is built per torch
 # minor version — keep the matched 2.11 pair or libtorchaudio.so won't load.
 constraint-dependencies = ["torch<2.12", "torchaudio==2.11.0"]
+exclude-dependencies = ["orjson"]

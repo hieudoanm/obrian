@@ -14,3 +14,6 @@ dependencies = [
 
 [tool.uv.sources]
 obrian = { path = "../../packages/libs/obrian", editable = true }
+
+[tool.uv]
+exclude-dependencies = ["orjson"]

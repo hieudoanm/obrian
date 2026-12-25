@@ -35,6 +35,9 @@ dev = [
     "watchfiles>=0.21",
 ]
 
+[tool.uv]
+exclude-dependencies = ["orjson"]
+
 [tool.uv.sources]
 obrian = { path = "../../../libs/obrian", editable = true }
 
