@@ -56,22 +56,31 @@ def _embedding_array(output: Any) -> np.ndarray:
                 output = output[key]
                 break
     arr = np.asarray(output, dtype=np.float32)
+    # Drop leading singleton axes — adapters may return (1, windows, dim).
+    while arr.ndim > 1 and arr.shape[0] == 1:
+        arr = arr[0]
+    if arr.ndim == 0:
+        return arr.reshape(1)
     if arr.ndim == 1:
         return arr
-    if arr.ndim == 2:
-        # (windows, dim) -> mean-pool; (dim, windows) is unlikely, prefer dim-last
-        return arr.mean(axis=0) if arr.shape[0] != arr.shape[1] else arr.mean(axis=0)
-    # >2-D: flatten trailing dims after pooling leading axes greedily
-    flat = arr.reshape(arr.shape[0], -1) if arr.ndim >= 2 else arr.reshape(1, -1)
-    return flat.mean(axis=0)
+    # Pool every non-feature axis: (windows, dim) or (w1, w2, ..., dim)
+    # all reduce to one vector per sample. Squeezing first keeps a
+    # (1, windows, dim) batch from being flattened into windows*dim.
+    return arr.reshape(-1, arr.shape[-1]).mean(axis=0)
 
 
 def make_splits(samples: list[BenchSample], task: BenchTask, n_splits: int = 5) -> list[SplitSpec]:
-    """Build within-subject and cross-subject evaluation splits.
+    """Build evaluation splits.
 
-    - ``within-*``: stratified shuffle ignoring subject (train/test share
-      subjects) — measures in-distribution decoding.
-    - ``cross-*``: grouped by subject — measures cross-subject generalisation.
+    - ``within-subject``: one stratified split **per subject** — train and
+      test never share a subject, matching the MOABB/bci.report
+      within-session protocol. Subjects without enough trials per class
+      are skipped; the reported score is the mean across subjects.
+    - ``pooled-mixed``: one stratified shuffle over all samples ignoring
+      subject — subjects appear in both train and test, so subject
+      offsets leak. Kept for reference, not for ranking.
+    - ``cross-*``: grouped by subject — measures cross-subject
+      generalisation.
     """
     from sklearn.model_selection import GroupKFold, StratifiedShuffleSplit
 
@@ -84,7 +93,17 @@ def make_splits(samples: list[BenchSample], task: BenchTask, n_splits: int = 5) 
     if min_class >= task.min_samples_per_class:
         sss = StratifiedShuffleSplit(n_splits=1, test_size=0.3, random_state=0)
         for tr, te in sss.split(idx, y):
-            splits.append(SplitSpec("within-subject", tr, te))
+            splits.append(SplitSpec("pooled-mixed", tr, te))
+
+    for subject in sorted(set(subjects.tolist())):
+        mask = subjects == subject
+        ys = y[mask]
+        counts = np.bincount(ys)
+        if counts.size and counts.min() >= max(task.min_samples_per_class, 4):
+            sub_idx = idx[mask]
+            sss = StratifiedShuffleSplit(n_splits=1, test_size=0.3, random_state=0)
+            for tr_pos, te_pos in sss.split(sub_idx, ys):
+                splits.append(SplitSpec("within-subject", sub_idx[tr_pos], sub_idx[te_pos]))
 
     n_subjects = len(set(subjects.tolist()))
     k = min(n_splits, n_subjects)

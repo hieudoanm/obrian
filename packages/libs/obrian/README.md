@@ -87,7 +87,7 @@ obrian bench --modalities eeg,fnirs,fmri -o leaderboard.json
 
 Registered tasks: MOABB motor-imagery/P300 (EEG), OpenNeuro ds007554 N-back (fNIRS), Haxby object-viewing parcellated to Schaefer-400 (fMRI), NEMAR nm000182 graphoelements (iEEG). MEG tasks are planned.
 
-Each model's `encode()` embeddings are scored with a logistic-regression probe over public datasets, producing a versioned `leaderboard.json` (schema `obrian-leaderboard/1`) consumed by the landing `/leaderboard` page. CI runs this in `workers.yaml` and uploads the JSON as an artifact; the landing build fetches the latest artifact automatically.
+Each model's `encode()` embeddings are scored with a logistic-regression probe over public datasets, producing a versioned `leaderboard.json` (schema `obrian-leaderboard/1`) consumed by the landing `/leaderboard` page. Splits: `within-subject` is a per-subject stratified split averaged across subjects (MOABB/bci.report-style, no subject leakage); `pooled-mixed` shuffles across subjects (kept for reference only); `cross-subject` is grouped K-fold by subject and is the ranking metric. Windowed adapter outputs are mean-pooled over all non-feature axes, so `(1, windows, dim)` tensors reduce to one vector per trial. CI runs this in `workers.yaml` and uploads the JSON as an artifact; the landing build fetches the latest artifact automatically.
 
 Exit codes and error messages come from the shared `OpenBrainError` hierarchy; `--json` gives machine-readable output on `search`, `list`, `ps`, `run`.
 
