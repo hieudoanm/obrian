@@ -3359,6 +3359,87 @@ export const GENERATED_MODELS: ModelEntry[] = [
     upstream: 'https://huggingface.co/Weibang/NeuroLM',
   },
   {
+    id: 'neuromamba-base',
+    name: 'NeuroMamba Base',
+    provider: 'Transconnectome',
+    status: 'experimental',
+    description:
+      "NeuroMamba (Transconnectome, MIT; NeurIPS 2025 BrainBodyFM) base (E192, 3.1M — the paper's main model) — autoregressive Mamba2 state-space foundation model pretrained on >50k subjects of 4D whole-brain fMRI (UKB + ABCD + HCP). OBrian exposes the encoder: a (96, 96, 96, T) volume is cut into consecutive 20-frame clips (the release positional grid is baked for T=20), znorm_minback-scaled, patchified 6x6x6x2 with NeRF positional encoding, and the post-final-norm token sequence is mean-pooled to a 192-d embedding per clip. fMRI volumes only — parcellated ROI series are not valid input.",
+    modalities: ['fmri'],
+    publishedModalities: ['fmri'],
+    verification: {
+      fmri: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'MIT',
+    },
+    params: 2998920,
+    tags: ['fmri', '20-TR windows', 'encode'],
+    specs: ['3M params', 'cpu · mps · cuda'],
+    upstream:
+      'https://github.com/Transconnectome/NeuroMamba/releases/tag/v1.0.0',
+  },
+  {
+    id: 'neuromamba-medium',
+    name: 'NeuroMamba Medium',
+    provider: 'Transconnectome',
+    status: 'experimental',
+    description:
+      'NeuroMamba (Transconnectome, MIT; NeurIPS 2025 BrainBodyFM) medium (E256, 5.4M) — autoregressive Mamba2 state-space foundation model pretrained on >50k subjects of 4D whole-brain fMRI (UKB + ABCD + HCP). OBrian exposes the encoder: a (96, 96, 96, T) volume is cut into consecutive 20-frame clips (the release positional grid is baked for T=20), znorm_minback-scaled, patchified 6x6x6x2 with NeRF positional encoding, and the post-final-norm token sequence is mean-pooled to a 256-d embedding per clip. fMRI volumes only — parcellated ROI series are not valid input.',
+    modalities: ['fmri'],
+    publishedModalities: ['fmri'],
+    verification: {
+      fmri: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'MIT',
+    },
+    params: 5276488,
+    tags: ['fmri', '20-TR windows', 'encode'],
+    specs: ['5.3M params', 'cpu · mps · cuda'],
+    upstream:
+      'https://github.com/Transconnectome/NeuroMamba/releases/tag/v1.0.0',
+  },
+  {
+    id: 'neuromamba-small',
+    name: 'NeuroMamba Small',
+    provider: 'Transconnectome',
+    status: 'experimental',
+    description:
+      'NeuroMamba (Transconnectome, MIT; NeurIPS 2025 BrainBodyFM) small (E128, 1.4M) — autoregressive Mamba2 state-space foundation model pretrained on >50k subjects of 4D whole-brain fMRI (UKB + ABCD + HCP). OBrian exposes the encoder: a (96, 96, 96, T) volume is cut into consecutive 20-frame clips (the release positional grid is baked for T=20), znorm_minback-scaled, patchified 6x6x6x2 with NeRF positional encoding, and the post-final-norm token sequence is mean-pooled to a 128-d embedding per clip. fMRI volumes only — parcellated ROI series are not valid input.',
+    modalities: ['fmri'],
+    publishedModalities: ['fmri'],
+    verification: {
+      fmri: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'MIT',
+    },
+    params: 1360328,
+    tags: ['fmri', '20-TR windows', 'encode'],
+    specs: ['1.4M params', 'cpu · mps · cuda'],
+    upstream:
+      'https://github.com/Transconnectome/NeuroMamba/releases/tag/v1.0.0',
+  },
+  {
     id: 'neurostorm',
     name: 'NeuroSTORM',
     provider: 'CUHK-AIM-Group',

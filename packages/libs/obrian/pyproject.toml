@@ -62,6 +62,7 @@ brainmass = ["torch>=2.4", "numpy>=1.26"]
 braincodes = ["torch>=2.4", "mne>=1.8", "einops>=0.8", "numpy>=1.26", "scipy>=1.11"]
 brainsymphony = ["torch>=2.4", "numpy>=1.26"]
 swift = ["torch>=2.4", "einops>=0.8", "monai>=1.4", "numpy>=1.26"]
+neuromamba = ["torch>=2.4", "einops>=0.8", "numpy>=1.26"]
 
 [project.scripts]
 obrian = "obrian.cli.main:app"

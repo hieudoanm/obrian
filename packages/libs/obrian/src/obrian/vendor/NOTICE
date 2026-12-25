@@ -217,6 +217,16 @@ vendored `data/` directory; `data/LEAF-ch65.{json,bvef}` are the upstream
 channel template assets. Weights: GitHub release v1.0
 `leaf-v1.0-pretrain.ckpt` (CBCR License 1.0).
 
+`obrian/vendor/neuromamba/` is `project/module/models/fmamba.py` from
+https://github.com/Transconnectome/NeuroMamba (upstream's README badge says
+Apache-2.0 but the bundled LICENSE file is MIT; upstream license text in
+`obrian/vendor/neuromamba/LICENSE`), with the `mamba_ssm` import rewritten to
+`obrian.vendor.mamba2_torch.Mamba2Simple` and the causal-conv1d monkeypatch
+block removed (it only reconfigures CUDA kernels the vendored scan does not
+use). The downstream classification heads reference Mamba v1, which is not
+vendored — they are not part of the encoder path. Weights: GitHub release
+v1.0.0 `1M_E128.pt` / `3M_E192.pt` / `5M_E256.pt`.
+
 `obrian/vendor/swift/` is the SwiFT 4D Swin transformer from
 https://github.com/Transconnectome/SwiFT (Apache-2.0; upstream license text
 in `obrian/vendor/swift/LICENSE`): `project/module/models/swin4d_transformer_ver7.py`

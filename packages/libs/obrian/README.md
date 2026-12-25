@@ -39,6 +39,7 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `braincodes` | `torch`, `mne`, `einops` | `braincodes` |
 | `brainsymphony` | `torch` | `brainsymphony` |
 | `swift` | `torch`, `einops`, `monai` | `swift` |
+| `neuromamba` | `torch`, `einops` | `neuromamba-*` |
 | `physiowave-t` | `torch`, `PyWavelets` | `physiowave-t` |
 | `tfm-tokenizer` | `braindecode` | `tfm-tokenizer` |
 | `leaf` | `torch`, `transformers`, `einops` | `leaf` |
@@ -56,7 +57,7 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `sdk` | `httpx` | `BrainClient` / `AsyncBrainClient` |
 | `dev` | `pytest`, `pytest-mock`, `ruff`, `mypy` | running the test suite |
 
-Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
+Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`, `neuromamba`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
 
 Base dependencies are deliberately small: `typer`, `rich`, `pydantic`, `pyyaml`, `numpy`, `scipy` (used by `BrainRecording.resample`).
 
@@ -561,7 +562,10 @@ Everything lives under one root — `~/.obrian` by default:
 | 133 | `braincodes` | - | - | Supported | - | - | - | - | encode | BrainCodes (Microsoft); montage-agnostic via 3D-coord RoPE, 250 Hz, 10 s, median/MAD — needs `braincodes` extra |
 | 134 | `brainsymphony` | - | - | - | - | - | Supported | - | encode | BrainSymphony functional branch; 450-ROI series, 200-TP windows — needs `brainsymphony` extra |
 | 135 | `swift` | - | - | - | - | - | Supported | - | encode | SwiFT 4D Swin transformer; 96^3x20-frame voxel clips — needs `swift` extra |
-| **Total** | **135 models** | - | - | EEG 95 · MEG 9 · iEEG 22 · fMRI 23 · fNIRS 8 | - | - | - | - | encode | — |
+| 136 | `neuromamba-small` | - | - | - | - | - | Supported | - | encode | NeuroMamba-S (E128, 1.4M); 96^3x20-frame voxel clips, autoregressive Mamba2 — needs `neuromamba` extra |
+| 137 | `neuromamba-base` | - | - | - | - | - | Supported | - | encode | NeuroMamba-B (E192, 3.1M, paper main); 96^3x20-frame voxel clips — needs `neuromamba` extra |
+| 138 | `neuromamba-medium` | - | - | - | - | - | Supported | - | encode | NeuroMamba-M (E256, 5.4M); 96^3x20-frame voxel clips — needs `neuromamba` extra |
+| **Total** | **138 models** | - | - | EEG 95 · MEG 9 · iEEG 22 · fMRI 26 · fNIRS 8 | - | - | - | - | encode | — |
 
 All braindecode models need the `braindecode` extra. EEG models accept `--channels name1,name2,...` when the recording's channel count differs from the checkpoint's. `reve`, `reve-small`, `reve-large`, `luna` and `barista-coords` additionally need an MNE file — they read electrode positions from the header (`.npy` input is rejected).
 
@@ -584,7 +588,7 @@ See `AGENTS.md` (repo root and `packages/libs/obrian/`) for architecture, conven
 
 ## Status
 
-135 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
+138 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
 
 ## License
 

@@ -4057,6 +4057,11 @@ neurolm = [
     { name = "scipy" },
     { name = "torch" },
 ]
+neuromamba = [
+    { name = "einops" },
+    { name = "numpy" },
+    { name = "torch" },
+]
 neurostorm = [
     { name = "einops" },
     { name = "monai" },
@@ -4159,6 +4164,7 @@ requires-dist = [
     { name = "einops", marker = "extra == 'mantis'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'neuro-gpt'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'neurolm'", specifier = ">=0.8" },
+    { name = "einops", marker = "extra == 'neuromamba'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'neurostorm'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'omnifmri'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'panluna'", specifier = ">=0.8" },
@@ -4223,6 +4229,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'neuralace-eeg'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'neuro-gpt'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'neurolm'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'neuromamba'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'neurostorm'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'omni-eeg'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'omnifmri'", specifier = ">=1.26" },
@@ -4307,6 +4314,7 @@ requires-dist = [
     { name = "torch", marker = "extra == 'neuralace-eeg'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'neuro-gpt'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'neurolm'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'neuromamba'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'neurostorm'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'omni-eeg'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'omnifmri'", specifier = ">=2.4" },
@@ -4325,7 +4333,7 @@ requires-dist = [
     { name = "universal-brain", marker = "extra == 'universal-brain'", specifier = ">=0.1.1" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.29" },
 ]
-provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift"]
+provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest-cov", specifier = ">=7.1.0" }]
