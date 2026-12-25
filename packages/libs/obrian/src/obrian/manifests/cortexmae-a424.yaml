@@ -1,0 +1,77 @@
+id: cortexmae-a424
+name: CortexMAE (A424)
+description: >-
+  CortexMAE (MedARC; ICML 2026) A424 variant: ViT MAE pretrained on HCP-YA fMRI
+  including subcortical structures, parcellated into 424 ROIs (AAL424-style),
+  per-parcel z-scored, encoded via run_embedding. Same inference path as
+  ``cortexmae`` with a different parcellation and checkpoint.
+version: a424_lr3e-4_1
+provider: medarc
+
+source:
+  repository: https://github.com/MedARC-AI/CortexMAE
+  model_hub: https://huggingface.co/medarc/CortexMAE
+
+architecture:
+  framework: pytorch
+  params: null
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.cortexmae.variants
+  class: CortexMAEA424Adapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: medarc/CortexMAE
+    filename: subcortical/a424_lr3e-4_1/pretrain/checkpoint-last.pth
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'cortex_mae>=0.1'
+    - torch
+    - numpy
+
+license:
+  code: Apache-2.0
+  weights: CC-BY-NC-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: parcellated_timeseries
+  channels:
+    count: 424
+    atlas: A424
+  units: z-scored BOLD (per parcel)
+
+preprocessing:
+  scaling: per_parcel_zscore
+  normalization: cortex_mae.nisc.scale_then_model_transform
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

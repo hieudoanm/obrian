@@ -1,0 +1,87 @@
+id: barista-coords
+name: BaRISTA (coords)
+description: >-
+  BaRISTA (Oganesian, Hashemi & Shanechi 2025, arXiv:2512.12135, NeurIPS 2025):
+  iEEG foundation model pretrained on Brain Treebank sEEG (~43.5 h, 10 subjects)
+  — shared temporal CNN + joint space-time transformer with learned spatial
+  embeddings. This adapter exposes the ``coords`` spatial scale: electrode
+  positions from the MNE header are binned into the released 200^3 coordinate
+  grid, so any iEEG montage works. Mean-pooled encoder embedding; pretrained
+  geometry 64 ch x 6144 samples @ 2048 Hz (3 s), but channel count and window
+  length are flexible. braindecode port; weights converted from the authors'
+  release (USC academic non-commercial license).
+version: coords-pretrained
+provider: braindecode
+
+source:
+  repository: https://github.com/ShanechiLab/BaRISTA
+  model_hub: https://huggingface.co/braindecode/BaRISTA-coords
+
+architecture:
+  framework: pytorch
+  params: null
+
+modalities:
+  - ieeg
+
+published_modalities:
+  - ieeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.barista.adapter
+  class: BaristaCoordsAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: braindecode/BaRISTA-coords
+    revision: 7850c22a68614cf3a6049ac3d9125f5bb45548dc
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: other
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 2048
+  channels:
+    requirement: electrode_positions_required
+    note: >-
+      any iEEG channel count; names are not used — spatial indices come from MNE
+      loc[3:6] positions binned at 1 mm into the 200^3 grid
+  window:
+    duration_seconds: 3
+    note: 6144 samples at 2048 Hz; shorter recordings are padded by the model
+preprocessing:
+  resampling: fft_to_2048hz
+  scaling: per_channel_p95
+  filters: []
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  ieeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

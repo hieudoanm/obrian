@@ -67,7 +67,11 @@ class BraindecodeEegAdapter(BaseModelAdapter):
                 f"{install_hint('braindecode')}"
             ) from e
         cls = getattr(bd_models, self.model_class_name)
-        self._model = cls.from_pretrained(self._checkpoint_ref(), **self.init_kwargs)
+        kwargs = dict(self.init_kwargs)
+        artifact = next((a for a in self.manifest.artifacts if a.repository), None)
+        if artifact is not None and artifact.filename and "filename" not in kwargs:
+            kwargs["filename"] = artifact.filename
+        self._model = cls.from_pretrained(self._checkpoint_ref(), **kwargs)
         self._model.to(device).eval()
         self._torch = torch
         self._device = device

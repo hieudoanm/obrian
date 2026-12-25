@@ -21,6 +21,10 @@ from obrian.models.manifest import ModelManifest
 _WRONG_MODALITY = {
     "brainlm": "eeg",  # fmri-only
     "cortexmae": "eeg",  # fmri-only
+    "cortexmae-a424": "eeg",  # fmri-only
+    "cortexmae-schaefer1000": "eeg",  # fmri-only
+    "cortexmae-schaefer400-seed2": "eeg",  # fmri-only
+    "barista-coords": "eeg",  # ieeg-only
     "fmri-lm": "eeg",  # fmri-only
     "spera-eeg": "fmri",  # eeg-only
     "neuralace-eeg": "fmri",  # eeg-only

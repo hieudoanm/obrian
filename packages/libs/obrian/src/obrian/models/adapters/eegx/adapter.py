@@ -14,7 +14,7 @@ Input contract (braindecode EEGX docs + converter):
   * ``(B, C, T)`` EEG at **128 Hz**; unnormalized one-sided FFT magnitudes of
     rectangular patches (patch_size=128, stride=32) — no amplitude
     normalization upstream, so OBrian applies only volts->uV scaling.
-  * ``chs_info`` maps channel names onto the 19-site TUH montage
+  * ``chs_info`` maps channel names onto the configured montage
     (Fp1 Fp2 F3 F4 C3 C4 P3 P4 O1 O2 F7 F8 T7 T8 P7 P8 Fz Cz Pz); subsets and
     permutations are supported, each name must resolve to a distinct site.
   * Windows of ``n_times=1280`` samples (10 s @128 Hz).
@@ -84,6 +84,14 @@ _WEIGHT_URL = (
 
 
 class EegxAdapter(BaseModelAdapter):
+    # Checkpoint + montage are class attributes so task variants (STEW,
+    # DREAMER, TUEV) can subclass with their own Emotiv weights.
+    _weight_name = _WEIGHT_NAME
+    _sha256 = _SHA256
+    _weight_url = _WEIGHT_URL
+    _montage = "tuh"
+    _montage_names = _MONTAGE
+
     def __init__(self, model_dir: Path | str | None = None) -> None:
         self._model_dir = Path(model_dir) if model_dir is not None else None
         self._state = None
@@ -109,16 +117,17 @@ class EegxAdapter(BaseModelAdapter):
         ckpt = self._checkpoint_path()
         with ckpt.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if digest != _SHA256:
+        if digest != self._sha256:
             raise ValidationError(
-                f"EEG-X checkpoint SHA-256 mismatch for {ckpt.name}: {digest} (expected {_SHA256})."
+                f"EEG-X checkpoint SHA-256 mismatch for {ckpt.name}: "
+                f"{digest} (expected {self._sha256})."
             )
         original = torch.load(ckpt, map_location="cpu", weights_only=True)["state_dict"]
 
         pe = original["PositionalEncoding.pe"][0]
         # Probe instance to learn n_layers for the key remap, then keep the
         # converted state; per-channel-set models are built lazily in encode().
-        probe = EEGX(n_outputs=None, n_times=int(pe.size(0)), sfreq=_SFREQ, montage="tuh")
+        probe = EEGX(n_outputs=None, n_times=int(pe.size(0)), sfreq=_SFREQ, montage=self._montage)
         state = _convert_state(original, len(probe.encoder))
         # Emotiv built this table from its CSV rather than storing it in the archive.
         state["tokenizer.spatial_encoding"] = probe.tokenizer.spatial_encoding
@@ -148,8 +157,8 @@ class EegxAdapter(BaseModelAdapter):
         resolvable = self._resolvable(names)
         if not resolvable:
             raise ValidationError(
-                "No channels resolve to the TUH montage sites "
-                f"({', '.join(_MONTAGE)}). Got: {names[:8]}."
+                f"No channels resolve to the {self._montage} montage sites "
+                f"({', '.join(self._montage_names)}). Got: {names[:8]}."
             )
 
     # -- inference ------------------------------------------------------------
@@ -173,12 +182,12 @@ class EegxAdapter(BaseModelAdapter):
                 f"(after resampling), got {n_times}."
             )
 
-        # Restrict to channels that resolve to distinct TUH montage sites.
+        # Restrict to channels that resolve to distinct montage sites.
         keep = self._select_channels(names)
         arr = arr[keep]
         names = [names[i] for i in keep]
         if arr.shape[0] == 0:
-            raise ValidationError("No channels resolve to the TUH montage.")
+            raise ValidationError(f"No channels resolve to the {self._montage} montage.")
         model = self._model_for(tuple(names))
 
         preprocessing = PreprocessingRecord(
@@ -204,7 +213,7 @@ class EegxAdapter(BaseModelAdapter):
             ),
             notes=[
                 "128 Hz is the upstream rate; windows of 1280 samples (10 s)",
-                "channels mapped onto the 19-site TUH montage via chs_info",
+                f"channels mapped onto the {self._montage} montage via chs_info",
                 "embedding is the mean of contextualized spectral tokens",
                 "TUAB encoder is headless (no classifier) — transfer-learning weights",
             ],
@@ -235,11 +244,11 @@ class EegxAdapter(BaseModelAdapter):
             "modalities": self.manifest.modalities,
             "capabilities": self.manifest.capabilities,
             "license": self.manifest.license.model_dump(),
-            "checkpoint": _WEIGHT_NAME,
+            "checkpoint": self._weight_name,
             "embedding_dim": _EMBED_DIM,
             "window_samples": _WIN,
             "sampling_rate": _SFREQ,
-            "montage": "tuh",
+            "montage": self._montage,
             "upstream": "Emotiv/EEG-X",
         }
 
@@ -258,7 +267,7 @@ class EegxAdapter(BaseModelAdapter):
             n_outputs=None,
             n_times=self._n_times,
             sfreq=_SFREQ,
-            montage="tuh",
+            montage=self._montage,
             chs_info=chs_info,
         )
         model.load_state_dict(self._state, strict=True)
@@ -271,12 +280,12 @@ class EegxAdapter(BaseModelAdapter):
             hits = [
                 p
                 for p in sorted(self._model_dir.rglob("*"))
-                if p.name == _WEIGHT_NAME or p.suffix == ".pth"
+                if p.name == self._weight_name or p.suffix == ".pth"
             ]
             if hits:
                 return hits[0]
         raise ModelDependencyError(
-            f"EEG-X weights '{_WEIGHT_NAME}' not found in model_dir. "
+            f"EEG-X weights '{self._weight_name}' not found in model_dir. "
             f"Expected the Emotiv TUAB_Axon.pth artifact (see manifest)."
         )
 
@@ -337,7 +346,7 @@ class EegxAdapter(BaseModelAdapter):
             return None
         ch = _ALIASES.get(name.lower(), name)
         try:
-            idx = resolve_channel_indices([{"ch_name": ch}], list(_MONTAGE))
+            idx = resolve_channel_indices([{"ch_name": ch}], list(self._montage_names))
         except Exception:
             return None
         return int(idx[0]) if idx else None
@@ -346,7 +355,7 @@ class EegxAdapter(BaseModelAdapter):
         return any(self._resolve_one(n) is not None for n in names)
 
     def _select_channels(self, names: list[str]) -> list[int]:
-        """Row indices of channels resolving to distinct TUH montage sites."""
+        """Row indices of channels resolving to distinct montage sites."""
         keep: list[int] = []
         used: set[int] = set()
         for i, n in enumerate(names):

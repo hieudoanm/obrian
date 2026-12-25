@@ -410,99 +410,109 @@ Everything lives under one root — `~/.obrian` by default:
 
 | No. | Model | Family | Subfamily | EEG | MEG | iEEG | fMRI | fNIRS | Capabilities | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `biot-prest` | braindecode | biot | Supported | - | - | - | - | encode | BIOT variant; 16 ch, 200 Hz, 5 s windows |
-| 2 | `biot-shhs` | braindecode | biot | Supported | - | - | - | - | encode | BIOT variant; 18 ch, 200 Hz, 5 s windows |
-| 3 | `biot-six-datasets` | braindecode | biot | Supported | - | - | - | - | encode | braindecode port; 18ch @200 Hz, 5 s windows |
-| 4 | `brainomni-base` | braindecode | brainomni | Supported | - | - | - | - | encode | MIT; 256 Hz, 19-ch default montage; upstream publishes MEG too, but the v0.1 adapter implements EEG only |
-| 5 | `brainomni-tiny` | braindecode | brainomni | Supported | - | - | - | - | encode | BrainOmni compact variant; 256 Hz, 2 s, needs positions |
-| 6 | `corteg-small` | braindecode | corteg | - | - | Supported | - | - | encode | CORTEG-Small; 8 ch, 128 Hz, 1 s, positions from locs |
-| 7 | `corteg-stanford-pooled` | braindecode | corteg | - | - | Supported | - | - | encode | CORTEG Stanford pooled; same contract |
-| 8 | `diver-01s-tiny` | braindecode | diver1 | - | - | Supported | - | - | encode | DIVER-1 0.1s Tiny; any montage, 500 Hz, 1 s |
-| 9 | `diver-1s-small` | braindecode | diver1 | - | - | Supported | - | - | encode | DIVER-1 1s Small; any montage, 500 Hz, 2 s |
-| 10 | `eegdino-medium` | braindecode | eegdino | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 5 s windows, medium |
-| 11 | `eegdino-small` | braindecode | eegdino | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 5 s windows, small |
-| 12 | `geonirs-base` | braindecode | geonirs | - | - | - | - | Supported | encode | fNIRS foundation model; any HbO/HbR pairs, 5 Hz, 30 s |
-| 13 | `geonirs-large` | braindecode | geonirs | - | - | - | - | Supported | encode | GeoNIRS-Large; any HbO/HbR pairs, 5 Hz, 30 s, geometry from locs |
-| 14 | `mvpformer-m-pretrained` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-M (2048-d, 24 layers); same contract |
-| 15 | `mvpformer-m-swec` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-M SWEC variant; same contract |
-| 16 | `mvpformer-s` | braindecode | mvpformer | - | - | Supported | - | - | encode | SWEC-pretrained, 32 ch, 512 Hz, 20 s |
-| 17 | `mvpformer-s-fnusa` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-S FNUSE variant; same contract |
-| 18 | `mvpformer-s-mayo` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-S MAYO variant; same contract |
-| 19 | `mvpformer-s-swec` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-S SWEC variant; 32 ch, 512 Hz, 20 s |
-| 20 | `samba-100s` | braindecode | samba | Supported | - | - | - | - | encode | SAMBA-100s, 94-ch montage, 128 Hz, 100 s |
-| 21 | `samba-2s` | braindecode | samba | Supported | - | - | - | - | encode | SAMBA-2s, 94-ch montage, 128 Hz, 2 s |
-| 22 | `signal-jepa` | braindecode | signaljepa | Supported | - | - | - | - | encode | 62-ch pretrain-aligned montage, 128 Hz, 2 s |
-| 23 | `signal-jepa-without-chans` | braindecode | signaljepa | Supported | - | - | - | - | encode | channel-agnostic, fixed 19-ch montage, 128 Hz, 2 s |
-| 24 | `signaljepa-contextual` | braindecode | signaljepa | Supported | - | - | - | - | encode | Signal-JEPA Contextual; fixed 19-ch, 128 Hz, 2 s |
-| 25 | `signaljepa-postlocal` | braindecode | signaljepa | Supported | - | - | - | - | encode | Signal-JEPA PostLocal; any channels, 128 Hz, 2 s |
-| 26 | `signaljepa-prelocal` | braindecode | signaljepa | Supported | - | - | - | - | encode | Signal-JEPA PreLocal variant |
-| 27 | `signaljepa-pretrained` | braindecode | signaljepa | Supported | - | - | - | - | encode | 19-ch montage, 128 Hz, 2 s |
-| 28 | `steegformer-base` | braindecode | steegformer | Supported | - | - | - | - | encode | 85M variant |
-| 29 | `steegformer-large` | braindecode | steegformer | Supported | - | - | - | - | encode | 302M variant |
-| 30 | `steegformer-largev2` | braindecode | steegformer | Supported | - | - | - | - | encode | 302M, 256-slot vocab |
-| 31 | `steegformer-small` | braindecode | steegformer | Supported | - | - | - | - | encode | MAE transformer; any channels, 128 Hz, ~7.8 s |
-| 32 | `bbl` | braindecode | - | - | Supported | - | - | - | encode | BBL MEG backbone, 306-ch Elekta FIF order, 250 Hz, 0.5 s |
-| 33 | `bendr` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 20ch @250 Hz, 4 s windows |
-| 34 | `brainbert` | braindecode | - | - | - | Supported | - | - | encode | braindecode port; 2048 Hz, 1 s windows, any channel count |
-| 35 | `braintokenizer` | braindecode | - | Supported | - | - | - | - | encode | BrainOmni stage-1 VQ tokenizer, 19 ch, 256 Hz, 2 s |
-| 36 | `brant` | braindecode | - | - | - | Supported | - | - | encode | braindecode port; 16ch @250 Hz, 90 s windows, ~508M params |
-| 37 | `cbramod` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 30 s windows |
-| 38 | `codebrain` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 30 s windows |
-| 39 | `duin` | braindecode | - | - | - | Supported | - | - | encode | sEEG speech, 10 ch, 1000 Hz, 3 s |
-| 40 | `eegpt` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 62-ch fixed montage, 256 Hz, 4 s windows |
-| 41 | `epint` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; channel-independent, 256 Hz, 12 s windows |
-| 42 | `jungmae` | braindecode | - | - | - | - | - | Supported | encode | fNIRS MAE; 40 ch (20 HbO/HbR pairs), 5 Hz, 12 s |
-| 43 | `labram` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 200 Hz, channel-name matching, 1 s patches |
-| 44 | `mapa` | braindecode | - | - | - | Supported | - | - | encode | Brain Treebank, 4 ch, 2048 Hz, 1 s |
-| 45 | `megxl` | braindecode | - | - | Supported | - | - | - | encode | 306-ch Neuromag, 50 Hz, 150 s |
-| 46 | `mirepnet` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 45-ch montage, 250 Hz, 4 s, 8-30 Hz band-pass |
-| 47 | `mtrenirs` | braindecode | - | - | - | - | - | Supported | encode | MtReNIRS; any HbO/HbR pairs, 10 Hz, 10 s, coords+chromophore from locs |
-| 48 | `neurorvq` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 4 s windows; CC BY-NC weights |
-| 49 | `pratibha2` | braindecode | - | Supported | - | - | - | - | encode | 19-ch montage, 200 Hz, 5 s |
-| 50 | `sleepfm` | braindecode | - | Supported | - | - | - | - | encode | PSG foundation model (EEG path); 128 Hz, 30 s |
-| 51 | `sleepfmstager` | braindecode | - | Supported | - | - | - | - | encode | SleepFM + staging head, 4 ch, 30 s |
-| 52 | `zuna` | braindecode | - | Supported | - | - | - | - | encode | ZUNA1.1; fixed 19-ch, 256 Hz, 1.5 s |
-| 53 | `brainof` | brainof | - | Supported | Supported | - | Supported | - | encode | Brain-OF (NeurIPS 2026); any channel count, 256-d embeddings; needs `brainof` extra; only EEG verified — meg/fmri untested |
-| 54 | `brainof-large` | brainof | - | Supported | - | - | - | - | encode | Brain-OF Large 331M; any channel count -> 512-d — needs `brainof` extra |
-| 55 | `eeg-vjepa-vit-b` | eegvjepa | - | Supported | - | - | - | - | encode | EEG-VJEPA ViT-Base; 19-ch 10-20, 1-40 Hz, 5-s frames x16 @100 Hz — needs `eeg-vjepa` extra |
-| 56 | `eeg-vjepa-vit-m` | eegvjepa | - | Supported | - | - | - | - | encode | EEG-VJEPA ViT-Medium; 19-ch 10-20, 1-40 Hz, 5-s frames x32 @100 Hz — needs `eeg-vjepa` extra |
-| 57 | `universal-brain-base` | facebook | - | Supported | Supported | Supported | Supported | Supported | encode | Meta encoder; needs `universal-brain` extra; only EEG inference verified — meg/ieeg/fnirs/fmri declared but untested |
-| 58 | `universal-brain-small` | facebook | - | Supported | Supported | Supported | Supported | Supported | encode | Universal Brain Small; same upstream pipeline as base |
-| 59 | `universal-brain-tiny` | facebook | - | Supported | Supported | Supported | Supported | Supported | encode | Universal Brain Tiny; same upstream pipeline as base |
-| 60 | `universal-brain-xtiny` | facebook | - | Supported | Supported | Supported | Supported | Supported | encode | Universal Brain XTiny; same upstream pipeline as base |
-| 61 | `fbert-1m` | fbert | - | Supported | - | - | - | - | encode | F-BERT-1M; 450-ROI fMRI series -> 128-d embedding (clean-room reimpl) — needs `fbert` extra |
-| 62 | `fbert-8m` | fbert | - | Supported | - | - | - | - | encode | F-BERT-8M; 450-ROI fMRI series -> 384-d embedding (clean-room reimpl) — needs `fbert` extra |
-| 63 | `luna` | luna | - | Supported | - | - | - | - | encode | topology-agnostic latent queries, linear in channels; 256 Hz; CC BY-ND weights |
-| 64 | `luna-huge` | luna | - | Supported | - | - | - | - | encode | LUNA-Huge ~311M; topology-agnostic EEG -> fixed latent — needs `braindecode` extra |
-| 65 | `luna-large` | luna | - | Supported | - | - | - | - | encode | LUNA-Large ~43M; topology-agnostic EEG -> fixed latent — needs `braindecode` extra |
-| 66 | `neuralace-codec` | neuralace-eeg | - | Supported | - | - | - | - | encode | Neuralace SEANet+RVQ codec; 41-site EEG -> codes + 256-d latent @30 fps — needs `neuralace-eeg` extra |
-| 67 | `neuralace-eeg` | neuralace-eeg | - | Supported | - | - | - | - | encode | Neuralace EEG Encoder; any montage -> 41 sites, upstream extractor to 120 Hz — needs `neuralace-eeg` extra |
-| 68 | `neuralace-eeg-raw` | neuralace-eeg | - | Supported | - | - | - | - | encode | Neuralace encoder raw-patch variant; any montage -> 41 sites -> 768-d @30 fps — needs `neuralace-eeg` extra |
-| 69 | `neurolm-b` | neurolm | - | Supported | - | - | - | - | encode | NeuroLM-B neural tokenizer; 1-s channel segments @200 Hz -> 768-d tokens — needs `neurolm` extra |
-| 70 | `neurolm-l` | neurolm | - | Supported | - | - | - | - | encode | NeuroLM-L neural tokenizer (same 768-d tokenizer) — needs `neurolm` extra |
-| 71 | `neurolm-xl` | neurolm | - | Supported | - | - | - | - | encode | NeuroLM-XL neural tokenizer (1.7B LM checkpoint) — needs `neurolm` extra |
-| 72 | `brain-jepa` | - | - | - | - | - | Supported | - | encode | Brain-JEPA ViT-B; 450-ROI fMRI `.npy` -> 768-d + 4500 tokens |
-| 73 | `braindit` | - | - | - | - | - | Supported | - | encode | BrainDiT Stage-3 feature extraction; 424-ROI AA424 `.npy`, 40-TR clips |
-| 74 | `braingfm` | - | - | - | - | - | Supported | - | encode | BrainGFM (ICLR 2026); Schaefer-100 FC `(100, 100)` `.npy` — caller supplies connectivity; needs `braingfm` extra |
-| 75 | `brainlm` | - | - | - | - | - | Supported | - | encode | ViT-MAE on A424 parcels as `(424, T)` `.npy` — no CIFTI/NIfTI ingestion yet; needs `brainlm` extra |
-| 76 | `brainpro` | - | - | Supported | - | - | - | - | encode | BrainPro V1; EEG channel-set weights |
-| 77 | `brainsemantoks` | - | - | - | - | - | Supported | - | encode | Brain-Semantoks; 457 ROIs (Schaefer-400 7n + Tian-3 + Buckner-7) `(457, T)` `.npy`, 100-TR crops, TR 2 s — needs `brainsemantoks` extra |
-| 78 | `cortexmae` | - | - | - | - | - | Supported | - | encode | CortexMAE parcel variant; Schaefer-400 `(400, T)` `.npy` — no CIFTI/NIfTI ingestion yet; needs `cortexmae` extra |
-| 79 | `eeg-x` | - | - | Supported | - | - | - | - | encode | EEG-X (Emotiv TUAB); EEG |
-| 80 | `fmri-lm` | - | - | - | - | - | Supported | - | encode | fMRI-LM stage-1 VQ tokenizer; 450 ROIs (Schaefer-400+Tian-S3) `(450, T)` `.npy`, 160-TR windows, TR 2 s — needs `fmri-lm` extra |
-| 81 | `meggpt` | - | - | Supported | - | - | - | - | encode | MEG-GPT; Glasser-52 source-space parcels @250 Hz, z-scored — needs `braindecode` extra |
-| 82 | `mendr` | - | - | Supported | - | - | - | - | encode | MENDR; any ch <=128 @200 Hz -> 192-d per 6-s epoch — needs `mendr` extra |
-| 83 | `neuro-gpt` | - | - | Supported | - | - | - | - | encode | Neuro-GPT Conformer encoder; 22-ch fixed montage, 2-s chunks @250 Hz — needs `neuro-gpt` extra |
-| 84 | `neurostorm` | - | - | - | - | - | Supported | - | encode | NeuroSTORM 4-D Swin+Mamba MAE encoder; (96,96,96,T) volume `.npy` |
-| 85 | `omnifmri` | - | - | - | - | - | Supported | - | encode | Omni-fMRI ViT-MAE encoder; (96,96,96,T) volume `.npy` |
-| 86 | `panluna` | - | - | Supported | - | - | - | - | encode | PanLUNA 5.4M; electrode positions from channel names @256 Hz -> 256-d latents — needs `panluna` extra |
-| 87 | `popt` | - | - | Supported | - | - | - | - | encode | PopT population model; BrainBERT per-electrode features -> CLS, iEEG only — needs `braindecode` extra |
-| 88 | `reve` | - | - | Supported | - | - | - | - | encode | 4-D electrode-position encoding, arbitrary montages; 200 Hz; REVE Responsible Use weights |
-| 89 | `spera-eeg` | - | - | Supported | - | - | - | - | encode | SPERA-Base EEG foundation model; any montage via channel-name coords, 200 Hz, 1-s patches — needs `spera-eeg` extra |
-| 90 | `spotr` | - | - | Supported | - | - | - | - | encode | SPOTR-Base; <=128 ch @200 Hz -> 512-d CLS — needs `spotr` extra |
-| **Total** | **90 models** | - | - | EEG 57 · MEG 9 · iEEG 21 · fMRI 17 · fNIRS 8 | - | - | - | - | encode | — |
+| 1 | `barista-coords` | braindecode | barista | - | - | Supported | - | - | encode | BaRISTA coords iEEG FM; any montage via MNE electrode positions, 2048 Hz, 3 s; USC non-commercial weights |
+| 2 | `biot-prest` | braindecode | biot | Supported | - | - | - | - | encode | BIOT variant; 16 ch, 200 Hz, 5 s windows |
+| 3 | `biot-shhs` | braindecode | biot | Supported | - | - | - | - | encode | BIOT variant; 18 ch, 200 Hz, 5 s windows |
+| 4 | `biot-six-datasets` | braindecode | biot | Supported | - | - | - | - | encode | braindecode port; 18ch @200 Hz, 5 s windows |
+| 5 | `brainomni-base` | braindecode | brainomni | Supported | - | - | - | - | encode | MIT; 256 Hz, 19-ch default montage; upstream publishes MEG too, but the v0.1 adapter implements EEG only |
+| 6 | `brainomni-tiny` | braindecode | brainomni | Supported | - | - | - | - | encode | BrainOmni compact variant; 256 Hz, 2 s, needs positions |
+| 7 | `corteg-small` | braindecode | corteg | - | - | Supported | - | - | encode | CORTEG-Small; 8 ch, 128 Hz, 1 s, positions from locs |
+| 8 | `corteg-stanford-pooled` | braindecode | corteg | - | - | Supported | - | - | encode | CORTEG Stanford pooled; same contract |
+| 9 | `diver-01s-tiny` | braindecode | diver1 | - | - | Supported | - | - | encode | DIVER-1 0.1s Tiny; any montage, 500 Hz, 1 s |
+| 10 | `diver-1s-small` | braindecode | diver1 | - | - | Supported | - | - | encode | DIVER-1 1s Small; any montage, 500 Hz, 2 s |
+| 11 | `eegdino-medium` | braindecode | eegdino | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 5 s windows, medium |
+| 12 | `eegdino-small` | braindecode | eegdino | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 5 s windows, small |
+| 13 | `geonirs-base` | braindecode | geonirs | - | - | - | - | Supported | encode | fNIRS foundation model; any HbO/HbR pairs, 5 Hz, 30 s |
+| 14 | `geonirs-large` | braindecode | geonirs | - | - | - | - | Supported | encode | GeoNIRS-Large; any HbO/HbR pairs, 5 Hz, 30 s, geometry from locs |
+| 15 | `mvpformer-m-pretrained` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-M (2048-d, 24 layers); same contract |
+| 16 | `mvpformer-m-swec` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-M SWEC variant; same contract |
+| 17 | `mvpformer-s` | braindecode | mvpformer | - | - | Supported | - | - | encode | SWEC-pretrained, 32 ch, 512 Hz, 20 s |
+| 18 | `mvpformer-s-fnusa` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-S FNUSE variant; same contract |
+| 19 | `mvpformer-s-mayo` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-S MAYO variant; same contract |
+| 20 | `mvpformer-s-swec` | braindecode | mvpformer | - | - | - | - | - | encode | MVPFormer-S SWEC variant; 32 ch, 512 Hz, 20 s |
+| 21 | `samba-100s` | braindecode | samba | Supported | - | - | - | - | encode | SAMBA-100s, 94-ch montage, 128 Hz, 100 s |
+| 22 | `samba-2s` | braindecode | samba | Supported | - | - | - | - | encode | SAMBA-2s, 94-ch montage, 128 Hz, 2 s |
+| 23 | `signal-jepa` | braindecode | signaljepa | Supported | - | - | - | - | encode | 62-ch pretrain-aligned montage, 128 Hz, 2 s |
+| 24 | `signal-jepa-without-chans` | braindecode | signaljepa | Supported | - | - | - | - | encode | channel-agnostic, fixed 19-ch montage, 128 Hz, 2 s |
+| 25 | `signaljepa-contextual` | braindecode | signaljepa | Supported | - | - | - | - | encode | Signal-JEPA Contextual; fixed 19-ch, 128 Hz, 2 s |
+| 26 | `signaljepa-postlocal` | braindecode | signaljepa | Supported | - | - | - | - | encode | Signal-JEPA PostLocal; any channels, 128 Hz, 2 s |
+| 27 | `signaljepa-prelocal` | braindecode | signaljepa | Supported | - | - | - | - | encode | Signal-JEPA PreLocal variant |
+| 28 | `signaljepa-pretrained` | braindecode | signaljepa | Supported | - | - | - | - | encode | 19-ch montage, 128 Hz, 2 s |
+| 29 | `steegformer-base` | braindecode | steegformer | Supported | - | - | - | - | encode | 85M variant |
+| 30 | `steegformer-large` | braindecode | steegformer | Supported | - | - | - | - | encode | 302M variant |
+| 31 | `steegformer-largev2` | braindecode | steegformer | Supported | - | - | - | - | encode | 302M, 256-slot vocab |
+| 32 | `steegformer-small` | braindecode | steegformer | Supported | - | - | - | - | encode | MAE transformer; any channels, 128 Hz, ~7.8 s |
+| 33 | `bbl` | braindecode | - | - | Supported | - | - | - | encode | BBL MEG backbone, 306-ch Elekta FIF order, 250 Hz, 0.5 s |
+| 34 | `bendr` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 20ch @250 Hz, 4 s windows |
+| 35 | `brainbert` | braindecode | - | - | - | Supported | - | - | encode | braindecode port; 2048 Hz, 1 s windows, any channel count |
+| 36 | `braintokenizer` | braindecode | - | Supported | - | - | - | - | encode | BrainOmni stage-1 VQ tokenizer, 19 ch, 256 Hz, 2 s |
+| 37 | `brant` | braindecode | - | - | - | Supported | - | - | encode | braindecode port; 16ch @250 Hz, 90 s windows, ~508M params |
+| 38 | `cbramod` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 30 s windows |
+| 39 | `codebrain` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 30 s windows |
+| 40 | `duin` | braindecode | - | - | - | Supported | - | - | encode | sEEG speech, 10 ch, 1000 Hz, 3 s |
+| 41 | `eegpt` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 62-ch fixed montage, 256 Hz, 4 s windows |
+| 42 | `epint` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; channel-independent, 256 Hz, 12 s windows |
+| 43 | `jungmae` | braindecode | - | - | - | - | - | Supported | encode | fNIRS MAE; 40 ch (20 HbO/HbR pairs), 5 Hz, 12 s |
+| 44 | `labram` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 200 Hz, channel-name matching, 1 s patches |
+| 45 | `labram-braindecode` | braindecode | labram | Supported | - | - | - | - | encode | LaBraM braindecode-converted weights; 200 Hz, channel-name matching, 1 s patches |
+| 46 | `mapa` | braindecode | - | - | - | Supported | - | - | encode | Brain Treebank, 4 ch, 2048 Hz, 1 s |
+| 47 | `megxl` | braindecode | - | - | Supported | - | - | - | encode | 306-ch Neuromag, 50 Hz, 150 s |
+| 48 | `mirepnet` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 45-ch montage, 250 Hz, 4 s, 8-30 Hz band-pass |
+| 49 | `mtrenirs` | braindecode | - | - | - | - | - | Supported | encode | MtReNIRS; any HbO/HbR pairs, 10 Hz, 10 s, coords+chromophore from locs |
+| 50 | `neurorvq` | braindecode | - | Supported | - | - | - | - | encode | braindecode port; 19ch @200 Hz, 4 s windows; CC BY-NC weights |
+| 51 | `pratibha2` | braindecode | - | Supported | - | - | - | - | encode | 19-ch montage, 200 Hz, 5 s |
+| 52 | `sleepfm` | braindecode | - | Supported | - | - | - | - | encode | PSG foundation model (EEG path); 128 Hz, 30 s |
+| 53 | `sleepfmstager` | braindecode | - | Supported | - | - | - | - | encode | SleepFM + staging head, 4 ch, 30 s |
+| 54 | `zuna` | braindecode | - | Supported | - | - | - | - | encode | ZUNA1.1; fixed 19-ch, 256 Hz, 1.5 s |
+| 55 | `brainof` | brainof | - | Supported | Supported | - | Supported | - | encode | Brain-OF (NeurIPS 2026); any channel count, 256-d embeddings; needs `brainof` extra; only EEG verified — meg/fmri untested |
+| 56 | `brainof-large` | brainof | - | Supported | - | - | - | - | encode | Brain-OF Large 331M; any channel count -> 512-d — needs `brainof` extra |
+| 57 | `eeg-vjepa-vit-b` | eegvjepa | - | Supported | - | - | - | - | encode | EEG-VJEPA ViT-Base; 19-ch 10-20, 1-40 Hz, 5-s frames x16 @100 Hz — needs `eeg-vjepa` extra |
+| 58 | `eeg-vjepa-vit-m` | eegvjepa | - | Supported | - | - | - | - | encode | EEG-VJEPA ViT-Medium; 19-ch 10-20, 1-40 Hz, 5-s frames x32 @100 Hz — needs `eeg-vjepa` extra |
+| 59 | `universal-brain-base` | facebook | - | Supported | Supported | Supported | Supported | Supported | encode | Meta encoder; needs `universal-brain` extra; only EEG inference verified — meg/ieeg/fnirs/fmri declared but untested |
+| 60 | `universal-brain-small` | facebook | - | Supported | Supported | Supported | Supported | Supported | encode | Universal Brain Small; same upstream pipeline as base |
+| 61 | `universal-brain-tiny` | facebook | - | Supported | Supported | Supported | Supported | Supported | encode | Universal Brain Tiny; same upstream pipeline as base |
+| 62 | `universal-brain-xtiny` | facebook | - | Supported | Supported | Supported | Supported | Supported | encode | Universal Brain XTiny; same upstream pipeline as base |
+| 63 | `fbert-1m` | fbert | - | Supported | - | - | - | - | encode | F-BERT-1M; 450-ROI fMRI series -> 128-d embedding (clean-room reimpl) — needs `fbert` extra |
+| 64 | `fbert-8m` | fbert | - | Supported | - | - | - | - | encode | F-BERT-8M; 450-ROI fMRI series -> 384-d embedding (clean-room reimpl) — needs `fbert` extra |
+| 65 | `luna` | luna | - | Supported | - | - | - | - | encode | topology-agnostic latent queries, linear in channels; 256 Hz; CC BY-ND weights |
+| 66 | `luna-huge` | luna | - | Supported | - | - | - | - | encode | LUNA-Huge ~311M; topology-agnostic EEG -> fixed latent — needs `braindecode` extra |
+| 67 | `luna-large` | luna | - | Supported | - | - | - | - | encode | LUNA-Large ~43M; topology-agnostic EEG -> fixed latent — needs `braindecode` extra |
+| 68 | `neuralace-codec` | neuralace-eeg | - | Supported | - | - | - | - | encode | Neuralace SEANet+RVQ codec; 41-site EEG -> codes + 256-d latent @30 fps — needs `neuralace-eeg` extra |
+| 69 | `neuralace-eeg` | neuralace-eeg | - | Supported | - | - | - | - | encode | Neuralace EEG Encoder; any montage -> 41 sites, upstream extractor to 120 Hz — needs `neuralace-eeg` extra |
+| 70 | `neuralace-eeg-raw` | neuralace-eeg | - | Supported | - | - | - | - | encode | Neuralace encoder raw-patch variant; any montage -> 41 sites -> 768-d @30 fps — needs `neuralace-eeg` extra |
+| 71 | `neurolm-b` | neurolm | - | Supported | - | - | - | - | encode | NeuroLM-B neural tokenizer; 1-s channel segments @200 Hz -> 768-d tokens — needs `neurolm` extra |
+| 72 | `neurolm-l` | neurolm | - | Supported | - | - | - | - | encode | NeuroLM-L neural tokenizer (same 768-d tokenizer) — needs `neurolm` extra |
+| 73 | `neurolm-xl` | neurolm | - | Supported | - | - | - | - | encode | NeuroLM-XL neural tokenizer (1.7B LM checkpoint) — needs `neurolm` extra |
+| 74 | `brain-jepa` | - | - | - | - | - | Supported | - | encode | Brain-JEPA ViT-B; 450-ROI fMRI `.npy` -> 768-d + 4500 tokens |
+| 75 | `braindit` | - | - | - | - | - | Supported | - | encode | BrainDiT Stage-3 feature extraction; 424-ROI AA424 `.npy`, 40-TR clips |
+| 76 | `braingfm` | - | - | - | - | - | Supported | - | encode | BrainGFM (ICLR 2026); Schaefer-100 FC `(100, 100)` `.npy` — caller supplies connectivity; needs `braingfm` extra |
+| 77 | `brainlm` | - | - | - | - | - | Supported | - | encode | ViT-MAE on A424 parcels as `(424, T)` `.npy` — no CIFTI/NIfTI ingestion yet; needs `brainlm` extra |
+| 78 | `brainpro` | - | - | Supported | - | - | - | - | encode | BrainPro V1; EEG channel-set weights |
+| 79 | `brainsemantoks` | - | - | - | - | - | Supported | - | encode | Brain-Semantoks; 457 ROIs (Schaefer-400 7n + Tian-3 + Buckner-7) `(457, T)` `.npy`, 100-TR crops, TR 2 s — needs `brainsemantoks` extra |
+| 80 | `cortexmae` | - | - | - | - | - | Supported | - | encode | CortexMAE parcel variant; Schaefer-400 `(400, T)` `.npy` — no CIFTI/NIfTI ingestion yet; needs `cortexmae` extra |
+| 81 | `cortexmae-a424` | - | - | - | - | - | Supported | - | encode | CortexMAE A424 variant; 424-ROI parcellated `(424, T)` `.npy` — needs `cortexmae` extra |
+| 82 | `cortexmae-schaefer1000` | - | - | - | - | - | Supported | - | encode | CortexMAE Schaefer-1000 variant; `(1000, T)` `.npy` — needs `cortexmae` extra |
+| 83 | `cortexmae-schaefer400-seed2` | - | - | - | - | - | Supported | - | encode | CortexMAE Schaefer-400 seed-5402 run; `(400, T)` `.npy` — needs `cortexmae` extra |
+| 84 | `eeg-x` | - | - | Supported | - | - | - | - | encode | EEG-X (Emotiv TUAB); EEG |
+| 85 | `eeg-x-dreamer` | - | - | Supported | - | - | - | - | encode | EEG-X DREAMER task variant; 14-site EPOC montage |
+| 86 | `eeg-x-stew` | - | - | Supported | - | - | - | - | encode | EEG-X STEW affective-state variant; 14-site EPOC montage |
+| 87 | `eeg-x-tuev` | - | - | Supported | - | - | - | - | encode | EEG-X TUEV (TUH EEG events) variant; 19-site TUH montage |
+| 88 | `fmri-lm` | - | - | - | - | - | Supported | - | encode | fMRI-LM stage-1 VQ tokenizer; 450 ROIs (Schaefer-400+Tian-S3) `(450, T)` `.npy`, 160-TR windows, TR 2 s — needs `fmri-lm` extra |
+| 89 | `meggpt` | - | - | Supported | - | - | - | - | encode | MEG-GPT; Glasser-52 source-space parcels @250 Hz, z-scored — needs `braindecode` extra |
+| 90 | `mendr` | - | - | Supported | - | - | - | - | encode | MENDR; any ch <=128 @200 Hz -> 192-d per 6-s epoch — needs `mendr` extra |
+| 91 | `neuro-gpt` | - | - | Supported | - | - | - | - | encode | Neuro-GPT Conformer encoder; 22-ch fixed montage, 2-s chunks @250 Hz — needs `neuro-gpt` extra |
+| 92 | `neurostorm` | - | - | - | - | - | Supported | - | encode | NeuroSTORM 4-D Swin+Mamba MAE encoder; (96,96,96,T) volume `.npy` |
+| 93 | `omnifmri` | - | - | - | - | - | Supported | - | encode | Omni-fMRI ViT-MAE encoder; (96,96,96,T) volume `.npy` |
+| 94 | `panluna` | - | - | Supported | - | - | - | - | encode | PanLUNA 5.4M; electrode positions from channel names @256 Hz -> 256-d latents — needs `panluna` extra |
+| 95 | `popt` | - | - | Supported | - | - | - | - | encode | PopT population model; BrainBERT per-electrode features -> CLS, iEEG only — needs `braindecode` extra |
+| 96 | `reve` | - | - | Supported | - | - | - | - | encode | 4-D electrode-position encoding, arbitrary montages; 200 Hz; REVE Responsible Use weights |
+| 97 | `reve-large` | - | - | Supported | - | - | - | - | encode | REVE Large (depth 22, embed 1216); arbitrary montages, 200 Hz |
+| 98 | `reve-small` | - | - | Supported | - | - | - | - | encode | REVE Small (depth 4, embed 512); arbitrary montages, 200 Hz |
+| 99 | `spera-eeg` | - | - | Supported | - | - | - | - | encode | SPERA-Base EEG foundation model; any montage via channel-name coords, 200 Hz, 1-s patches — needs `spera-eeg` extra |
+| 100 | `spotr` | - | - | Supported | - | - | - | - | encode | SPOTR-Base; <=128 ch @200 Hz -> 512-d CLS — needs `spotr` extra |
+| **Total** | **100 models** | - | - | EEG 63 · MEG 9 · iEEG 22 · fMRI 20 · fNIRS 8 | - | - | - | - | encode | — |
 
-All braindecode models need the `braindecode` extra. EEG models accept `--channels name1,name2,...` when the recording's channel count differs from the checkpoint's. `reve` and `luna` additionally need an MNE file — they read electrode positions from the header (`.npy` input is rejected).
+All braindecode models need the `braindecode` extra. EEG models accept `--channels name1,name2,...` when the recording's channel count differs from the checkpoint's. `reve`, `reve-small`, `reve-large`, `luna` and `barista-coords` additionally need an MNE file — they read electrode positions from the header (`.npy` input is rejected).
 
 `obrian show <model>` prints each manifest's `verification` block — the per-modality status vocabulary is `implemented` / `tested` / `inference_verified` / `hardware_verified`.
 
@@ -523,7 +533,7 @@ See `AGENTS.md` (repo root and `packages/libs/obrian/`) for architecture, conven
 
 ## Status
 
-90 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
+100 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
 
 ## License
 

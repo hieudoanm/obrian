@@ -1,0 +1,77 @@
+id: reve-small
+name: REVE Small
+description: >-
+  REVE Small (El Ouahidi et al. 2025, arXiv:2510.21585): compact variant of the
+  REVE EEG foundation model — transformer encoder with 4-D positional encoding
+  over electrode (x, y, z) + time, pretrained on 60,000+ hours from 92 datasets
+  / 25,000 subjects. Arbitrary montages and lengths; EEG only, 200 Hz. depth=4,
+  embed_dim=512.
+version: small
+provider: brain-bzh
+
+source:
+  repository: https://brain.bzh/reve/
+  model_hub: https://huggingface.co/brain-bzh/reve-small
+
+architecture:
+  framework: pytorch
+  params: null
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.reve.adapter
+  class: ReveAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: brain-bzh/reve-small
+    revision: 3565bdcba3e6d3021f5da0f846b4ad1a227ff06f
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: see-upstream-repo
+  weights: REVE-Responsible-Use-License-v1.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    requirement: electrode_positions_required
+  window:
+    duration_seconds: 60
+preprocessing:
+  normalization: per_channel_zscore_clip15sigma
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

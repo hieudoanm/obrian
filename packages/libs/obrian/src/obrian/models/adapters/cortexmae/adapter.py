@@ -49,6 +49,13 @@ _MIN_TIMEPOINTS = 16  # conservative floor; exact window comes from ckpt args
 
 
 class CortexMAEAdapter(BaseModelAdapter):
+    # Parcellation + checkpoint label are class attributes so atlas variants
+    # (Schaefer-1000, A424) can subclass with their own constants.
+    _n_rois = _N_ROIS
+    _ckpt_name = _CKPT_NAME
+    _min_timepoints = _MIN_TIMEPOINTS
+    _atlas = "Schaefer-400"
+
     def __init__(self, model_dir: Path | None = None) -> None:
         self._model_dir = model_dir
         self._model = None
@@ -69,7 +76,7 @@ class CortexMAEAdapter(BaseModelAdapter):
         if local is not None:
             self._model = CortexMAE.from_checkpoint(str(local), device=device)
         else:
-            self._model = CortexMAE.from_pretrained(_CKPT_NAME, device=device)
+            self._model = CortexMAE.from_pretrained(self._ckpt_name, device=device)
         self._nisc = nisc
 
     def unload(self) -> None:
@@ -83,13 +90,13 @@ class CortexMAEAdapter(BaseModelAdapter):
         if modality != "fmri":
             raise ValidationError(f"'cortexmae' supports fmri only, got '{modality}'.")
         arr = self._as_array(data)
-        if arr.ndim != 2 or arr.shape[0] != _N_ROIS:
+        if arr.ndim != 2 or arr.shape[0] != self._n_rois:
             raise ValidationError(
-                f"CortexMAE expects a ({_N_ROIS}, n_timepoints) array of "
-                f"Schaefer-400-parcellated BOLD timeseries, got shape {arr.shape}."
+                f"CortexMAE expects a ({self._n_rois}, n_timepoints) array of "
+                f"{self._atlas}-parcellated BOLD timeseries, got shape {arr.shape}."
             )
-        if arr.shape[1] < _MIN_TIMEPOINTS:
-            raise ValidationError(f"Need >= {_MIN_TIMEPOINTS} timepoints, got {arr.shape[1]}.")
+        if arr.shape[1] < self._min_timepoints:
+            raise ValidationError(f"Need >= {self._min_timepoints} timepoints, got {arr.shape[1]}.")
 
     # -- inference ------------------------------------------------------------
 
@@ -116,14 +123,14 @@ class CortexMAEAdapter(BaseModelAdapter):
             scaling=Scaling(method="zscore", scope="per_channel", params={}),
             normalization="per-parcel z-score (cortex_mae.nisc.scale)",
             channels=ChannelSelection(
-                names=[f"Schaefer-400 parcel {i}" for i in range(_N_ROIS)],
-                count=_N_ROIS,
+                names=[f"{self._atlas} parcel {i}" for i in range(self._n_rois)],
+                count=self._n_rois,
                 mode="all",
             ),
-            geometry="Schaefer-400 parcels (cortex_mae ParcelUnmask)",
+            geometry=f"{self._atlas} parcels (cortex_mae ParcelUnmask)",
             padding="none — parcel dim is the model's spatial axis",
             notes=[
-                "input must already be Schaefer-400-parcellated BOLD timeseries",
+                f"input must already be {self._atlas}-parcellated BOLD timeseries",
                 "temporal windowing/cropping follows the checkpoint config",
             ],
         ).to_dict()
@@ -154,8 +161,8 @@ class CortexMAEAdapter(BaseModelAdapter):
             "modalities": self.manifest.modalities,
             "capabilities": self.manifest.capabilities,
             "license": self.manifest.license.model_dump(),
-            "checkpoint": _CKPT_NAME,
-            "n_rois": _N_ROIS,
+            "checkpoint": self._ckpt_name,
+            "n_rois": self._n_rois,
             "upstream": "medarc/CortexMAE",
         }
 
