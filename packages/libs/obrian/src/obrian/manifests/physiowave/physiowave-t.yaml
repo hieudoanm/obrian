@@ -1,0 +1,89 @@
+id: physiowave-t
+name: PhysioWave-T
+description: >-
+  PhysioWave-T EEG C1 encoder (ForeverBlue/PhysioWave, arXiv:2611.08969):
+  multi-route masked wavelet-patch Transformer; this adapter uses the E19_256
+  route — channels mapped by name onto the 19-slot 10-20 montage, 256 Hz, 4 s
+  windows. Authors' preprocessing: V->uV, detrend, 60 Hz notch, 0.5 Hz
+  high-pass, polyphase resample, per-window z-score clipped ±20 sigma.
+version: pretrained
+provider: huggingface
+
+source:
+  model_hub: https://huggingface.co/ForeverBlue/EEG
+  paper: https://arxiv.org/abs/2611.08969
+  code: https://github.com/ForeverBlue816/PhysioWave
+
+architecture:
+  framework: pytorch
+  params: 25_414_211
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.physiowave_t.adapter
+  class: PhysioWaveTAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: ForeverBlue/EEG
+    filename: pretrain_eeg_c1_moe_best.pth
+    revision: 5b75241a6da4412abdb83b643f593aba5ba03937
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - mne
+    - numpy
+    - scipy
+    - PyWavelets
+    - 'huggingface_hub>=0.26'
+
+license:
+  code: MIT
+  weights: Apache-2.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 256
+  channels:
+    count: 19
+    requirement: fixed_channel_vocab
+    note: >-
+      Recording channels are mapped by name onto the 19-slot 10-20 montage;
+      unmapped channels are dropped and empty slots are zero-filled (masked).
+  window:
+    duration_seconds: 4
+preprocessing:
+  resampling: polyphase_to_256hz
+  scaling: per_window_zscore_clip20
+  note: >-
+    Notch frequency is dataset-dependent upstream (50 or 60 Hz); this adapter
+    applies 60 Hz with two harmonics, matching the TUH/TDBRAIN-dominated corpus
+    convention.
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

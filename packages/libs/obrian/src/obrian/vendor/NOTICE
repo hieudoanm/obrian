@@ -144,3 +144,49 @@ verbatim except intra-package imports rewritten to relative. Dataset
 code, augmentation and the classification head are not vendored — only
 the encoder + `extract_feat.py` CLS-token protocol is exercised.
 Weights: huggingface.co/OneMore1/Omni-fMRI (`checkpoint.pth`, ~1.9 GB).
+
+`obrian/vendor/manas1/modeling_manas1.py` is an unmodified copy of `model.py`
+from https://huggingface.co/MannasAI/pratibha-1-small-40M (Apache-2.0),
+which also serves the medium checkpoint.
+
+`obrian/vendor/mamba2_torch/` is an OBrian-authored pure-PyTorch reimplementation
+of the inference math of `mamba_ssm.modules.mamba2_simple.Mamba2Simple` (the
+non-fused `use_mem_eff_path=False` branch: causal depthwise conv1d, chunked
+SSD scan, gated RMSNorm) so Mamba2 models run on CPU/MPS. Parameter names and
+shapes match `mamba_ssm` 2.2.2 for checkpoint compatibility. Reference:
+mamba_ssm ops `*_ref` functions (BSD-3-Clause, Tri Dao / Albert Gu).
+
+`obrian/vendor/legend/LEGEND.py` is `LEGEND.py` from
+https://github.com/5GYYYYY/LEGEND (MIT) with the mamba_ssm import rewritten to
+`obrian.vendor.mamba2_torch`. Weights: huggingface.co/5gyyyyy/LEGEND
+(`LEGEND.pt`, MIT).
+
+`obrian/vendor/physiowave_c1/` is copied from
+https://github.com/ForeverBlue816/PhysioWave (MIT License) — the EEG C1
+multi-route pretrainer (`physiowave/eeg_c1/{model,downstream,routes,heads,
+objective}.py`, `physiowave/models/backbone.py`) plus its top-level modules
+(`channel_embedding.py`, `transformer_modules.py`, `head_modules.py`,
+`wavelet_modules.py`). Only absolute imports were rewritten to the
+`obrian.vendor.physiowave_c1` namespace; data loaders, training loops and
+other modalities are not vendored. Weights: huggingface.co/ForeverBlue/EEG
+(`pretrain_eeg_c1_moe_best.pth`, Apache-2.0).
+
+`obrian/vendor/eegmamba/model.py` is an OBrian-authored pure-PyTorch port of
+`models/eegmamba.py` + `modules/mixer_seq_simple.py` from
+https://github.com/wjq-learning/EEGMamba (MIT): the patch embedding and the
+12-block Mamba2 encoder are rebuilt on `obrian.vendor.mamba2_torch` because
+`mamba_ssm` requires CUDA/triton; the fused add+RMSNorm `Block` semantics and
+the per-layer sequence flip are reproduced eagerly. Weights:
+huggingface.co/weighting666/EEGMamba (`pretrained_EEGMamba.pth`, MIT).
+
+`obrian/vendor/singlem/model.py` is an unmodified copy of `SingLEM/model.py`
+from https://github.com/ttlabtuat/SingLEM (MIT). Weights:
+github.com/ttlabtuat/SingLEM `SingLEM/checkpoints/singlem_downstream_excluded.pt`
+(MIT, sha256 cb4c1b4f…).
+
+`obrian/vendor/mantis/model.py` is an OBrian-authored consolidation of
+`src/mantis/architecture/` (version1 `Mantis8M`/`TokenGeneratorUnit`/`ViTUnit`
+plus `tokgen_utils` and `transformer_v1_utils`) from
+https://github.com/vfeofanov/mantis (Apache-2.0); only the legacy `vit_unit`
+checkpoint layout used by `paris-noah/Mantis-8M` is kept. Weights:
+huggingface.co/paris-noah/Mantis-8M (`model.safetensors`, Apache-2.0).

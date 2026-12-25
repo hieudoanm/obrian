@@ -26,7 +26,7 @@ describe('Models', () => {
     // neurolm-xl (1.7B) is the largest declared model;
     // undeclared params sort last.
     expect(ids[0]).toBe('neurolm-xl');
-    expect(ids).toHaveLength(90);
+    expect(ids).toHaveLength(110);
     expect(screen.getAllByText(/M params/).length).toBeGreaterThan(0);
   });
 });

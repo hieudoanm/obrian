@@ -1,0 +1,78 @@
+id: axon
+name: AXON
+description: >-
+  AXON (axis-factorized EEG foundation model, Jain et al. 2026): fixed
+  19-channel 10-20 montage matched by name, 200 Hz, 10 s windows; temporal +
+  spatial attention paths with a per-token gate. The model z-scores each channel
+  within each window internally.
+version: pretrained
+provider: braindecode
+
+source:
+  model_hub: https://huggingface.co/MannasAI/pratibha-axon
+
+architecture:
+  framework: pytorch
+  params: 118_600_000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.axon.adapter
+  class: AxonAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: MannasAI/pratibha-axon
+    filename: model.safetensors
+    revision: 88d3fb40f14b6987b29dda14abcc8a774463f7cd
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: Apache-2.0
+  weights: Apache-2.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 19
+    requirement: fixed_channel_vocab
+  window:
+    duration_seconds: 10
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: none_model_internal_zscore
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

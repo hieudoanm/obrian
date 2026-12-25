@@ -1,0 +1,88 @@
+id: mantis-8m
+name: Mantis-8M
+description: >-
+  Mantis-8M (vfeofanov/mantis, Apache-2.0): general-domain time-series
+  foundation model — per-patch conv token generator with scalar-statistic
+  encoders feeding a 6-layer transformer with CLS pooling, pretrained on
+  multi-domain archives (UCR/UEA/SleepEEG incl. real EEG). Univariate: each EEG
+  channel is encoded as an independent 512-sample (~2 s) series at 250 Hz in
+  microvolts; per-window channel CLS embeddings are mean-pooled. Evaluated as a
+  frozen EEG encoder in the bci.report foundation-model benchmark.
+version: pretrained
+provider: paris-noah
+
+source:
+  repository: https://github.com/vfeofanov/mantis
+  model_hub: https://huggingface.co/paris-noah/Mantis-8M
+
+architecture:
+  framework: pytorch
+  params: 8_103_936
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.mantis.adapter
+  class: MantisAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: paris-noah/Mantis-8M
+    filename: model.safetensors
+    revision: bc7d5ab40c02133386a28e2c127f35c17c86901d
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - mne
+    - numpy
+    - scipy
+    - einops>=0.8
+    - safetensors>=0.4
+    - huggingface_hub>=0.26
+
+license:
+  code: Apache-2.0
+  weights: Apache-2.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 250
+  channels:
+    kind: eeg
+    count: any
+    montage: any (each channel encoded independently)
+  window:
+    duration_seconds: 2.048
+preprocessing:
+  resampling: fft_to_250hz
+  scaling: uv
+  filters:
+    - bandpass 0.5-75 Hz
+    - notch 50/60 Hz
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

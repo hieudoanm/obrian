@@ -1,0 +1,87 @@
+id: pratibha-1-medium
+name: MANAS-1 Medium (Pratibha-1 400M)
+description: >-
+  MANAS-1 medium EEG encoder (MannasAI, Apache-2.0): 32-layer transformer,
+  1024-d embeddings, 200 Hz, 200-sample patches with 0.1 s overlap. Any channel
+  count and any window >= 1 s; electrode positions in cm come from the
+  checkpoint's name table (MNE loc fallback). Adapter resamples to 200 Hz and
+  z-scores per channel per window (upstream recipe); output is the mean-pooled
+  [patches, channels, hidden] token grid.
+version: pretrained
+provider: MannasAI
+
+source:
+  model_hub: https://huggingface.co/MannasAI/pratibha-1-medium-400M
+
+architecture:
+  framework: pytorch
+  params: 403_818_496
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.manas1.adapter
+  class: Pratibha1MediumAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: MannasAI/pratibha-1-medium-400M
+    filename: model.safetensors
+    revision: 2fbbab322ac969d609312fd40d5a0ae8a3fd62b1
+  - name: config
+    source: huggingface
+    repository: MannasAI/pratibha-1-medium-400M
+    filename: config.json
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'safetensors>=0.4'
+    - 'transformers>=4.57'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: Apache-2.0
+  weights: Apache-2.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    kind: eeg
+    count: any
+    montage: any positioned montage (name table or MNE loc)
+  window:
+    duration_seconds: 10
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: per_channel_zscore_per_window
+  filters: []
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

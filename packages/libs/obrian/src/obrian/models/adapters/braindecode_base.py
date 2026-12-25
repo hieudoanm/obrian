@@ -44,6 +44,7 @@ class BraindecodeEegAdapter(BaseModelAdapter):
     channel_kind: str = "eeg"  # MNE pick kind: "eeg" or "ieeg"
     accept_any_channels: bool = False  # True -> n_chans not enforced
     channel_vocab: list[str] | None = None  # fixed montage; reordered by name
+    channel_aliases: dict[str, str] | None = None  # upper(name) -> vocab name
     bandpass_hz: tuple[float, float] | None = None  # optional (lo, hi) Hz filter
     highpass_hz: float | None = None  # optional low-cut Hz (no high edge)
     notches_hz: list[float] | None = None  # optional line-noise notch freqs
@@ -114,8 +115,13 @@ class BraindecodeEegAdapter(BaseModelAdapter):
                 data, kwargs, n_chans, kind=self.channel_kind, model_id=self.manifest.id
             )
         if self.channel_vocab is not None:
+            order_names = ch_names
+            if self.channel_aliases:
+                order_names = [
+                    self.channel_aliases.get(str(n).strip().upper(), n) for n in ch_names
+                ]
             arr, ch_names = sh.order_channels_to_vocab(
-                arr, ch_names, self.channel_vocab, self.manifest.id
+                arr, order_names, self.channel_vocab, self.manifest.id
             )
         applied_resample = sfreq != model.sfreq
         if applied_resample:
