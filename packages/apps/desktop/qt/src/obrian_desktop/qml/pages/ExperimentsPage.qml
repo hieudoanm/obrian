@@ -9,14 +9,14 @@ Item {
     Item {
         anchors.fill: parent
         visible: !experimentsCtl.detailVisible
-        ExperimentsBrowse {}
+        ExperimentsBrowse { anchors.fill: parent }
     }
 
     // -- detail view --------------------------------------------------------------
     Item {
         anchors.fill: parent
         visible: experimentsCtl.detailVisible
-        ResultDetail {}
+        ResultDetail { anchors.fill: parent }
     }
 
     // -- new experiment wizard -----------------------------------------------------

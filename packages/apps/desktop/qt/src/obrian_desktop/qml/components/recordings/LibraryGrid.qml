@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import ".."
 
 // Recording card grid + empty / no-match states.
-Item {
+ColumnLayout {
     id: gridRoot
     property real viewportWidth: 1280
 

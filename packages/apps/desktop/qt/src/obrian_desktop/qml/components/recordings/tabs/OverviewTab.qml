@@ -5,7 +5,7 @@ import "../.."
 // Overview tab — metadata grid + validation findings.
 Card {
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    implicitHeight: ovCol.implicitHeight + 32
 
     Flickable {
         anchors.fill: parent

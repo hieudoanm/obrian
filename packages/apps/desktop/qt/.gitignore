@@ -4,3 +4,6 @@ dist
 .ruff_cache
 __pycache__
 *.pyc
+
+# Generated offscreen capture artifacts
+e2e/screenshots/

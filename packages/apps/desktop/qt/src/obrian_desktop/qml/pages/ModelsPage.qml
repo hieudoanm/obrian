@@ -9,13 +9,13 @@ Item {
     Item {
         anchors.fill: parent
         visible: !modelsCtl.detailVisible
-        ModelsBrowse {}
+        ModelsBrowse { anchors.fill: parent }
     }
 
     // -- detail view --------------------------------------------------------------
     Item {
         anchors.fill: parent
         visible: modelsCtl.detailVisible
-        ModelDetail {}
+        ModelDetail { anchors.fill: parent }
     }
 }
