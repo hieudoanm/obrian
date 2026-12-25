@@ -56,10 +56,51 @@ def test_make_splits_within_and_cross():
     splits = make_splits(samples, _task())
     kinds = {s.name.split("-fold")[0] for s in splits}
     assert "within-subject" in kinds
+    assert "pooled-mixed" in kinds
     assert any(s.name.startswith("cross-subject") for s in splits)
-    # every index used exactly once per split
+    # pooled + cross splits cover every index exactly once
     for s in splits:
-        assert sorted(s.train.tolist() + s.test.tolist()) == list(range(len(samples)))
+        if s.name in ("within-subject", "pooled-mixed") or s.name.startswith("cross-subject"):
+            covered = sorted(s.train.tolist() + s.test.tolist())
+            if s.name == "pooled-mixed" or s.name.startswith("cross-subject"):
+                assert covered == list(range(len(samples)))
+
+
+def test_within_subject_splits_are_subject_pure():
+    """Each within-subject split must keep train and test on one subject —
+    no subject leakage, matching the MOABB/bci.report protocol."""
+    samples = _samples(n_per_class=12, n_classes=2, n_subjects=3)
+    splits = [s for s in make_splits(samples, _task()) if s.name == "within-subject"]
+    assert len(splits) == 3  # one per eligible subject
+    subjects = np.array([s.subject for s in samples])
+    for split in splits:
+        used = set(subjects[split.train].tolist()) | set(subjects[split.test].tolist())
+        assert len(used) == 1
+        tr_subj = subjects[split.train][0]
+        assert tr_subj == subjects[split.test][0]
+        assert not set(split.train.tolist()) & set(split.test.tolist())
+
+
+def test_embedding_array_pools_windowed_outputs():
+    """(1, windows, dim) adapter outputs must mean-pool over windows, not
+    concatenate them into a windows*dim vector."""
+    from obrian.benchmark.probe import _embedding_array
+
+    rng = np.random.default_rng(0)
+    windows, dim = 5, 8
+    w = rng.standard_normal((windows, dim)).astype(np.float32)
+    # leading singleton batch dim — the reported bug shape
+    out = _embedding_array({"embeddings": w[None, :, :]})
+    assert out.shape == (dim,)
+    assert np.allclose(out, w.mean(axis=0), atol=1e-6)
+    # plain (windows, dim)
+    assert np.allclose(_embedding_array(w), w.mean(axis=0), atol=1e-6)
+    # deeper window axes also pool to dim
+    w4 = rng.standard_normal((1, 2, 3, dim)).astype(np.float32)
+    assert _embedding_array(w4).shape == (dim,)
+    # 1-D and scalar outputs pass through
+    assert _embedding_array(np.zeros(4, dtype=np.float32)).shape == (4,)
+    assert _embedding_array(2.5).shape == (1,)
 
 
 def test_evaluate_embeddings_perfectly_separable():
