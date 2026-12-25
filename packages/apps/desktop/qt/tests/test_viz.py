@@ -350,3 +350,53 @@ def test_studio_non_signal_has_no_viewer(tmp_path, qapp):
     _pump(qapp, ctl)
     assert not ctl.viewerAvailable
     assert ctl.figures  # array figure still rendered
+
+
+# -- brain visualisations --------------------------------------------------------
+
+_EEG_NAMES = ["Fp1", "Fp2", "F3", "F4", "C3", "C4", "P3", "P4", "O1", "O2", "Fz", "Cz", "Pz", "Oz"]
+
+
+def _eeg_fif(tmp_path, montage=True):
+    import mne
+
+    sfreq, n = 100.0, 1000
+    rng = np.random.default_rng(0)
+    data = rng.standard_normal((len(_EEG_NAMES), n)).astype(np.float32)
+    info = mne.create_info(_EEG_NAMES, sfreq, "eeg")
+    if montage:
+        info.set_montage(mne.channels.make_standard_montage("colin27_1020"))
+    p = tmp_path / "eeg_raw.fif"
+    mne.io.RawArray(data, info, verbose="ERROR").save(p, verbose="ERROR")
+    return p
+
+
+def test_visualize_fif_topomap(tmp_path):
+    rep = visualize(_eeg_fif(tmp_path))
+    assert rep["ok"] and rep["kind"] == "signal"
+    titles = [f["title"] for f in rep["figures"]]
+    assert "Topomap" in titles
+    topo = rep["figures"][titles.index("Topomap")]
+    assert _png_ok(topo["png_b64"])
+
+
+def test_visualize_fif_no_positions_no_topomap(tmp_path):
+    rep = visualize(_eeg_fif(tmp_path, montage=False))
+    assert rep["ok"]
+    assert "Topomap" not in [f["title"] for f in rep["figures"]]
+
+
+def test_brain_figures_never_raise(tmp_path):
+    from obrian_desktop.core.viz import brain
+
+    assert brain.brain_figures(tmp_path / "nope.fif") == []
+    arr = tmp_path / "a.npy"
+    np.save(arr, np.zeros(10))
+    assert brain.brain_figures(arr) == []
+
+
+def test_cortical_skipped_without_template(tmp_path, monkeypatch):
+    from obrian_desktop.core.viz import brain
+
+    monkeypatch.setattr(brain, "fsaverage_dir", lambda: None)
+    assert brain._cortical_fig(_eeg_fif(tmp_path)) is None

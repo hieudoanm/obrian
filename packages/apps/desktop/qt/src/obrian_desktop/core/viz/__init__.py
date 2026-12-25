@@ -20,7 +20,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from obrian_desktop.core.viz import embeddings, figures
+from obrian_desktop.core.inspect.common import MNE_SUFFIXES
+from obrian_desktop.core.viz import brain, embeddings, figures
 from obrian_desktop.core.viz.util import fig_b64 as fig_b64
 from obrian_desktop.core.viz.util import mpl as mpl
 
@@ -61,7 +62,10 @@ def visualize(path: str | Path, sdk: Any = None) -> dict[str, Any]:
                 "count": arr["count"],
             }
         if p.suffix.lower() in _SIGNAL_SUFFIXES:
-            return {"ok": True, "kind": "signal", **figures.signal_figures(p)}
+            rep = {"ok": True, "kind": "signal", **figures.signal_figures(p)}
+            if p.suffix.lower() in MNE_SUFFIXES:
+                rep["figures"] += brain.brain_figures(p)
+            return rep
         return {"ok": False, "error": f"Nothing to visualise in '{p.suffix}' files."}
     except Exception as e:
         return {"ok": False, "error": f"{type(e).__name__}: {e}"}

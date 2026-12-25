@@ -6,10 +6,10 @@ Statuses: **Full** = verified end-to-end · **Limited** = works with documented 
 
 | Modality | Import | Inspect | Visualise | Preprocess | Export | Model inference |
 | --- | --- | --- | --- | --- | --- | --- |
-| EEG | Full (`.npy/.npz/.fif/.edf/.bdf/.vhdr/.snirf/.nir/.hdr`) | Full | Full (signal + topography) | Full (array ops; chunked filtering >256 MiB segments) | Full (`.npy`+sidecar, `.fif` for MNE-native, BIDS-EEG tree via Detail → BIDS) | Per adapter — e.g. EEG adapters verified per manifest `verification` flags |
-| MEG | Full (`.fif` CTF/Neuromag) | Limited — channel positions extracted from FIF/CTF headers; comp-matrix details not expanded | Limited — sensor layout available; field/topography views not MEG-specific | Limited — temporal ops OK; spatial ops absent; average reference refused | Limited (`.npy`+sidecar carries positions where source exposes them) | Per adapter (MEGXL/BBL/MEG-GPT declared; hardware-verified subset only) |
+| EEG | Full (`.npy/.npz/.fif/.edf/.bdf/.vhdr/.snirf/.nir/.hdr`) | Full | Full (signal + topography + cortical surface) | Full (array ops; chunked filtering >256 MiB segments) | Full (`.npy`+sidecar, `.fif` for MNE-native, BIDS-EEG tree via Detail → BIDS) | Per adapter — e.g. EEG adapters verified per manifest `verification` flags |
+| MEG | Full (`.fif` CTF/Neuromag) | Limited — channel positions extracted from FIF/CTF headers; comp-matrix details not expanded | Limited — sensor layout + MEG topomap (grad/mag); cortical surface is EEG-oriented | Limited — temporal ops OK; spatial ops absent; average reference refused | Limited (`.npy`+sidecar carries positions where source exposes them) | Per adapter (MEGXL/BBL/MEG-GPT declared; hardware-verified subset only) |
 | OPM-MEG | Experimental — loads only if the file parses as FIF/MNE; no OPM-specific geometry handling | Limited | Limited | Limited | Limited | No verified adapter path |
-| iEEG | Full (`.fif`/EDF SEEG/ECoG) | Full | Full | Full | Full (`.fif`/EDF MNE-native, BIDS-iEEG tree) | Per adapter (several iEEG-verified adapters exist) |
+| iEEG | Full (`.fif`/EDF SEEG/ECoG) | Full | Full (signal + seeg/ecog topomap where positioned) | Full | Full (`.fif`/EDF MNE-native, BIDS-iEEG tree) | Per adapter (several iEEG-verified adapters exist) |
 | fMRI | No — NIfTI volumes rejected by `BrainRecording` (explicit error); slice browsing works in Datasets | Limited (volume proxy metadata) | Limited (orthogonal slice planes + timepoints) | No | No | Parcellated `.npy` inputs only (per-model parcel count) |
 | fNIRS | Full (`.snirf` via MNE) | Full | Limited | Limited | Full (`.snirf` when probe geometry present, else `.npy`+sidecar) | Per adapter (SNIRF→MNE path) |
 
