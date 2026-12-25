@@ -3935,6 +3935,13 @@ cortexmae = [
     { name = "numpy" },
     { name = "torch" },
 ]
+denolem = [
+    { name = "mne" },
+    { name = "numpy" },
+    { name = "safetensors" },
+    { name = "scipy" },
+    { name = "torch" },
+]
 dev = [
     { name = "ipykernel" },
     { name = "mypy" },
@@ -4180,6 +4187,7 @@ requires-dist = [
     { name = "meteorjson", extras = ["orjson"], marker = "extra == 'universal-brain'", specifier = ">=3.13" },
     { name = "mne", marker = "extra == 'bids'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'braincodes'", specifier = ">=1.8" },
+    { name = "mne", marker = "extra == 'denolem'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'eeg-vjepa'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'eegmamba'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'hear'", specifier = ">=1.8" },
@@ -4213,6 +4221,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'brainsemantoks'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'brainsymphony'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'cortexmae'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'denolem'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'eeg-vjepa'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'eegmamba'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'fbert'", specifier = ">=1.26" },
@@ -4252,6 +4261,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
     { name = "safetensors", marker = "extra == 'braindecode'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'brainjepa'", specifier = ">=0.4" },
+    { name = "safetensors", marker = "extra == 'denolem'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'labram-at-scale'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'lingsante-pulse'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'manas1'", specifier = ">=0.4" },
@@ -4263,6 +4273,7 @@ requires-dist = [
     { name = "scikit-learn", marker = "extra == 'benchmark'", specifier = ">=1.4" },
     { name = "scipy", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'braincodes'", specifier = ">=1.11" },
+    { name = "scipy", marker = "extra == 'denolem'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'eeg-vjepa'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'eegmamba'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'fbert'", specifier = ">=1.11" },
@@ -4298,6 +4309,7 @@ requires-dist = [
     { name = "torch", marker = "extra == 'brainsemantoks'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'brainsymphony'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'cortexmae'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'denolem'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'eeg-vjepa'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'eegmamba'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'fbert'", specifier = ">=2.4" },
@@ -4333,7 +4345,7 @@ requires-dist = [
     { name = "universal-brain", marker = "extra == 'universal-brain'", specifier = ">=0.1.1" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.29" },
 ]
-provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
+provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "denolem", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest-cov", specifier = ">=7.1.0" }]

@@ -1764,6 +1764,39 @@ export const GENERATED_MODELS: ModelEntry[] = [
     upstream: 'https://github.com/weixinxu666/BrainGFM/tree/main/checkpoint',
   },
   {
+    id: 'brainlm-650m',
+    name: 'BrainLM 650M',
+    provider: 'vandijklab',
+    status: 'experimental',
+    description:
+      'Brain Language Model (van Dijk Lab, Yale; ICLR 2024): ViT-MAE pretrained on 6,700 h of parcellated fMRI (UK Biobank + HCP). fMRI only, A424 parcels, 200-TR windows. Weights: 650M-param checkpoint (hidden 1280, 32 layers, patch 14, 434x434 image).',
+    modalities: ['fmri'],
+    publishedModalities: ['fmri'],
+    verification: {
+      fmri: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'CC-BY-NC-ND-4.0',
+      weights: 'CC-BY-NC-ND-4.0',
+    },
+    params: 658337868,
+    tags: [
+      'fmri',
+      '200-TR windows',
+      '424ch',
+      'A424 parcels',
+      'parcellated',
+      'encode',
+    ],
+    specs: ['658.3M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/vandijklab/brainlm',
+  },
+  {
     id: 'brainlm',
     name: 'BrainLM',
     provider: 'vandijklab',
@@ -2094,6 +2127,32 @@ export const GENERATED_MODELS: ModelEntry[] = [
     tags: ['fmri', '400ch', 'Schaefer-400 parcels', 'parcellated', 'encode'],
     specs: ['cpu · mps · cuda'],
     upstream: 'https://huggingface.co/medarc/CortexMAE',
+  },
+  {
+    id: 'denolem',
+    name: 'DenoLEM',
+    provider: 'SavorCode',
+    status: 'experimental',
+    description:
+      'DenoLEM (SavorCode x NUDT 2025): a denoising large EEG model for heterogeneous montages — 101.3M-param 14-layer transformer pretrained on ~15,000 h of public scalp EEG to predict cleaned EEG from raw EEG, so inputs need no artifact removal (no ICA). Montage-agnostic: electrodes are pooled into 20 functional scalp regions by their standard_1005 3D positions (legacy T3/T4/T5/T6 aliases and reference-lead stripping supported), so any montage with resolvable 10-05 electrode names works with one set of weights. 2 s windows at an internal 160 Hz rate (inputs polyphase-resampled from any sfreq), output 768-d mean embedding plus 20x768 regional features per recording. Non-commercial: code PolyForm Noncommercial 1.0.0, weights CC BY-NC 4.0.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'PolyForm-Noncommercial-1.0.0',
+      weights: 'CC-BY-NC-4.0',
+    },
+    params: 101295360,
+    tags: ['eeg', '2s windows', 'encode'],
+    specs: ['101.3M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/Savorcode/DenoLEM',
   },
   {
     id: 'eeg-x-dreamer',

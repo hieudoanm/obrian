@@ -1,0 +1,72 @@
+id: denolem
+name: DenoLEM
+description:
+  'DenoLEM (SavorCode x NUDT 2025): a denoising large EEG model for
+  heterogeneous montages — 101.3M-param 14-layer transformer pretrained on
+  ~15,000 h of public scalp EEG to predict cleaned EEG from raw EEG, so inputs
+  need no artifact removal (no ICA). Montage-agnostic: electrodes are pooled
+  into 20 functional scalp regions by their standard_1005 3D positions (legacy
+  T3/T4/T5/T6 aliases and reference-lead stripping supported), so any montage
+  with resolvable 10-05 electrode names works with one set of weights. 2 s
+  windows at an internal 160 Hz rate (inputs polyphase-resampled from any
+  sfreq), output 768-d mean embedding plus 20x768 regional features per
+  recording. Non-commercial: code PolyForm Noncommercial 1.0.0, weights CC BY-NC
+  4.0.'
+version: pretrained
+provider: SavorCode
+source:
+  repository: https://github.com/savorcode/DenoLEM
+  model_hub: https://huggingface.co/Savorcode/DenoLEM
+architecture:
+  framework: pytorch
+  params: 101295360
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.denolem.adapter
+  class: DenoLEMAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: Savorcode/DenoLEM
+    revision: eabdc846dda3702e192430457bfd3527784e463f
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - mne
+    - numpy
+    - scipy
+    - safetensors>=0.4
+license:
+  code: PolyForm-Noncommercial-1.0.0
+  weights: CC-BY-NC-4.0
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  channels:
+    requirement: standard_10_05_names
+  window:
+    duration_seconds: 2
+preprocessing:
+  resampling: polyphase_to_200hz_then_160hz
+  scaling: volts_to_microvolts
+  normalization: per_window_mean_centering_div_recording_std_fp64
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

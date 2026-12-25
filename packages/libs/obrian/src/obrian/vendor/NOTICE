@@ -262,6 +262,17 @@ and github.com/klean2050/BioCodec-release `biocodec_ckpt.pt` (both MIT).
 import flattened. Weights: github.com/OrangeP0P/HEAR `weights/base/checkpoint.pth`
 and `weights/large/checkpoint-49.pth` (MIT).
 
-CBCR License 1.0 and CC BY-NC 4.0 are non-commercial licenses. The vendored
-LEAF and OmniEEG components and their corresponding weights are not covered by
-OBrian's top-level MIT license; use them only under their upstream terms.
+`obrian/vendor/denolem/` is the full `denolem` package from
+https://github.com/savorcode/DenoLEM (PolyForm Noncommercial 1.0.0 —
+non-commercial; upstream license text in `obrian/vendor/denolem/LICENSE`):
+`model.py`, `montage.py`, `preprocess.py`, `__init__.py`, with one OBrian
+patch in `preprocess.windows` — the float64 normalization math is pinned to
+CPU because MPS does not support float64 (numerics are identical: outputs
+are cast to float32 before use either way). Weights:
+huggingface.co/Savorcode/DenoLEM (`config.json` + `model.safetensors`,
+sha256-pinned by the upstream loader, CC BY-NC 4.0).
+
+CBCR License 1.0, CC BY-NC 4.0 and PolyForm Noncommercial 1.0.0 are
+non-commercial licenses. The vendored LEAF, OmniEEG and DenoLEM components and
+their corresponding weights are not covered by OBrian's top-level MIT license;
+use them only under their upstream terms.

@@ -14,8 +14,7 @@ Input contract (from the authors' tutorial, not invented):
 Output: CLS token per window (768-d for the 111M checkpoint).
 
 Limitations: no CIFTI/NIfTI/BIDS ingestion yet — users must supply the
-parcellated timeseries themselves (e.g. via their toolkit). The 650M
-checkpoint needs flash-attention and is not supported here.
+parcellated timeseries themselves (e.g. via their toolkit).
 """
 
 from __future__ import annotations
@@ -69,7 +68,8 @@ class BrainLMAdapter(BaseModelAdapter):
                 f"The 'brainlm' model requires transformers. {install_hint('brainlm')}"
             ) from e
         repo = self._checkpoint_ref()
-        config = ViTMAEConfig.from_pretrained(repo, subfolder=_SUBFOLDER)
+        subfolder = self._subfolder()
+        config = ViTMAEConfig.from_pretrained(repo, subfolder=subfolder)
         config.update(
             {
                 "mask_ratio": 0.75,
@@ -80,9 +80,7 @@ class BrainLMAdapter(BaseModelAdapter):
             }
         )
         config.train_mode = "auto_encode"  # required by random_masking (tutorial)
-        self._model = ViTMAEForPreTraining.from_pretrained(
-            repo, config=config, subfolder=_SUBFOLDER
-        )
+        self._model = ViTMAEForPreTraining.from_pretrained(repo, config=config, subfolder=subfolder)
         self._model.to(device).eval()
         self._torch = torch
         self._device = device
@@ -190,6 +188,14 @@ class BrainLMAdapter(BaseModelAdapter):
         if repo is None:
             raise ValidationError(f"Model '{self.manifest.id}' has no checkpoint artifact.")
         return repo
+
+    def _subfolder(self) -> str:
+        """Checkpoint subfolder inside the vandijklab/brainlm repo — the 111M
+        default or the 650M variant, selected by the manifest version."""
+        version = getattr(self.manifest, "version", "") or ""
+        if version.startswith("vitmae_"):
+            return version
+        return _SUBFOLDER
 
     @staticmethod
     def _as_array(data: BrainRecording) -> np.ndarray:

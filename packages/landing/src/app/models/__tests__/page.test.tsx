@@ -26,7 +26,7 @@ describe('Models', () => {
     // labram-at-scale-quark-giant (1.97B) is the largest declared model;
     // undeclared params sort last.
     expect(ids[0]).toBe('labram-at-scale-quark-giant');
-    expect(ids).toHaveLength(138);
+    expect(ids).toHaveLength(140);
     expect(screen.getAllByText(/M params/).length).toBeGreaterThan(0);
   });
 });

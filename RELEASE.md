@@ -38,7 +38,7 @@ Using `obrian` as a library inside a project instead? Add it as a dependency:
 uv add 'obrian[models,sdk]'
 ```
 
-## Supported models (138)
+## Supported models (140)
 
 | No. | Model | Family | Subfamily | EEG | MEG | iEEG | fMRI | fNIRS | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -180,7 +180,9 @@ uv add 'obrian[models,sdk]'
 | 136 | neuromamba-small | - | - | - | - | - | Supported | - | NeuroMamba-S (E128); 96^3x20-frame voxel clips, Mamba2 |
 | 137 | neuromamba-base | - | - | - | - | - | Supported | - | NeuroMamba-B (E192, paper main); 96^3x20-frame voxel clips |
 | 138 | neuromamba-medium | - | - | - | - | - | Supported | - | NeuroMamba-M (E256); 96^3x20-frame voxel clips |
-| **Total** | **138 models** | - | - | **95** | **9** | **22** | **26** | **8** | — |
+| 139 | brainlm-650m | - | - | - | - | - | Supported | - | BrainLM 650M (hidden 1280, 32 layers); A424 fMRI |
+| 140 | denolem | - | - | - | - | - | Supported | - | DenoLEM (101.3M); montage-agnostic EEG, non-commercial |
+| **Total** | **140 models** | - | - | **96** | **9** | **22** | **27** | **8** | — |
 
 Verification is per modality. `examples/models/single/` scripts run real inference on Apple Silicon MPS for one modality per model (`eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/duin/mapa, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs, `ieeg` for corteg-_/diver-_, `eeg` for signaljepa-contextual/postlocal/zuna/universal-brain-_). All 88 verified adapters have executed real-inference scripts on Apple Silicon MPS. Other modalities are implemented and covered by weight-free tests but are not inference-verified: Universal Brain EEG does not imply MEG/iEEG/fNIRS/fMRI; Brain-OF EEG does not imply MEG/fMRI. BrainOmni publishes MEG upstream but the v0.1 adapter implements EEG only. CPU and CUDA are supported but not hardware-verified. Run `obrian inspect <model> --json` for the per-modality `verification` block.
 
