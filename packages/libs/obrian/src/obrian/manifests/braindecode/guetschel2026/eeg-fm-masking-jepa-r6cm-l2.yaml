@@ -1,0 +1,91 @@
+id: eeg-fm-masking-jepa-r6cm-l2
+name: Guetschel2026 JEPA r6cm L2
+description: >-
+  Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared
+  12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s
+  patch embedding plus a four-layer transformer over channel x patch tokens with
+  fixed sinusoidal electrode-position/time encoding. This is the local-spatial
+  JEPA variant pretrained with the JEPA objective and spatial-radius 6cm,
+  temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts
+  to microvolts, median channel standard-deviation division, ±15 clip) is
+  model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage
+  because channel positions are baked into the model at construction.
+version: pretrained
+provider: PierreGtch
+
+source:
+  repository: https://github.com/PierreGtch/eeg-fm-masking
+  model_hub: https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r6cm_L2
+
+architecture:
+  framework: pytorch
+  params: 12_700_000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.guetschel2026.adapter
+  class: Guetschel2026Adapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: PierreGtch/eeg-fm-masking_jepa_r6cm_L2
+    filename: model.safetensors
+    revision: b4859ff37ea309c450c2e825cde8716c50f9f321
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - 'braindecode>=2.1'
+    - torch
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: CC-BY-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count: 19
+    requirement: fixed_montage
+    note: >-
+      fixed standard 19-channel colin27/10-20 montage; input is reordered by
+      name, extra channels are dropped and all 19 are required
+  window:
+    duration_seconds: 5
+
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: model_internal_uv_median_std_clip15
+  filters: []
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

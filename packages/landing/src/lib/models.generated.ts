@@ -688,6 +688,188 @@ export const GENERATED_MODELS: ModelEntry[] = [
     upstream: 'https://huggingface.co/braindecode/geonirs-large-pretrained',
   },
   {
+    id: 'eeg-fm-masking-jepa-r12cm-l2',
+    name: 'Guetschel2026 JEPA r12cm L2',
+    provider: 'PierreGtch',
+    status: 'experimental',
+    description:
+      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the wide-spatial JEPA variant pretrained with the JEPA objective and spatial-radius 12cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-4.0',
+    },
+    params: 12700000,
+    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
+    specs: ['12.7M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r12cm_L2',
+  },
+  {
+    id: 'eeg-fm-masking-jepa-r6cm-l2',
+    name: 'Guetschel2026 JEPA r6cm L2',
+    provider: 'PierreGtch',
+    status: 'experimental',
+    description:
+      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the local-spatial JEPA variant pretrained with the JEPA objective and spatial-radius 6cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-4.0',
+    },
+    params: 12700000,
+    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
+    specs: ['12.7M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r6cm_L2',
+  },
+  {
+    id: 'eeg-fm-masking-jepa-r9cm-l2',
+    name: 'Guetschel2026 JEPA r9cm L2',
+    provider: 'PierreGtch',
+    status: 'experimental',
+    description:
+      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the recommended JEPA checkpoint pretrained with the JEPA objective and spatial-radius 9cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-4.0',
+    },
+    params: 12700000,
+    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
+    specs: ['12.7M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r9cm_L2',
+  },
+  {
+    id: 'eeg-fm-masking-mae-r12cm-l2',
+    name: 'Guetschel2026 MAE r12cm L2',
+    provider: 'PierreGtch',
+    status: 'experimental',
+    description:
+      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the wide-spatial MAE variant pretrained with the MAE objective and spatial-radius 12cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-4.0',
+    },
+    params: 12700000,
+    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
+    specs: ['12.7M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r12cm_L2',
+  },
+  {
+    id: 'eeg-fm-masking-mae-r6cm-l2',
+    name: 'Guetschel2026 MAE r6cm L2',
+    provider: 'PierreGtch',
+    status: 'experimental',
+    description:
+      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the local-spatial MAE variant pretrained with the MAE objective and spatial-radius 6cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-4.0',
+    },
+    params: 12700000,
+    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
+    specs: ['12.7M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r6cm_L2',
+  },
+  {
+    id: 'eeg-fm-masking-mae-r9cm-l2',
+    name: 'Guetschel2026 MAE r9cm L2',
+    provider: 'PierreGtch',
+    status: 'experimental',
+    description:
+      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the recommended MAE checkpoint pretrained with the MAE objective and spatial-radius 9cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-4.0',
+    },
+    params: 12700000,
+    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
+    specs: ['12.7M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r9cm_L2',
+  },
+  {
+    id: 'eeg-fm-masking-mae-r9cm-l4',
+    name: 'Guetschel2026 MAE r9cm L4',
+    provider: 'PierreGtch',
+    status: 'experimental',
+    description:
+      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the longer-mask MAE variant pretrained with the MAE objective and spatial-radius 9cm, temporal-length L4 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-4.0',
+    },
+    params: 12700000,
+    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
+    specs: ['12.7M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r9cm_L4',
+  },
+  {
     id: 'jungmae',
     name: 'JungMAE',
     provider: 'braindecode',
@@ -2323,6 +2505,32 @@ export const GENERATED_MODELS: ModelEntry[] = [
     upstream: 'https://huggingface.co/Pan-Junyu/LaBraM-at-Scale',
   },
   {
+    id: 'leaf',
+    name: 'LEAF',
+    provider: 'Jiang-Muyun',
+    status: 'experimental',
+    description:
+      'LEAF (Jiang-Muyun/LEAF, CBCR License 1.0, CBCR/NTU): EEG foundation model — a dual-branch self-supervised tower (BERT-style masked-token prediction + GPT-style next-window prediction over a shared CNN patch tokenizer) pretrained on ~2.5k h of EEG. We expose the pretrained tower encoder: 12-layer transformers over 100-sample (0.5 s) windows at 200 Hz on a fixed 65-channel montage with spline interpolation for missing channels. EEG only, 0.1-70 Hz band-pass, global median/IQR robust scaling, 10 s windows (20 tokens per branch, concatenated and mean-pooled to 256-d). Channels outside the LEAF-ch65 alias policy are dropped before template mapping.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'CBCR-1.0',
+      weights: 'CBCR-1.0',
+    },
+    params: 20230816,
+    tags: ['eeg', '200Hz', '10s windows', 'any channels', 'encode'],
+    specs: ['20.2M params', 'cpu · mps · cuda'],
+    upstream: 'https://github.com/Jiang-Muyun/LEAF',
+  },
+  {
     id: 'legend',
     name: 'LEGEND',
     provider: '5GYYYYY',
@@ -2347,6 +2555,32 @@ export const GENERATED_MODELS: ModelEntry[] = [
     tags: ['eeg', '200Hz', '10s windows', 'any channels', 'encode'],
     specs: ['43.2M params', 'cpu · mps · cuda'],
     upstream: 'https://huggingface.co/5gyyyyy/LEGEND',
+  },
+  {
+    id: 'lingsante-pulse',
+    name: 'LingSante-Pulse',
+    provider: 'inclusionAI',
+    status: 'experimental',
+    description:
+      'LingSante-Pulse (inclusionAI/LingSante-Pulse-1.0, MIT): channel-conditioned physiological waveform encoder — 12 pre-norm transformer blocks with per-channel FiLM conditioning over a 384-d learned channel-condition embedding, 32-sample (0.25 s) patches, CLS + 4 register tokens. Pretrained on ~1M h of PSG/clinical waveforms. EEG only, 128 Hz, 30 s windows (120 patches), per-channel-window population z-score. The checkpoint ships a 57-entry channel vocabulary (channels.npz); EEG channels are assigned the three generic conditions eeg_primary/eeg_secondary/eeg_tertiary round-robin and valid-patch-mean channel embeddings are mean-pooled, so any montage is accepted.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'MIT',
+    },
+    params: 16708352,
+    tags: ['eeg', '128Hz', '30s windows', 'any channels', 'encode'],
+    specs: ['16.7M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/inclusionAI/LingSante-Pulse-1.0',
   },
   {
     id: 'luna-huge',
@@ -2778,6 +3012,32 @@ export const GENERATED_MODELS: ModelEntry[] = [
     tags: ['fmri', '20-TR windows', 'encode'],
     specs: ['cpu · mps · cuda'],
     upstream: 'https://huggingface.co/zxcvb20001/NeuroSTORM',
+  },
+  {
+    id: 'omni-eeg',
+    name: 'OmniEEG-0.1',
+    provider: 'Omni-Intel',
+    status: 'experimental',
+    description:
+      'OmniEEG-0.1 Large (omni-intel/OmniEEG-0.1, CC BY-NC 4.0): scalp EEG foundation model with Brain_Atlas shared source-space encoding — electrode names or 3-D coordinates are mapped through a frozen forward model into a 166-ROI atlas prior plus MRI-space positions, then a 0.5 s patch tokenizer feeds a 22-layer transformer (d=1024, 282M params). EEG only, 200 Hz, 4 s windows; per-window per-channel FP64 z-score with ±15 clamp applied inside the model. Any channel count/montage is accepted: standard 10-05/10-20 names are resolved through the bundled electrode table (aliases + bipolar midpoints), unresolvable names fall back to MNE head coordinates.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'cc-by-nc-4.0',
+      weights: 'cc-by-nc-4.0',
+    },
+    params: 282000000,
+    tags: ['eeg', '200Hz', '4s windows', 'any channels', 'encode'],
+    specs: ['282M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/omni-intel/OmniEEG-0.1',
   },
   {
     id: 'omnifmri',

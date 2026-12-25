@@ -30,7 +30,7 @@ uv tool install 'obrian[models]'
 uv tool install 'obrian[models,braindecode,universal-brain-base,brainof,brainlm,cortexmae,braingfm,brainsemantoks,fmri-lm,spera-eeg,neuralace-eeg,serve,sdk]'
 ```
 
-Extras: `models` (torch/mne/numpy), `braindecode` (BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA), `universal-brain-base`, `brainof`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `serve` (REST API), `sdk` (HTTP client), `hf` (model downloads).
+Extras: `models` (torch/mne/numpy), `braindecode` (BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA), `universal-brain-base`, `brainof`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `serve` (REST API), `sdk` (HTTP client), `hf` (model downloads).
 
 Using `obrian` as a library inside a project instead? Add it as a dependency:
 
@@ -38,7 +38,7 @@ Using `obrian` as a library inside a project instead? Add it as a dependency:
 uv add 'obrian[models,sdk]'
 ```
 
-## Supported models (110)
+## Supported models (120)
 
 | No. | Model | Family | Subfamily | EEG | MEG | iEEG | fMRI | fNIRS | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -152,7 +152,17 @@ uv add 'obrian[models,sdk]'
 | 108 | singlem | - | - | Supported | - | - | - | - | SingLEM; per-channel, 128 Hz, <=16 s |
 | 109 | spera-eeg | - | - | Supported | - | - | - | - | SPERA-Base; any montage via channel-name coords, 200 Hz, 1-s patches; MPS-verified |
 | 110 | spotr | - | - | Supported | - | Supported | - | - | SPOTR-Base 62.5M; <=128 ch @200 Hz -> 512-d CLS; MPS-verified (eeg) |
-| **Total** | **110 models** | - | - | **73** | **9** | **22** | **20** | **8** | — |
+| 111 | leaf | - | - | Supported | - | - | - | - | LEAF dual-branch tower; fixed 65-ch template, 200 Hz, 10 s; non-commercial CBCR weights |
+| 112 | lingsante-pulse | - | - | Supported | - | - | - | - | LingSante-Pulse; any montage, 128 Hz, 30 s windows |
+| 113 | omni-eeg | - | - | Supported | - | - | - | - | OmniEEG-0.1 282M; any montage via Brain_Atlas, 200 Hz, 4 s; CC BY-NC weights |
+| 114 | eeg-fm-masking-mae-r9cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 MAE r9cm L2; fixed 19-ch montage, 200 Hz, 5 s |
+| 115 | eeg-fm-masking-jepa-r9cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 JEPA r9cm L2; fixed 19-ch montage, 200 Hz, 5 s |
+| 116 | eeg-fm-masking-mae-r6cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 MAE r6cm L2; fixed 19-ch montage, 200 Hz, 5 s |
+| 117 | eeg-fm-masking-jepa-r6cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 JEPA r6cm L2; fixed 19-ch montage, 200 Hz, 5 s |
+| 118 | eeg-fm-masking-mae-r12cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 MAE r12cm L2; fixed 19-ch montage, 200 Hz, 5 s |
+| 119 | eeg-fm-masking-jepa-r12cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 JEPA r12cm L2; fixed 19-ch montage, 200 Hz, 5 s |
+| 120 | eeg-fm-masking-mae-r9cm-l4 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 MAE r9cm L4; fixed 19-ch montage, 200 Hz, 5 s |
+| **Total** | **120 models** | - | - | **83** | **9** | **22** | **20** | **8** | — |
 
 Verification is per modality. `examples/models/single/` scripts run real inference on Apple Silicon MPS for one modality per model (`eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/duin/mapa, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs, `ieeg` for corteg-_/diver-_, `eeg` for signaljepa-contextual/postlocal/zuna/universal-brain-_). All 88 verified adapters have executed real-inference scripts on Apple Silicon MPS. Other modalities are implemented and covered by weight-free tests but are not inference-verified: Universal Brain EEG does not imply MEG/iEEG/fNIRS/fMRI; Brain-OF EEG does not imply MEG/fMRI. BrainOmni publishes MEG upstream but the v0.1 adapter implements EEG only. CPU and CUDA are supported but not hardware-verified. Run `obrian inspect <model> --json` for the per-modality `verification` block.
 
@@ -209,5 +219,5 @@ obrian pull biot-six-datasets && obrian run biot-six-datasets -i <your-eeg-file>
 ## Notes
 
 - Weights are **not** bundled — `obrian pull` downloads them per model.
-- Some weights carry their own licences (e.g. REVE Responsible Use, BrainLM CC BY-NC-ND); check `obrian show <model>` before redistribution.
+- Some weights and vendored model components carry their own licences (e.g. REVE Responsible Use, BrainLM CC BY-NC-ND, LEAF CBCR-1.0, OmniEEG CC BY-NC 4.0); check `obrian show <model>` and the vendored NOTICE before redistribution.
 - Docs: <https://hieudoanm.github.io/obrian/docs/>

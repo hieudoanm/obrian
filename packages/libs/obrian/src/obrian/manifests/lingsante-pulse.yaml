@@ -1,0 +1,98 @@
+id: lingsante-pulse
+name: LingSante-Pulse
+version: pretrained
+provider: inclusionAI
+
+description: >-
+  LingSante-Pulse (inclusionAI/LingSante-Pulse-1.0, MIT): channel-conditioned
+  physiological waveform encoder — 12 pre-norm transformer blocks with
+  per-channel FiLM conditioning over a 384-d learned channel-condition
+  embedding, 32-sample (0.25 s) patches, CLS + 4 register tokens. Pretrained on
+  ~1M h of PSG/clinical waveforms. EEG only, 128 Hz, 30 s windows (120 patches),
+  per-channel-window population z-score. The checkpoint ships a 57-entry channel
+  vocabulary (channels.npz); EEG channels are assigned the three generic
+  conditions eeg_primary/eeg_secondary/eeg_tertiary round-robin and
+  valid-patch-mean channel embeddings are mean-pooled, so any montage is
+  accepted.
+
+source:
+  repository: https://github.com/inclusionAI/LingSante-Pulse
+  model_hub: https://huggingface.co/inclusionAI/LingSante-Pulse-1.0
+
+architecture:
+  framework: pytorch
+  params: 16_708_352
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.lingsante_pulse.adapter
+  class: LingSantePulseAdapter
+
+artifacts:
+  - name: weights
+    source: huggingface
+    repository: inclusionAI/LingSante-Pulse-1.0
+    filename: model.safetensors
+    revision: 51582cc8487ab0e0f48d866bfc0124afbaf6562a
+  - name: channel-vectors
+    source: huggingface
+    repository: inclusionAI/LingSante-Pulse-1.0
+    filename: channels.npz
+    revision: 51582cc8487ab0e0f48d866bfc0124afbaf6562a
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - safetensors
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: MIT
+  weights: MIT
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 128
+  channels:
+    kind: eeg
+    count: any
+    montage: >-
+      any EEG montage; channels are conditioned with the generic
+      eeg_primary/eeg_secondary/eeg_tertiary vectors round-robin
+  window:
+    duration_seconds: 30
+
+preprocessing:
+  resampling: fft_to_128hz
+  scaling: per_channel_window_zscore
+  filters: []
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

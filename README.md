@@ -1,14 +1,14 @@
 # OBrian
 
-[![CI](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml/badge.svg)](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml) [![PyPI](https://img.shields.io/pypi/v/obrian?logo=pypi&logoColor=white)](https://pypi.org/project/obrian/) [![Python ≥3.12](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)](packages/libs/obrian/pyproject.toml) [![models](https://img.shields.io/badge/models-110-orange)](packages/libs/obrian/src/obrian/manifests/) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![CI](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml/badge.svg)](https://github.com/hieudoanm/obrian/actions/workflows/ci.yaml) [![PyPI](https://img.shields.io/pypi/v/obrian?logo=pypi&logoColor=white)](https://pypi.org/project/obrian/) [![Python ≥3.12](https://img.shields.io/badge/python-%E2%89%A53.12-blue?logo=python&logoColor=white)](packages/libs/obrian/pyproject.toml) [![models](https://img.shields.io/badge/models-120-orange)](packages/libs/obrian/src/obrian/manifests/) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **OBrian — the omni runtime for open brain foundation models.**
 
-A local-first runtime for pretrained brain foundation models — the Ollama experience for EEG, MEG, iEEG, fMRI and fNIRS. One CLI (`obrian`), one Python SDK and one local REST API to discover, install and run 110 published models on your own hardware. No cloud, no API keys, no account.
+A local-first runtime for pretrained brain foundation models — the Ollama experience for EEG, MEG, iEEG, fMRI and fNIRS. One CLI (`obrian`), one Python SDK and one local REST API to discover, install and run 120 published models on your own hardware. No cloud, no API keys, no account.
 
 ## Features
 
-- **110 model adapters** — Universal Brain, Brain-OF, BrainOmni, BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA, BrainBERT, Brant, BrainLM, EEGPT, CodeBrain, NeuroRVQ, EEG-DINO (small + medium), EpiNT, MIRepNet, BIOT-PREST, BIOT-SHHS, JungMAE (fNIRS), SleepFM, BrainOmni Tiny, four STEEGFormer variants, two Signal-JEPA, SleepFM Stager, Pratibha2, MEGXL (MEG), MVPFormer, DuIN and MAPA (iEEG), CORTEG, DIVER-1, MtReNIRS, ZUNA, GeoNIRS-Large, Signal-JEPA Contextual/PostLocal, CortexMAE, BrainGFM, Brain-Semantoks and fMRI-LM (fMRI), SPERA and Neuralace (EEG), MEG-GPT (MEG source-space parcels), PopT (iEEG), EEG-VJEPA ViT-M/ViT-B, Neuro-GPT, NeuroLM-B/L/XL, F-BERT-1M/8M, Brain-OF Large, SPOTR, LUNA Large/Huge, MENDR, Neuralace raw/codec, PanLUNA, BrainPro and EEG-X plus its STEW/DREAMER/TUEV task variants (EEG), NeuroSTORM, Omni-fMRI, BrainDiT and Brain-JEPA (fMRI volumes/ROI series), the Universal Brain XTiny/Tiny/Small sizes, BaRISTA coords (iEEG), REVE Small/Large, LaBraM (braindecode weights) and three additional CortexMAE parcellation/seed checkpoints, AXON and TFM-Tokenizer (braindecode weights), MANAS-1 Small/Medium, LaBraM-at-Scale Atom-B, LEGEND, EEGMamba, SingLEM, Mantis-8M and PhysioWave-T — each wrapping the upstream implementation with its real preprocessing contract.
+- **120 model adapters** — Universal Brain, Brain-OF, BrainOmni, BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA, BrainBERT, Brant, BrainLM, EEGPT, CodeBrain, NeuroRVQ, EEG-DINO (small + medium), EpiNT, MIRepNet, BIOT-PREST, BIOT-SHHS, JungMAE (fNIRS), SleepFM, BrainOmni Tiny, four STEEGFormer variants, two Signal-JEPA, SleepFM Stager, Pratibha2, MEGXL (MEG), MVPFormer, DuIN and MAPA (iEEG), CORTEG, DIVER-1, MtReNIRS, ZUNA, GeoNIRS-Large, Signal-JEPA Contextual/PostLocal, CortexMAE, BrainGFM, Brain-Semantoks and fMRI-LM (fMRI), SPERA and Neuralace (EEG), MEG-GPT (MEG source-space parcels), PopT (iEEG), EEG-VJEPA ViT-M/ViT-B, Neuro-GPT, NeuroLM-B/L/XL, F-BERT-1M/8M, Brain-OF Large, SPOTR, LUNA Large/Huge, MENDR, Neuralace raw/codec, PanLUNA, BrainPro and EEG-X plus its STEW/DREAMER/TUEV task variants (EEG), NeuroSTORM, Omni-fMRI, BrainDiT and Brain-JEPA (fMRI volumes/ROI series), the Universal Brain XTiny/Tiny/Small sizes, BaRISTA coords (iEEG), REVE Small/Large, LaBraM (braindecode weights) and three additional CortexMAE parcellation/seed checkpoints, AXON and TFM-Tokenizer (braindecode weights), MANAS-1 Small/Medium, LaBraM-at-Scale Atom-B, LEGEND, EEGMamba, SingLEM, Mantis-8M, PhysioWave-T, LEAF, LingSante-Pulse, OmniEEG and seven Guetschel2026 eeg-fm-masking checkpoints — each wrapping the upstream implementation with its real preprocessing contract.
 - **Scientific provenance** — every inference records the original and actual sampling rate, resampling method, scaling/normalisation, channel selection and order, windowing, discarded samples, requested vs actual device, model and checkpoint revision, and SHA-256 checkpoint hashes.
 - **Honest device reporting** — `cpu`, Apple Silicon `mps` and `cuda[:N]`; provenance reports the device the model parameters actually live on, never a claimed one.
 - **Transactional installs** — checkpoints download into a temp dir under a per-model lock and commit atomically; pinned upstream revisions and pull-time checksums are recorded. Failed pulls leave nothing behind.
@@ -26,7 +26,7 @@ uv tool install 'obrian[models,hf,serve]'
 
 Or from a source checkout: `cd packages/libs/obrian && uv sync --extra dev`.
 
-Extras: `[hf]` Hugging Face downloads · `[models]` torch + MNE + SciPy · `[serve]` FastAPI/uvicorn · `[sdk]` httpx client · model-family extras (`[braindecode]`, `[tfm-tokenizer]`, `[brainof]`, `[brainlm]`, `[cortexmae]`, `[braingfm]`, `[brainsemantoks]`, `[fmri-lm]`, `[spera-eeg]`, `[neuralace-eeg]`, `[universal-brain-base]`, `[manas1]`, `[legend]`, `[eegmamba]`, `[singlem]`, `[mantis]`, `[labram-at-scale]`, `[physiowave-t]`) pull only that family's dependencies.
+Extras: `[hf]` Hugging Face downloads · `[models]` torch + MNE + SciPy · `[serve]` FastAPI/uvicorn · `[sdk]` httpx client · model-family extras (`[braindecode]`, `[tfm-tokenizer]`, `[brainof]`, `[brainlm]`, `[cortexmae]`, `[braingfm]`, `[brainsemantoks]`, `[fmri-lm]`, `[spera-eeg]`, `[neuralace-eeg]`, `[universal-brain-base]`, `[manas1]`, `[legend]`, `[eegmamba]`, `[singlem]`, `[mantis]`, `[labram-at-scale]`, `[physiowave-t]`, `[leaf]`, `[lingsante-pulse]`, `[omni-eeg]`) pull only that family's dependencies.
 
 ## Quickstart
 
@@ -165,7 +165,17 @@ runtime.unload("biot-six-datasets")
 | 108 | singlem | - | - | Supported | - | - | - | - | eeg | - |
 | 109 | spera-eeg | - | - | Supported | - | - | - | - | eeg (any montage, 200 Hz) | MPS |
 | 110 | spotr | - | - | Supported | - | Supported | - | - | eeg (<=128 ch @200 Hz -> 512-d CLS) | MPS |
-| **Total** | **110 models** | - | - | **73** | **9** | **22** | **20** | **8** | - | 88 inference-verified (MPS) |
+| 111 | leaf | - | - | Supported | - | - | - | - | eeg | - |
+| 112 | lingsante-pulse | - | - | Supported | - | - | - | - | eeg | - |
+| 113 | omni-eeg | - | - | Supported | - | - | - | - | eeg | - |
+| 114 | eeg-fm-masking-mae-r9cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | eeg | - |
+| 115 | eeg-fm-masking-jepa-r9cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | eeg | - |
+| 116 | eeg-fm-masking-mae-r6cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | eeg | - |
+| 117 | eeg-fm-masking-jepa-r6cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | eeg | - |
+| 118 | eeg-fm-masking-mae-r12cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | eeg | - |
+| 119 | eeg-fm-masking-jepa-r12cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | eeg | - |
+| 120 | eeg-fm-masking-mae-r9cm-l4 | braindecode | guetschel2026 | Supported | - | - | - | - | eeg | - |
+| **Total** | **120 models** | - | - | **83** | **9** | **22** | **20** | **8** | - | 88 inference-verified (MPS) |
 
 Verification is **per modality**, not per model. The `examples/models/single/` scripts run real inference on Apple Silicon MPS for exactly one modality per model (`eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/duin/mapa, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs, `ieeg` for corteg-_/diver-_, `eeg` for signaljepa-contextual/postlocal/zuna/universal-brain-_). Other published modalities are implemented and covered by weight-free tests, but have not been inference-verified — for example, a verified Universal Brain EEG run does **not** imply its MEG, iEEG, fNIRS or fMRI paths are verified. BrainOmni publishes MEG upstream, but the v0.1 adapter implements EEG only. CPU and CUDA are supported by the device layer but not hardware-verified (see each manifest's `verification` section and `obrian show <model>`). Weight licences vary — check `obrian show <model>`; Universal Brain weights are CC BY-NC 4.0 (non-commercial). |
 
@@ -195,4 +205,4 @@ Real-checkpoint validation lives in the executed `examples/models/` scripts and 
 
 ## License
 
-MIT for the code. Model weights keep their own licences — check each manifest (`obrian show <model>`) before use.
+MIT for the original runtime code. Model weights and some vendored model components keep their own licences — check each manifest (`obrian show <model>`) and `packages/libs/obrian/src/obrian/vendor/NOTICE` before use. LEAF (CBCR-1.0) and OmniEEG (CC BY-NC 4.0) are non-commercial.

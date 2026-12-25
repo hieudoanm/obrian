@@ -36,6 +36,9 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `labram-at-scale` | `torch`, `timm`, `einops` | `labram-at-scale-*` |
 | `physiowave-t` | `torch`, `PyWavelets` | `physiowave-t` |
 | `tfm-tokenizer` | `braindecode` | `tfm-tokenizer` |
+| `leaf` | `torch`, `transformers`, `einops` | `leaf` |
+| `lingsante-pulse` | `torch`, `safetensors` | `lingsante-pulse` |
+| `omni-eeg` | `torch`, `safetensors` | `omni-eeg` |
 | `universal-brain` | upstream `universal-brain` git package | `universal-brain-*` models |
 | `brainlm` | `transformers`, `torch` | `brainlm` (fMRI parcellated) |
 | `cortexmae` | `cortex_mae`, `torch` | `cortexmae` (fMRI parcellated) |
@@ -48,7 +51,7 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `sdk` | `httpx` | `BrainClient` / `AsyncBrainClient` |
 | `dev` | `pytest`, `pytest-mock`, `ruff`, `mypy` | running the test suite |
 
-Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
+Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
 
 Base dependencies are deliberately small: `typer`, `rich`, `pydantic`, `pyyaml`, `numpy`, `scipy` (used by `BrainRecording.resample`).
 
@@ -528,7 +531,17 @@ Everything lives under one root — `~/.obrian` by default:
 | 108 | `singlem` | - | - | Supported | - | - | - | - | encode | SingLEM; per-channel independent, 128 Hz, <=16 s windows — needs `singlem` extra |
 | 109 | `spera-eeg` | - | - | Supported | - | - | - | - | encode | SPERA-Base EEG foundation model; any montage via channel-name coords, 200 Hz, 1-s patches — needs `spera-eeg` extra |
 | 110 | `spotr` | - | - | Supported | - | - | - | - | encode | SPOTR-Base; <=128 ch @200 Hz -> 512-d CLS — needs `spotr` extra |
-| **Total** | **110 models** | - | - | EEG 73 · MEG 9 · iEEG 22 · fMRI 20 · fNIRS 8 | - | - | - | - | encode | — |
+| 111 | `leaf` | - | - | Supported | - | - | - | - | encode | LEAF dual-branch tower; fixed 65-ch template, 200 Hz, 10 s; non-commercial CBCR weights — needs `leaf` extra |
+| 112 | `lingsante-pulse` | - | - | Supported | - | - | - | - | encode | LingSante-Pulse; any montage, 128 Hz, 30 s windows — needs `lingsante-pulse` extra |
+| 113 | `omni-eeg` | - | - | Supported | - | - | - | - | encode | OmniEEG-0.1 282M; any montage via Brain_Atlas, 200 Hz, 4 s; CC BY-NC weights — needs `omni-eeg` extra |
+| 114 | `eeg-fm-masking-mae-r9cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 MAE r9cm L2; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
+| 115 | `eeg-fm-masking-jepa-r9cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 JEPA r9cm L2; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
+| 116 | `eeg-fm-masking-mae-r6cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 MAE r6cm L2; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
+| 117 | `eeg-fm-masking-jepa-r6cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 JEPA r6cm L2; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
+| 118 | `eeg-fm-masking-mae-r12cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 MAE r12cm L2; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
+| 119 | `eeg-fm-masking-jepa-r12cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 JEPA r12cm L2; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
+| 120 | `eeg-fm-masking-mae-r9cm-l4` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 MAE r9cm L4; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
+| **Total** | **120 models** | - | - | EEG 83 · MEG 9 · iEEG 22 · fMRI 20 · fNIRS 8 | - | - | - | - | encode | — |
 
 All braindecode models need the `braindecode` extra. EEG models accept `--channels name1,name2,...` when the recording's channel count differs from the checkpoint's. `reve`, `reve-small`, `reve-large`, `luna` and `barista-coords` additionally need an MNE file — they read electrode positions from the header (`.npy` input is rejected).
 
@@ -551,8 +564,8 @@ See `AGENTS.md` (repo root and `packages/libs/obrian/`) for architecture, conven
 
 ## Status
 
-110 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
+120 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
 
 ## License
 
-MIT for this code. Model weights keep their own licences (e.g. Universal Brain weights are CC BY-NC 4.0 — non-commercial use only).
+MIT for the original runtime code. Model weights and some vendored model components keep their own licences (e.g. Universal Brain weights are CC BY-NC 4.0 — non-commercial use only). LEAF (CBCR-1.0) and OmniEEG (CC BY-NC 4.0) are also non-commercial; see `src/obrian/vendor/NOTICE`.

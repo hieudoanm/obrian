@@ -1,0 +1,96 @@
+id: leaf
+name: LEAF
+version: pretrained
+provider: Jiang-Muyun
+
+description: >-
+  LEAF (Jiang-Muyun/LEAF, CBCR License 1.0, CBCR/NTU): EEG foundation model — a
+  dual-branch self-supervised tower (BERT-style masked-token prediction +
+  GPT-style next-window prediction over a shared CNN patch tokenizer) pretrained
+  on ~2.5k h of EEG. We expose the pretrained tower encoder: 12-layer
+  transformers over 100-sample (0.5 s) windows at 200 Hz on a fixed 65-channel
+  montage with spline interpolation for missing channels. EEG only, 0.1-70 Hz
+  band-pass, global median/IQR robust scaling, 10 s windows (20 tokens per
+  branch, concatenated and mean-pooled to 256-d). Channels outside the LEAF-ch65
+  alias policy are dropped before template mapping.
+
+source:
+  repository: https://github.com/Jiang-Muyun/LEAF
+
+architecture:
+  framework: pytorch
+  params: 20_230_816
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.leaf.adapter
+  class: LeafAdapter
+
+artifacts:
+  - name: checkpoint
+    source: url
+    repository: >-
+      https://github.com/Jiang-Muyun/LEAF/releases/download/v1.0/leaf-v1.0-pretrain.ckpt
+    filename: leaf-v1.0-pretrain.ckpt
+    revision: v1.0
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - transformers
+    - einops
+    - mne
+    - defusedxml
+    - numpy
+    - scipy
+
+license:
+  code: CBCR-1.0
+  weights: CBCR-1.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    kind: eeg
+    count: any
+    montage: >-
+      mapped to the fixed 65-channel LEAF-ch65 template (BioSemi-ABC-like) via
+      the upstream alias policy; missing template channels are spline-
+      interpolated, unknown source channels are dropped
+  window:
+    duration_seconds: 10
+
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: global_clip_median_iqr
+  filters:
+    - bandpass 0.1-70 Hz
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

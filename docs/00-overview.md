@@ -6,7 +6,7 @@ Product vision and scope for `obrian` (`obrian`).
 - **Why it exists:** running a brain foundation model today means cloning repos, resolving bespoke dependencies and writing custom checkpoint code. `obrian` gives one consistent interface: discover → pull → run → serve.
 - **Surfaces:** `packages/libs/obrian` (`obrian` package, `obrian` binary), `packages/landing` (Next.js site → GitHub Pages), `packages/apps/desktop/qt` (OBrian Desktop — native PySide6/QML app).
 - **Scope boundary:** inference runtime only. Not a training framework, not an analysis library, not a replacement for PyTorch/MNE. Model-native execution: adapters wrap upstream implementations; preprocessing is explicit and recorded, never silent.
-- **Current model set:** 110 manifests — `universal-brain-base` (Meta; EEG/MEG/iEEG/fMRI/fNIRS), `brainof`, `brainomni-base`, `brainlm`, `reve*`, `luna`, `barista-coords`, and braindecode-family EEG/iEEG models. All `status: experimental`.
+- **Current model set:** 120 manifests — `universal-brain-base` (Meta; EEG/MEG/iEEG/fMRI/fNIRS), `brainof`, `brainomni-base`, `brainlm`, `reve*`, `luna`, `barista-coords`, LEAF/LingSante-Pulse/OmniEEG, Guetschel2026 masking checkpoints, and braindecode-family EEG/iEEG models. All `status: experimental`.
 
 | No. | Model | Family | Subfamily | EEG | MEG | iEEG | fMRI | fNIRS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -120,4 +120,14 @@ Product vision and scope for `obrian` (`obrian`).
 | 108 | `singlem` | - | - | Supported | - | - | - | - |
 | 109 | `spera-eeg` | - | - | Supported | - | - | - | - |
 | 110 | `spotr` | - | - | Supported | - | Supported | - | - |
-| **Total** | **110 models** | - | - | **73** | **9** | **22** | **20** | **8** |
+| 111 | `leaf` | - | - | Supported | - | - | - | - |
+| 112 | `lingsante-pulse` | - | - | Supported | - | - | - | - |
+| 113 | `omni-eeg` | - | - | Supported | - | - | - | - |
+| 114 | `eeg-fm-masking-mae-r9cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - |
+| 115 | `eeg-fm-masking-jepa-r9cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - |
+| 116 | `eeg-fm-masking-mae-r6cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - |
+| 117 | `eeg-fm-masking-jepa-r6cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - |
+| 118 | `eeg-fm-masking-mae-r12cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - |
+| 119 | `eeg-fm-masking-jepa-r12cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - |
+| 120 | `eeg-fm-masking-mae-r9cm-l4` | braindecode | guetschel2026 | Supported | - | - | - | - |
+| **Total** | **120 models** | - | - | **83** | **9** | **22** | **20** | **8** |

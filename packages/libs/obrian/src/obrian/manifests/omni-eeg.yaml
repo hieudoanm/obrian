@@ -1,0 +1,107 @@
+id: omni-eeg
+name: OmniEEG-0.1
+version: pretrained
+provider: Omni-Intel
+
+description: >-
+  OmniEEG-0.1 Large (omni-intel/OmniEEG-0.1, CC BY-NC 4.0): scalp EEG foundation
+  model with Brain_Atlas shared source-space encoding — electrode names or 3-D
+  coordinates are mapped through a frozen forward model into a 166-ROI atlas
+  prior plus MRI-space positions, then a 0.5 s patch tokenizer feeds a 22-layer
+  transformer (d=1024, 282M params). EEG only, 200 Hz, 4 s windows; per-window
+  per-channel FP64 z-score with ±15 clamp applied inside the model. Any channel
+  count/montage is accepted: standard 10-05/10-20 names are resolved through the
+  bundled electrode table (aliases + bipolar midpoints), unresolvable names fall
+  back to MNE head coordinates.
+
+source:
+  repository: https://github.com/Omni-Intel/OmniEEG-0.1
+  model_hub: https://huggingface.co/omni-intel/OmniEEG-0.1
+
+architecture:
+  framework: pytorch
+  params: 282_000_000
+
+modalities:
+  - eeg
+
+published_modalities:
+  - eeg
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.omnieeg.adapter
+  class: OmniEEGAdapter
+
+artifacts:
+  - name: config
+    source: huggingface
+    repository: omni-intel/OmniEEG-0.1
+    filename: config.json
+    revision: c3c421514ab48bccb42bb7db9c7b5be9fdde189a
+  - name: weights
+    source: huggingface
+    repository: omni-intel/OmniEEG-0.1
+    filename: model.safetensors
+    revision: c3c421514ab48bccb42bb7db9c7b5be9fdde189a
+  - name: brain-atlas-weights
+    source: huggingface
+    repository: omni-intel/OmniEEG-0.1
+    filename: brain_atlas_forward.safetensors
+    revision: c3c421514ab48bccb42bb7db9c7b5be9fdde189a
+  - name: brain-atlas-meta
+    source: huggingface
+    repository: omni-intel/OmniEEG-0.1
+    filename: brain_atlas_meta.json
+    revision: c3c421514ab48bccb42bb7db9c7b5be9fdde189a
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - safetensors
+    - mne
+    - numpy
+    - scipy
+
+license:
+  code: cc-by-nc-4.0
+  weights: cc-by-nc-4.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    kind: eeg
+    count: any
+    montage: >-
+      any EEG montage; electrode positions resolved from standard 10-05/10-20
+      names or MNE head coordinates via Brain_Atlas
+  window:
+    duration_seconds: 4
+
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: model_internal_zscore_clip15
+  filters: []
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

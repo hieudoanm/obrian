@@ -190,3 +190,33 @@ plus `tokgen_utils` and `transformer_v1_utils`) from
 https://github.com/vfeofanov/mantis (Apache-2.0); only the legacy `vit_unit`
 checkpoint layout used by `paris-noah/Mantis-8M` is kept. Weights:
 huggingface.co/paris-noah/Mantis-8M (`model.safetensors`, Apache-2.0).
+
+`obrian/vendor/lingsante/model.py` is an unmodified copy of
+`src/lingsante_pulse/waveform/model.py` from
+https://github.com/inclusionAI/LingSante-Pulse (MIT; upstream license text in
+`obrian/vendor/lingsante/LICENSE`). Weights:
+huggingface.co/inclusionAI/LingSante-Pulse-1.0 (`model.safetensors` +
+`channels.npz`, MIT).
+
+`obrian/vendor/omnieeg/` is an OBrian consolidation of the `omnieeg` package
+from https://github.com/Omni-Intel/OmniEEG-0.1 (CC BY-NC 4.0 — non-commercial;
+upstream license text in `obrian/vendor/omnieeg/LICENSE`):
+`brain_atlas.py`, `config.py`, `heads.py`, `modeling.py`, `montage.py` plus
+`data/standard_1005_head.json`; only relative imports were rewritten to the
+`obrian.vendor.omnieeg` namespace. Weights:
+huggingface.co/omni-intel/OmniEEG-0.1 (`model.safetensors`,
+`brain_atlas_forward.safetensors`, `brain_atlas_meta.json`, `config.json`,
+CC BY-NC 4.0).
+
+`obrian/vendor/leaf/` is an OBrian consolidation of
+https://github.com/Jiang-Muyun/LEAF (CBCR License 1.0 — non-commercial;
+upstream license text in `obrian/vendor/leaf/LICENSE`): `model.py` is
+`LEAF.py` unmodified (only the `Tower` encoder is used); `electrode_unifier.py`
+is `leaf_datasets/electrode_unifier.py` with the montage path repointed to the
+vendored `data/` directory; `data/LEAF-ch65.{json,bvef}` are the upstream
+channel template assets. Weights: GitHub release v1.0
+`leaf-v1.0-pretrain.ckpt` (CBCR License 1.0).
+
+CBCR License 1.0 and CC BY-NC 4.0 are non-commercial licenses. The vendored
+LEAF and OmniEEG components and their corresponding weights are not covered by
+OBrian's top-level MIT license; use them only under their upstream terms.
