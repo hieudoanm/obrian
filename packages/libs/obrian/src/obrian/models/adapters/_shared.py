@@ -354,6 +354,19 @@ def scale_zscore(x: np.ndarray) -> np.ndarray:
     return ((x - mu) / sd).astype(np.float32)
 
 
+def scale_zscore_clip15(x: np.ndarray) -> np.ndarray:
+    """Per-channel z-score over the whole recording, clipped to [-15, 15].
+
+    LaBraM-at-Scale ``molecule`` release normalization
+    (``channel_zscore_clip_15``). Scale-invariant, so volts vs microvolts
+    input units do not matter.
+    """
+    mu = x.mean(axis=1, keepdims=True)
+    sd = x.std(axis=1, keepdims=True)
+    sd[sd == 0] = 1.0
+    return np.clip((x - mu) / sd, -15.0, 15.0).astype(np.float32)
+
+
 def scale_none(x: np.ndarray) -> np.ndarray:
     """Identity — for models that normalize internally or document raw input."""
     return x.astype(np.float32)

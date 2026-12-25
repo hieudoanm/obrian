@@ -34,6 +34,8 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `singlem` | `torch` | `singlem` |
 | `mantis` | `torch`, `einops` | `mantis-8m` |
 | `labram-at-scale` | `torch`, `timm`, `einops` | `labram-at-scale-*` |
+| `hear` | `torch`, `timm`, `einops` | `hear-*` |
+| `brainmass` | `torch` | `brainmass` |
 | `physiowave-t` | `torch`, `PyWavelets` | `physiowave-t` |
 | `tfm-tokenizer` | `braindecode` | `tfm-tokenizer` |
 | `leaf` | `torch`, `transformers`, `einops` | `leaf` |
@@ -51,7 +53,7 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `sdk` | `httpx` | `BrainClient` / `AsyncBrainClient` |
 | `dev` | `pytest`, `pytest-mock`, `ruff`, `mypy` | running the test suite |
 
-Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
+Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
 
 Base dependencies are deliberately small: `typer`, `rich`, `pydantic`, `pyyaml`, `numpy`, `scipy` (used by `BrainRecording.resample`).
 
@@ -541,7 +543,19 @@ Everything lives under one root — `~/.obrian` by default:
 | 118 | `eeg-fm-masking-mae-r12cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 MAE r12cm L2; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
 | 119 | `eeg-fm-masking-jepa-r12cm-l2` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 JEPA r12cm L2; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
 | 120 | `eeg-fm-masking-mae-r9cm-l4` | braindecode | guetschel2026 | Supported | - | - | - | - | encode | Guetschel2026 MAE r9cm L4; fixed 19-ch montage, 200 Hz, 5 s — needs `braindecode` extra |
-| **Total** | **120 models** | - | - | EEG 83 · MEG 9 · iEEG 22 · fMRI 20 · fNIRS 8 | - | - | - | - | encode | — |
+| 121 | `labram-at-scale-atom-large` | - | - | Supported | - | - | - | - | encode | LaBraM-at-Scale Atom-L (400-d, 24 layers); scale_0.01 norm — needs `labram-at-scale` extra |
+| 122 | `labram-at-scale-atom-huge` | - | - | Supported | - | - | - | - | encode | LaBraM-at-Scale Atom-H (800-d, 48 layers); scale_0.01 norm — needs `labram-at-scale` extra |
+| 123 | `labram-at-scale-molecule-base` | - | - | Supported | - | - | - | - | encode | LaBraM-at-Scale Molecule-B (200-d, 12 layers); z-score clip-15 norm — needs `labram-at-scale` extra |
+| 124 | `labram-at-scale-molecule-large` | - | - | Supported | - | - | - | - | encode | LaBraM-at-Scale Molecule-L (400-d, 24 layers); z-score clip-15 norm — needs `labram-at-scale` extra |
+| 125 | `labram-at-scale-molecule-huge` | - | - | Supported | - | - | - | - | encode | LaBraM-at-Scale Molecule-H (800-d, 48 layers); z-score clip-15 norm — needs `labram-at-scale` extra |
+| 126 | `labram-at-scale-quark-base` | - | - | Supported | - | - | - | - | encode | LaBraM-at-Scale Quark-B (200-d, 12 layers); scale_0.01 norm — needs `labram-at-scale` extra |
+| 127 | `labram-at-scale-quark-large` | - | - | Supported | - | - | - | - | encode | LaBraM-at-Scale Quark-L (400-d, 24 layers); scale_0.01 norm — needs `labram-at-scale` extra |
+| 128 | `labram-at-scale-quark-huge` | - | - | Supported | - | - | - | - | encode | LaBraM-at-Scale Quark-H (800-d, 48 layers); scale_0.01 norm — needs `labram-at-scale` extra |
+| 129 | `labram-at-scale-quark-giant` | - | - | Supported | - | - | - | - | encode | LaBraM-at-Scale Quark-G (1600-d, 64 layers, ~2B params — 8 GB checkpoint); scale_0.01 norm — needs `labram-at-scale` extra |
+| 130 | `hear-base` | - | - | Supported | - | - | - | - | encode | HEAR Base (6 layers); montage-agnostic via 3D coords, 200 Hz, 4 s — needs `hear` extra |
+| 131 | `hear-large` | - | - | Supported | - | - | - | - | encode | HEAR Large (12 layers); montage-agnostic via 3D coords, 200 Hz, 4 s — needs `hear` extra |
+| 132 | `brainmass` | - | - | - | - | - | Supported | - | encode | BrainMass connectome encoder; Schaefer-100 series -> whole-scan Pearson FC -> 800-d — needs `brainmass` extra |
+| **Total** | **132 models** | - | - | EEG 94 · MEG 9 · iEEG 22 · fMRI 21 · fNIRS 8 | - | - | - | - | encode | — |
 
 All braindecode models need the `braindecode` extra. EEG models accept `--channels name1,name2,...` when the recording's channel count differs from the checkpoint's. `reve`, `reve-small`, `reve-large`, `luna` and `barista-coords` additionally need an MNE file — they read electrode positions from the header (`.npy` input is rejected).
 
@@ -564,7 +578,7 @@ See `AGENTS.md` (repo root and `packages/libs/obrian/`) for architecture, conven
 
 ## Status
 
-120 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
+132 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
 
 ## License
 

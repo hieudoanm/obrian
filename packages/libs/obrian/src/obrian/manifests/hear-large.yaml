@@ -1,0 +1,72 @@
+id: hear-large
+name: HEAR Large
+description: 'HEAR large (Chen et al. 2025, arXiv:2510.12515): Heterogeneous Electrode Adaptive Representation
+  — a LaBraM-derived transformer (12 layers, 8 attention heads, 200-d) pretrained on 8,782 h of EEG spanning
+  150+ electrode layouts. Montage-agnostic: spatial information enters through coordinate-based embeddings
+  and pairwise-distance attention bias in the MNE standard_1020 head frame, resolved per channel by name
+  (legacy T3/T4/T5/T6 aliases supported) or digitized positions. EEG only, 200 Hz, 0.1-75 Hz band-pass
+  + 50 Hz notch, 4 s windows, output mean-pooled patch tokens.'
+version: pretrained
+provider: OrangeP0P
+source:
+  repository: https://github.com/OrangeP0P/HEAR
+  model_hub: https://github.com/OrangeP0P/eeg-arena
+architecture:
+  framework: pytorch
+  params: 6518840
+modalities:
+- eeg
+published_modalities:
+- eeg
+capabilities:
+- encode
+adapter:
+  module: obrian.models.adapters.hear.adapter
+  class: HEARAdapter
+artifacts:
+- name: checkpoint
+  source: url
+  repository: https://github.com/OrangeP0P/HEAR/raw/e5a685ccab247624f5e1e97e85c9120d344e77f0/weights/large/checkpoint-49.pth
+  filename: checkpoint-49.pth
+requirements:
+  python: '>=3.12'
+  dependencies:
+  - timm>=1.0
+  - einops>=0.8
+  - torch
+  - mne
+  - numpy
+  - scipy
+license:
+  code: MIT
+  weights: MIT
+supported_devices:
+- cpu
+- mps
+- cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    requirement: standard_10_05_names_or_digitized_positions
+  window:
+    duration_seconds: 4
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: volts_to_microvolts_div100
+  bandpass_hz:
+  - 0.1
+  - 75.0
+  notch_hz:
+  - 50.0
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

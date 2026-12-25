@@ -23,10 +23,10 @@ describe('Models', () => {
     const ids = [...container.querySelectorAll('article h2')].map(
       (h) => h.textContent
     );
-    // neurolm-xl (1.7B) is the largest declared model;
+    // labram-at-scale-quark-giant (1.97B) is the largest declared model;
     // undeclared params sort last.
-    expect(ids[0]).toBe('neurolm-xl');
-    expect(ids).toHaveLength(120);
+    expect(ids[0]).toBe('labram-at-scale-quark-giant');
+    expect(ids).toHaveLength(132);
     expect(screen.getAllByText(/M params/).length).toBeGreaterThan(0);
   });
 });

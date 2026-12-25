@@ -217,6 +217,14 @@ vendored `data/` directory; `data/LEAF-ch65.{json,bvef}` are the upstream
 channel template assets. Weights: GitHub release v1.0
 `leaf-v1.0-pretrain.ckpt` (CBCR License 1.0).
 
+`obrian/vendor/hear/` is a subset of the EEG-Arena integration of HEAR
+(https://github.com/OrangeP0P/eeg-arena, MIT; upstream license text in
+`obrian/vendor/hear/LICENSE`): `models/HEAR/models/backbone.py` and
+`models/HEAR/models/channel_info.py`, with the timm imports rewritten to the
+`timm.layers`/`timm.models` namespace and the package-relative channel_info
+import flattened. Weights: github.com/OrangeP0P/HEAR `weights/base/checkpoint.pth`
+and `weights/large/checkpoint-49.pth` (MIT).
+
 CBCR License 1.0 and CC BY-NC 4.0 are non-commercial licenses. The vendored
 LEAF and OmniEEG components and their corresponding weights are not covered by
 OBrian's top-level MIT license; use them only under their upstream terms.

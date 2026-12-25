@@ -1,0 +1,60 @@
+id: brainmass
+name: BrainMass
+description: 'BrainMass (Yang et al., IEEE TMI 2024): brain network transformer pretrained with BYOL-style
+  masked self-supervision on resting-state connectomes. Input is a Schaefer-100 parcellated BOLD time
+  series; the adapter computes the Pearson-correlation FC matrix over the whole scan upstream-style, each
+  ROI token attending over its FC row. Output is the frozen 800-d connectome embedding of the authors''
+  SVM evaluation path (transformer + per-node dim-reduction; BYOL projection head excluded). fMRI only.'
+version: test.pth
+provider: podismine
+source:
+  repository: https://github.com/podismine/BrainMass
+architecture:
+  framework: pytorch
+  params: 10165800
+modalities:
+- fmri
+published_modalities:
+- fmri
+capabilities:
+- encode
+adapter:
+  module: obrian.models.adapters.brainmass.adapter
+  class: BrainMassAdapter
+artifacts:
+- name: checkpoint
+  source: url
+  repository: https://github.com/podismine/BrainMass/raw/main/checkpoints/checkpoints_test/test.pth
+  filename: test.pth
+requirements:
+  python: '>=3.12'
+  dependencies:
+  - torch
+  - numpy
+license:
+  code: other (no LICENSE file upstream)
+  weights: other (no LICENSE file upstream)
+supported_devices:
+- cpu
+- mps
+- cuda
+status: experimental
+input:
+  representation: parcellated_timeseries
+  channels:
+    count: 100
+    atlas: Schaefer-100
+  window:
+    duration_timepoints: whole-scan correlation
+preprocessing:
+  connectivity: pearson_corrcoef_nan_to_zero
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

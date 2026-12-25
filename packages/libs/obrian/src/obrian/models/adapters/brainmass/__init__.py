@@ -1,0 +1,1 @@
+"""BrainMass adapter package."""

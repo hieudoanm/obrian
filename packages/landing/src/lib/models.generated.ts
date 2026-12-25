@@ -4,3317 +4,5323 @@ import type { ModelEntry } from '../app/models/ModelsBrowser';
 
 export const GENERATED_MODELS: ModelEntry[] = [
   {
-    id: 'brain-jepa',
-    name: 'Brain-JEPA',
-    provider: 'Eric-LRL / eugenehp',
-    status: 'experimental',
-    description:
-      'Brain-JEPA (Eric-LRL et al., NeurIPS 2024 Spotlight): a brain-dynamics foundation model for parcellated fMRI. A ViT-Base encoder (12 layers, 768-d, 12 heads, ~86M params) embeds 450-ROI time series — 50 Tian Scale III subcortical + 400 Schaefer cortical ROIs in canonical order — using 16-TR temporal patches (4500 tokens), brain-gradient positional embeddings and RoPE-free sincos temporal structure, pretrained on UK Biobank resting-state fMRI with spatiotemporal JEPA masking. Input is downsampled to 160 frames and globally z-scored upstream-style. fMRI only. NOTE: weights are the safetensors conversion by eugenehp/brainjepa (MIT); this adapter is a clean-room PyTorch reimplementation of the encoder mirroring the brainjepa-rs reference port (predictor/target_encoder unused).',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'mit',
-      weights: 'mit',
-    },
-    params: 86000000,
-    tags: ['fmri', 'parcellated', 'encode'],
-    specs: ['86M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/eugenehp/brainjepa',
-  },
-  {
-    id: 'axon',
-    name: 'AXON',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'AXON (axis-factorized EEG foundation model, Jain et al. 2026): fixed 19-channel 10-20 montage matched by name, 200 Hz, 10 s windows; temporal + spatial attention paths with a per-token gate. The model z-scores each channel within each window internally.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'Apache-2.0',
-    },
-    params: 118600000,
-    tags: ['eeg', '200Hz', '10s windows', '19ch', 'encode'],
-    specs: ['118.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/MannasAI/pratibha-axon',
-  },
-  {
-    id: 'barista-coords',
-    name: 'BaRISTA (coords)',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      "BaRISTA (Oganesian, Hashemi & Shanechi 2025, arXiv:2512.12135, NeurIPS 2025): iEEG foundation model pretrained on Brain Treebank sEEG (~43.5 h, 10 subjects) — shared temporal CNN + joint space-time transformer with learned spatial embeddings. This adapter exposes the ``coords`` spatial scale: electrode positions from the MNE header are binned into the released 200^3 coordinate grid, so any iEEG montage works. Mean-pooled encoder embedding; pretrained geometry 64 ch x 6144 samples @ 2048 Hz (3 s), but channel count and window length are flexible. braindecode port; weights converted from the authors' release (USC academic non-commercial license).",
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'other',
-    },
-    params: null,
-    tags: ['ieeg', '2048Hz', '3s windows', 'electrode positions', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/BaRISTA-coords',
-  },
-  {
-    id: 'bbl',
-    name: 'BBL',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      "BBL (Backbone for Brain Latents, MEG): fixed 306-channel Elekta Neuromag montage in FIF order, 250 Hz, 0.5 s windows; 0.1-120 Hz + 50/100 Hz notches, median/IQR clip, window demean per authors' pipeline..",
-    modalities: ['meg'],
-    publishedModalities: ['meg'],
-    verification: {
-      meg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'mit',
-    },
-    params: 41351330,
-    tags: ['meg', '250Hz', '0.5s windows', '306ch', 'encode'],
-    specs: ['41.4M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/bbl-pretrained',
-  },
-  {
-    id: 'bendr',
-    name: 'BENDR',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'BENDR: Benchmark EEG trans-former for Self-Supervised learning (Kostas et al. 2021, arXiv:2105.11233), pretrained on the TUH EEG Corpus. EEG only: 20 channels, 250 Hz, 4 s windows.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'BSD-3-Clause',
-    },
-    params: null,
-    tags: ['eeg', '250Hz', '4s windows', '20ch', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/braindecode-bendr',
-  },
-  {
-    id: 'biot-prest',
-    name: 'BIOT (PREST)',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'BIOT variant (Yang et al. 2023, arXiv:2305.10351) pretrained on the PREST resting-state EEG dataset — 16 channels, 200 Hz, 5 s windows. Same architecture and positional channel handling as the six-datasets BIOT checkpoint; any 16 channels work.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'BSD-3-Clause',
-    },
-    params: 3442690,
-    tags: ['eeg', '200Hz', '5s windows', '16ch', 'encode'],
-    specs: ['3.4M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/biot-pretrained-prest-16chs',
-  },
-  {
-    id: 'biot-shhs',
-    name: 'BIOT (SHHS+PREST)',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'BIOT variant (Yang et al. 2023, arXiv:2305.10351) pretrained on SHHS and PREST sleep/resting-state EEG — 18 channels, 200 Hz, 5 s windows. Same architecture and positional channel handling as the six-datasets BIOT checkpoint; any 18 channels work.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'BSD-3-Clause',
-    },
-    params: 3443202,
-    tags: ['eeg', '200Hz', '5s windows', '18ch', 'encode'],
-    specs: ['3.4M params', 'cpu · mps · cuda'],
-    upstream:
-      'https://huggingface.co/braindecode/biot-pretrained-shhs-prest-18chs',
-  },
-  {
-    id: 'biot-six-datasets',
-    name: 'BIOT',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Biosignal Transformer (Yang et al. 2023): channel-as-token linear Transformer pretrained on six EEG datasets. EEG only, 200 Hz, 5 s windows, fixed channel count per checkpoint.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'BSD-3-Clause',
-      weights: 'BSD-3-Clause',
-    },
-    params: 3440000,
-    tags: ['eeg', '200Hz', '5s windows', '18ch', 'encode'],
-    specs: ['3.4M params', 'cpu · mps · cuda'],
-    upstream:
-      'https://huggingface.co/braindecode/biot-pretrained-six-datasets-18chs',
-  },
-  {
-    id: 'brainbert',
-    name: 'BrainBERT',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Self-supervised foundation model for intracranial signals (Wang et al. 2023, arXiv:2302.14367): masked spectrogram modelling over per-channel STFTs. iEEG (sEEG/ECoG) only, 2048 Hz, 1 s windows, variable channel count.',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'unstated-on-hf-card',
-    },
-    params: null,
-    tags: ['ieeg', '2048Hz', '1s windows', 'any channels', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/brainbert-pretrained',
-  },
-  {
-    id: 'brainomni-base',
-    name: 'BrainOmni',
-    provider: 'OpenTSLab',
-    status: 'experimental',
-    description:
-      'Brain foundation model for unified EEG and MEG signals (Xiao et al. 2025, NeurIPS, arXiv:2505.18185): frozen BrainTokenizer + criss-cross attention. EEG only in v0.1 (MEG needs coil-orientation validation). 256 Hz, 2 s windows, montage-adaptive via sensor positions.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg', 'meg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      meg: {
-        implemented: false,
-        tested: false,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: null,
-    tags: ['eeg', '256Hz', '2s windows', 'electrode positions', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/brainomni-base-pretrained',
-  },
-  {
-    id: 'brainomni-tiny',
-    name: 'BrainOmni Tiny',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'BrainOmni Tiny (Xiao et al. 2025, NeurIPS): compact variant of the BrainOmni EEG foundation model — frozen BrainTokenizer + criss-cross attention over a canonical EEG layout. 256 Hz, 2 s windows, montage adapted from sensor positions (requires an MNE-readable file with channel locations). Same adapter and pipeline as brainomni-base; only the checkpoint differs.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: 15417832,
-    tags: ['eeg', '256Hz', '2s windows', 'electrode positions', 'encode'],
-    specs: ['15.4M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/brainomni-tiny-pretrained',
-  },
-  {
-    id: 'braintokenizer',
-    name: 'BrainTokenizer',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'BrainTokenizer (BrainOmni stage-1 VQ tokenizer): fixed 19-channel montage matched by name, 256 Hz, 2 s windows; virtual-reference + group-std norm per BrainOmni; outputs (B,16,T,256) VQ latents..',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'mit',
-    },
-    params: 6100966,
-    tags: ['eeg', '256Hz', '2s windows', '19ch', 'encode'],
-    specs: ['6.1M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/braintokenizer-pretrained',
-  },
-  {
-    id: 'brant',
-    name: 'Brant',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Foundation model for intracranial neural signals (Zhang et al. 2023, NeurIPS): temporal + spatial transformers over iEEG patches, pretrained on ~1 TB of sEEG. iEEG only: 16 channels, 250 Hz, 90 s windows. ~508M params.',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'Apache-2.0',
-    },
-    params: 508000000,
-    tags: ['ieeg', '250Hz', '90s windows', '16ch', 'encode'],
-    specs: ['508M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/brant-pretrained',
-  },
-  {
-    id: 'cbramod',
-    name: 'CBraMod',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Criss-Cross Brain Foundation Model for EEG decoding (Wang et al. 2024, arXiv:2412.07236), pretrained on TUEG (>9,000 h). EEG only: 19 channels, 200 Hz, 30 s windows.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'BSD-3-Clause',
-      weights: 'BSD-3-Clause',
-    },
-    params: 4920000,
-    tags: ['eeg', '200Hz', '30s windows', '19ch', 'encode'],
-    specs: ['4.9M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/cbramod-pretrained',
-  },
-  {
-    id: 'codebrain',
-    name: 'CodeBrain',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'CodeBrain (Ma et al. 2026, ICLR 2026): two-stage EEG foundation model — TFDual-Tokenizer decoupled time/frequency tokenization plus an EEGSSM backbone with multi-scale convolutions and sliding-window attention, pretrained on TUEG (~9,246 h). EEG only, 200 Hz, 30 s windows, fixed 19-channel 10-10 montage (C3..T6 matched by name).',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'BSD-3-Clause',
-    },
-    params: 106557802,
-    tags: ['eeg', '200Hz', '30s windows', '19ch', 'encode'],
-    specs: ['106.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/codebrain-pretrained',
-  },
-  {
-    id: 'corteg-small',
-    name: 'CORTEG-Small',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'CORTEG-Small (intracranial EEG foundation model, braindecode port): 8 channels, 128 Hz, 1 s windows; electrode positions from channel locs; per-channel z-score..',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'MIT',
-    },
-    params: 25315328,
-    tags: ['ieeg', '128Hz', '1s windows', '8ch', 'encode'],
-    specs: ['25.3M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/corteg-small-pretrained',
-  },
-  {
-    id: 'corteg-stanford-pooled',
-    name: 'CORTEG Stanford Pooled',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'CORTEG Stanford pooled model (finger flexion, nine patients, LoRA folded; braindecode port): 8 channels, 128 Hz, 1 s windows; electrode positions from channel locs; per-channel z-score..',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'MIT',
-    },
-    params: 25459988,
-    tags: ['ieeg', '128Hz', '1s windows', '8ch', 'encode'],
-    specs: ['25.5M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/corteg-stanford-pooled',
-  },
-  {
-    id: 'diver-01s-tiny',
-    name: 'DIVER-1 0.1s Tiny',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'DIVER-1 0.1s Tiny (intracranial EEG foundation model, braindecode port): any channel count/montage at 500 Hz, 1 s windows; channel metadata from locs; per-channel p95 scale adapter-chosen..',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'MIT',
-    },
-    params: 12660546,
-    tags: ['ieeg', '500Hz', '1s windows', 'encode'],
-    specs: ['12.7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/DIVER-1-0.1s-tiny',
-  },
-  {
-    id: 'diver-1s-small',
-    name: 'DIVER-1 1s Small',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'DIVER-1 1s Small (joint intracranial/scalp EEG foundation model, braindecode port): any channel count/montage at 500 Hz, 2 s windows; channel metadata from locs; per-channel p95 scale adapter-chosen..',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg', 'eeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'MIT',
-    },
-    params: 50640964,
-    tags: ['ieeg', '500Hz', '2s windows', 'encode'],
-    specs: ['50.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/DIVER-1-1s-small',
-  },
-  {
-    id: 'duin',
-    name: 'DuIN',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'DuIN (sEEG speech decoding): 10 channels, 1000 Hz, 3 s windows, per-channel z-score input. Weights are single-subject — arbitrary montages are out-of-distribution.',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'None',
-    },
-    params: 104584000,
-    tags: ['ieeg', '1000Hz', '3s windows', '10ch', 'encode'],
-    specs: ['104.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/duin-pretrained',
-  },
-  {
-    id: 'eegdino-medium',
-    name: 'EEG-DINO Medium',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'EEG-DINO Medium (Wang et al. 2025, MICCAI): larger variant of the DINOv2-style hierarchical self-distillation encoder pretrained on TUEG (>9,000 h, 19 common 10-20 channels, CBraMod preprocessing). EEG only, 200 Hz, 5 s windows, fixed 19-channel montage (Fp1..O2 matched by name).',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'BSD-3-Clause',
-    },
-    params: 34445250,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['34.4M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/eegdino-medium-pretrained',
-  },
-  {
-    id: 'eegdino-small',
-    name: 'EEG-DINO',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'EEG-DINO Small (Wang et al. 2025, MICCAI): DINOv2-style hierarchical self-distillation pretrained on TUEG (>9,000 h, 19 common 10-20 channels, CBraMod preprocessing). EEG only, 200 Hz, 5 s windows, fixed 19-channel montage (Fp1..O2 matched by name).',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'BSD-3-Clause',
-    },
-    params: 4539596,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['4.5M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/eegdino-small-pretrained',
-  },
-  {
-    id: 'eegpt',
-    name: 'EEGPT',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'EEG Pretrained Transformer (Wang et al. 2024, NeurIPS): channel- and patch-level masked autoencoding pretrained on PhysioNetMI, HGD, TSU and SEED. EEG only, 256 Hz, 4 s windows, fixed 62-channel montage (FP1..O2 matched by name).',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'BSD-3-Clause',
-    },
-    params: 25287168,
-    tags: ['eeg', '256Hz', '4s windows', '62ch', 'encode'],
-    specs: ['25.3M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/eegpt-pretrained',
-  },
-  {
-    id: 'epint',
-    name: 'EpiNT',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'EpiNT (Zhang et al. 2025, arXiv:2506.17068): cross-modal epileptic signal harmonization transformer pretrained on scalp EEG and iEEG. Channel- independent — any montage works; each channel is encoded alone and class tokens averaged. EEG only in this runtime, 256 Hz, 12 s windows.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: 19194884,
-    tags: ['eeg', '256Hz', '12s windows', 'encode'],
-    specs: ['19.2M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/epint-pretrained',
-  },
-  {
-    id: 'geonirs-base',
-    name: 'GeoNIRS-Base',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'GeoNIRS-Base (fNIRS foundation model): any even HbO/HbR channel pairs at 5 Hz, 30 s windows; geometry from channel locs; per-chromophore z-score adapter-chosen..',
-    modalities: ['fnirs'],
-    publishedModalities: ['fnirs'],
-    verification: {
-      fnirs: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'other',
-    },
-    params: 4443456,
-    tags: ['fnirs', '5Hz', '30s windows', 'encode'],
-    specs: ['4.4M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/geonirs-base-pretrained',
-  },
-  {
-    id: 'geonirs-large',
-    name: 'GeoNIRS-Large',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'GeoNIRS-Large (fNIRS foundation model): any even HbO/HbR channel pairs at 5 Hz, 30 s windows; geometry from channel locs; per-chromophore z-score adapter-chosen.',
-    modalities: ['fnirs'],
-    publishedModalities: ['fnirs'],
-    verification: {
-      fnirs: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'other',
-    },
-    params: 24394304,
-    tags: ['fnirs', '5Hz', '30s windows', 'encode'],
-    specs: ['24.4M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/geonirs-large-pretrained',
-  },
-  {
-    id: 'eeg-fm-masking-jepa-r12cm-l2',
-    name: 'Guetschel2026 JEPA r12cm L2',
-    provider: 'PierreGtch',
-    status: 'experimental',
-    description:
-      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the wide-spatial JEPA variant pretrained with the JEPA objective and spatial-radius 12cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-4.0',
-    },
-    params: 12700000,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['12.7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r12cm_L2',
-  },
-  {
-    id: 'eeg-fm-masking-jepa-r6cm-l2',
-    name: 'Guetschel2026 JEPA r6cm L2',
-    provider: 'PierreGtch',
-    status: 'experimental',
-    description:
-      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the local-spatial JEPA variant pretrained with the JEPA objective and spatial-radius 6cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-4.0',
-    },
-    params: 12700000,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['12.7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r6cm_L2',
-  },
-  {
-    id: 'eeg-fm-masking-jepa-r9cm-l2',
-    name: 'Guetschel2026 JEPA r9cm L2',
-    provider: 'PierreGtch',
-    status: 'experimental',
-    description:
-      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the recommended JEPA checkpoint pretrained with the JEPA objective and spatial-radius 9cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-4.0',
-    },
-    params: 12700000,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['12.7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r9cm_L2',
-  },
-  {
-    id: 'eeg-fm-masking-mae-r12cm-l2',
-    name: 'Guetschel2026 MAE r12cm L2',
-    provider: 'PierreGtch',
-    status: 'experimental',
-    description:
-      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the wide-spatial MAE variant pretrained with the MAE objective and spatial-radius 12cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-4.0',
-    },
-    params: 12700000,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['12.7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r12cm_L2',
-  },
-  {
-    id: 'eeg-fm-masking-mae-r6cm-l2',
-    name: 'Guetschel2026 MAE r6cm L2',
-    provider: 'PierreGtch',
-    status: 'experimental',
-    description:
-      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the local-spatial MAE variant pretrained with the MAE objective and spatial-radius 6cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-4.0',
-    },
-    params: 12700000,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['12.7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r6cm_L2',
-  },
-  {
-    id: 'eeg-fm-masking-mae-r9cm-l2',
-    name: 'Guetschel2026 MAE r9cm L2',
-    provider: 'PierreGtch',
-    status: 'experimental',
-    description:
-      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the recommended MAE checkpoint pretrained with the MAE objective and spatial-radius 9cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-4.0',
-    },
-    params: 12700000,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['12.7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r9cm_L2',
-  },
-  {
-    id: 'eeg-fm-masking-mae-r9cm-l4',
-    name: 'Guetschel2026 MAE r9cm L4',
-    provider: 'PierreGtch',
-    status: 'experimental',
-    description:
-      'Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the longer-mask MAE variant pretrained with the MAE objective and spatial-radius 9cm, temporal-length L4 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-4.0',
-    },
-    params: 12700000,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['12.7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r9cm_L4',
-  },
-  {
-    id: 'jungmae',
-    name: 'JungMAE',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      "JungMAE (Jung, Lee & An 2025, IEEE BCI; weights from the GeoNIRS release, Li et al. 2026): masked-autoencoder fNIRS foundation model. fNIRS only, 5 Hz, 12 s windows, exactly 40 channels = 20 HbO/HbR source-detector pairs. Channels are paired by name (MNE hbo/hbr channel types take precedence) and interleaved as [HbO_1, HbR_1, ...]. Input must be HbO/HbR concentration channels (e.g. SNIRF hbo/hbr); the adapter z-scores each chromophore per recording over all valid channels and time points, matching the GeoNIRS paper's documented preparation. The model treats NaN as missing data.",
-    modalities: ['fnirs'],
-    publishedModalities: ['fnirs'],
-    verification: {
-      fnirs: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'other',
-    },
-    params: 1783872,
-    tags: ['fnirs', '5Hz', '12s windows', '40ch', 'encode'],
-    specs: ['1.8M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/jungmae-pretrained',
-  },
-  {
-    id: 'labram-braindecode',
-    name: 'LaBraM (Braindecode weights)',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'LaBraM (Jiang et al. 2024, arXiv:2405.18765, ICLR 2024) with the braindecode-converted base checkpoint: VQ-token masked prediction pretrained on ~2,500 h from ~20 datasets. EEG only, 200 Hz, 1 s patches, up to 128 canonical 10-10 channels (subset allowed via channel names). Alternative weight conversion of the same architecture as ``labram``.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: 5820000,
-    tags: ['eeg', '200Hz', '15s windows', '≤128ch', 'encode'],
-    specs: ['5.8M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/Labram-Braindecode',
-  },
-  {
-    id: 'labram',
-    name: 'LaBraM',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Large Brain Model for EEG (Jiang et al. 2024, arXiv:2405.18765, ICLR 2024): VQ-token masked prediction pretrained on ~2,500 h from ~20 datasets. EEG only, 200 Hz, 1 s patches, up to 128 canonical 10-10 channels (subset allowed via channel names).',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'BSD-3-Clause',
-    },
-    params: 5820000,
-    tags: ['eeg', '200Hz', '15s windows', '≤128ch', 'encode'],
-    specs: ['5.8M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/labram-pretrained',
-  },
-  {
-    id: 'mapa',
-    name: 'MAPA',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MAPA (iEEG foundation model, Brain Treebank): 4 channels, 2048 Hz, 1 s windows; spectrogram frontend z-scores internally, raw input unscaled.',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'None',
-    },
-    params: 21338498,
-    tags: ['ieeg', '2048Hz', '1s windows', '4ch', 'encode'],
-    specs: ['21.3M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/mapa-pretrained',
-  },
-  {
-    id: 'megxl',
-    name: 'MEGXL',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MEG-XL (MEG foundation model): fixed 306-channel Neuromag montage matched by name, 50 Hz, 150 s windows; 0.1-20 Hz band-pass post-resample (upstream 0.1-40 Hz is pre-downsample), baseline correction and per-epoch robust scaling not reproduced (recorded deviation).',
-    modalities: ['meg'],
-    publishedModalities: ['meg'],
-    verification: {
-      meg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'None',
-    },
-    params: 24219758,
-    tags: ['meg', '50Hz', '150s windows', '306ch', 'encode'],
-    specs: ['24.2M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/megxl-pretrained',
-  },
-  {
-    id: 'mirepnet',
-    name: 'MIRepNet',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MIRepNet (Liu et al., motor-imagery EEG foundation model): CNN+Transformer pretrained for motor-imagery decoding. EEG only, 250 Hz, 4 s windows, fixed 45-channel motor-area montage (F7..P8 matched by name). The released checkpoint does not apply upstream preprocessing, so the adapter applies the documented 8-30 Hz band-pass; Euclidean alignment (per-subject multi-trial step) is not applied and is recorded as a deviation.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: 5143299,
-    tags: ['eeg', '250Hz', '4s windows', '45ch', 'encode'],
-    specs: ['5.1M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/mirepnet-pretrained',
-  },
-  {
-    id: 'mtrenirs',
-    name: 'MtReNIRS',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MtReNIRS (fNIRS foundation model, braindecode port): any HbO/HbR pairs at 10 Hz, 10 s windows; canonical coordinates + chromophore passed per encode from channel locs; 0.01-0.5 Hz band-pass + per-channel z-score..',
-    modalities: ['fnirs'],
-    publishedModalities: ['fnirs'],
-    verification: {
-      fnirs: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'MIT',
-    },
-    params: 1226368,
-    tags: ['fnirs', '10Hz', '10s windows', 'encode'],
-    specs: ['1.2M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/mtrenirs-pretrained',
-  },
-  {
-    id: 'mvpformer-m-pretrained',
-    name: 'MVPFormer-M',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MVPFormer-M (d_model 2048, 24 layers) pretrained: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'apache-2.0',
-    },
-    params: 1239089714,
-    tags: ['ieeg', '512Hz', '20s windows', '32ch', 'encode'],
-    specs: ['1.2B params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/mvpformer-m-pretrained',
-  },
-  {
-    id: 'mvpformer-m-swec',
-    name: 'MVPFormer-M-SWEC',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MVPFormer-M (d_model 2048, 24 layers) generatively pretrained on SWEC iEEG: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'apache-2.0',
-    },
-    params: 1239089714,
-    tags: ['ieeg', '512Hz', '20s windows', '32ch', 'encode'],
-    specs: ['1.2B params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/mvpformer-m-swec',
-  },
-  {
-    id: 'mvpformer-s-fnusa',
-    name: 'MVPFormer-S-FNUSA',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MVPFormer-S generatively pretrained on FNUSA iEEG: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'apache-2.0',
-    },
-    params: 73579314,
-    tags: ['ieeg', '512Hz', '20s windows', '32ch', 'encode'],
-    specs: ['73.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/mvpformer-s-fnusa',
-  },
-  {
-    id: 'mvpformer-s-mayo',
-    name: 'MVPFormer-S-MAYO',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MVPFormer-S generatively pretrained on MAYO iEEG: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'apache-2.0',
-    },
-    params: 73579314,
-    tags: ['ieeg', '512Hz', '20s windows', '32ch', 'encode'],
-    specs: ['73.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/mvpformer-s-mayo',
-  },
-  {
-    id: 'mvpformer-s-swec',
-    name: 'MVPFormer-S-SWEC',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MVPFormer-S generatively pretrained on SWEC iEEG: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'apache-2.0',
-    },
-    params: 73579314,
-    tags: ['ieeg', '512Hz', '20s windows', '32ch', 'encode'],
-    specs: ['73.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/mvpformer-s-swec',
-  },
-  {
-    id: 'mvpformer-s',
-    name: 'MVPFormer-S',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MVPFormer-S (generatively pretrained on SWEC iEEG): 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen.',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'None',
-    },
-    params: 73579314,
-    tags: ['ieeg', '512Hz', '20s windows', '32ch', 'encode'],
-    specs: ['73.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/mvpformer-s-pretrained',
-  },
-  {
-    id: 'neurorvq',
-    name: 'NeuroRVQ',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'NeuroRVQ (Barmpas et al. 2026, arXiv:2510.13068): multi-scale biosignal tokenizer combining four temporal convolution scales with a shared transformer, pretrained on EEG (and other modalities upstream). EEG only, 200 Hz, 4 s windows, fixed 19-channel 10-20 montage (Fp1..O2 matched by name). Weights are CC BY-NC 4.0 — non-commercial use only.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: 5869088,
-    tags: ['eeg', '200Hz', '4s windows', '19ch', 'encode'],
-    specs: ['5.9M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/neurorvq-eeg-pretrained',
-  },
-  {
-    id: 'pratibha2',
-    name: 'Pratibha2',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Pratibha2 (position-aware EEG model): fixed 19-channel 10-20 montage matched by name, 200 Hz, 5 s windows; model z-scores per channel per window internally.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'None',
-    },
-    params: 92813824,
-    tags: ['eeg', '200Hz', '5s windows', '19ch', 'encode'],
-    specs: ['92.8M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/pratibha2-pretrained',
-  },
-  {
-    id: 'samba-100s',
-    name: 'SAMBA-100s',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      "SAMBA-100s (authors' retrained encoder, Mamba-2 + CDSE): fixed 94-channel montage matched by name, 128 Hz, 100 s windows; per-channel p95 of each window per docs..",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'other',
-    },
-    params: 391987,
-    tags: ['eeg', '128Hz', '100s windows', '94ch', 'encode'],
-    specs: ['392K params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/samba-100s-pretrained',
-  },
-  {
-    id: 'samba-2s',
-    name: 'SAMBA-2s',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      "SAMBA-2s (authors' retrained encoder, Mamba-2 + CDSE): fixed 94-channel montage matched by name, 128 Hz, 2 s windows; per-channel p95 of each window per docs..",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'other',
-    },
-    params: 391987,
-    tags: ['eeg', '128Hz', '2s windows', '94ch', 'encode'],
-    specs: ['392K params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/samba-2s-pretrained',
-  },
-  {
-    id: 'signal-jepa-without-chans',
-    name: 'Signal-JEPA (channel-agnostic)',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Signal-JEPA without-chans variant: channel embedding re-initialized from a fixed 19-channel colin27_1020 montage, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + V->uV per docs..',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'mit',
-    },
-    params: 3454992,
-    tags: ['eeg', '128Hz', '2s windows', '19ch', 'encode'],
-    specs: ['3.5M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/signal-jepa_without-chans',
-  },
-  {
-    id: 'signal-jepa',
-    name: 'Signal-JEPA (62-ch)',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Signal-JEPA channel-aligned variant: fixed 62-channel pretrain montage matched by name, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + V->uV per docs..',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'mit',
-    },
-    params: 3456852,
-    tags: ['eeg', '128Hz', '2s windows', '62ch', 'encode'],
-    specs: ['3.5M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/signal-jepa',
-  },
-  {
-    id: 'signaljepa-contextual',
-    name: 'Signal-JEPA Contextual',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Signal-JEPA Contextual downstream architecture (braindecode port): fixed 19-channel montage, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + volts->microvolts..',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'MIT',
-    },
-    params: 3456156,
-    tags: ['eeg', '128Hz', '2s windows', '19ch', 'encode'],
-    specs: ['3.5M params', 'cpu · mps · cuda'],
-    upstream:
-      'https://huggingface.co/braindecode/SignalJEPA-Contextual-pretrained',
-  },
-  {
-    id: 'signaljepa-postlocal',
-    name: 'Signal-JEPA PostLocal',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Signal-JEPA PostLocal downstream architecture (braindecode port): feature encoder only, any channel count, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + volts->microvolts..',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'MIT',
-    },
-    params: 14434,
-    tags: ['eeg', '128Hz', '2s windows', 'encode'],
-    specs: ['14.4K params', 'cpu · mps · cuda'],
-    upstream:
-      'https://huggingface.co/braindecode/SignalJEPA-PostLocal-pretrained',
-  },
-  {
-    id: 'signaljepa-prelocal',
-    name: 'Signal-JEPA PreLocal',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Signal-JEPA PreLocal variant: same 19-channel montage and preprocessing, locally-pretrained weights.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'None',
-    },
-    params: 14434,
-    tags: ['eeg', '128Hz', '2s windows', '19ch', 'encode'],
-    specs: ['14.4K params', 'cpu · mps · cuda'],
-    upstream:
-      'https://huggingface.co/braindecode/SignalJEPA-PreLocal-pretrained',
-  },
-  {
-    id: 'signaljepa-pretrained',
-    name: 'Signal-JEPA',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'Signal-JEPA (S-JEPA EEG foundation model): fixed 19-channel montage matched by name, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + V->uV per docs.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'None',
-    },
-    params: 3455562,
-    tags: ['eeg', '128Hz', '2s windows', '19ch', 'encode'],
-    specs: ['3.5M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/SignalJEPA-pretrained',
-  },
-  {
-    id: 'sleepfm',
-    name: 'SleepFM',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'SleepFM (Thapa et al. 2026, Nature Medicine): multimodal polysomnography foundation model; this adapter exposes the EEG path of the braindecode port. EEG only, 128 Hz, 30 s windows. The released encoder is contrastive and carries no classification head — final_layer is randomly initialised, so outputs are encoder features for downstream fine-tuning or probing. Channel count follows the checkpoint (4); attention pooling makes the encoder channel-set agnostic in principle, but only the released geometry is exercised here. Scale: per-channel p95 absolute (adapter-chosen; the upstream preprocessing recipe is not published as a fixed spec).',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: 4848550,
-    tags: ['eeg', '128Hz', '30s windows', '4ch', 'encode'],
-    specs: ['4.8M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/SleepFM',
-  },
-  {
-    id: 'sleepfmstager',
-    name: 'SleepFM Stager',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'SleepFMStager: SleepFM encoder + trained 5-class sleep-staging head (outputs logits, not features). EEG path, 128 Hz, 30 s windows, 4 channels; CC BY-NC weights.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'CC-BY-NC-4.0',
-      weights: 'None',
-    },
-    params: 6590891,
-    tags: ['eeg', '128Hz', '30s windows', '4ch', 'encode'],
-    specs: ['6.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/SleepFMStager',
-  },
-  {
-    id: 'steegformer-base',
-    name: 'STEEGFormer Base',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'STEEGFormer-base (85M masked-autoencoder EEG transformer): exactly 22 channels, 128 Hz windows, name-resolved positional vocabulary.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'None',
-    },
-    params: 85184260,
-    tags: ['eeg', '128Hz', '7.8125s windows', '22ch', 'encode'],
-    specs: ['85.2M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/STEEGFormer-base',
-  },
-  {
-    id: 'steegformer-large',
-    name: 'STEEGFormer Large',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'STEEGFormer-large (302M masked-autoencoder EEG transformer): exactly 22 channels, 128 Hz windows, name-resolved positional vocabulary.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'None',
-    },
-    params: 302482436,
-    tags: ['eeg', '128Hz', '7.8125s windows', '22ch', 'encode'],
-    specs: ['302.5M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/STEEGFormer-large',
-  },
-  {
-    id: 'steegformer-largev2',
-    name: 'STEEGFormer LargeV2',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'STEEGFormer-largeV2 (302M, 256-slot HBN channel vocabulary): exactly 22 channels, 128 Hz windows, name-resolved positional vocabulary.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'None',
-    },
-    params: 302596100,
-    tags: ['eeg', '128Hz', '7.8125s windows', '22ch', 'encode'],
-    specs: ['302.6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/STEEGFormer-largeV2',
-  },
-  {
-    id: 'steegformer-small',
-    name: 'STEEGFormer Small',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'STEEGFormer-small (masked-autoencoder EEG transformer): exactly 22 channels, 128 Hz windows, name-resolved positional vocabulary.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'None',
-    },
-    params: 25305604,
-    tags: ['eeg', '128Hz', '7.8125s windows', '22ch', 'encode'],
-    specs: ['25.3M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/STEEGFormer-small',
-  },
-  {
-    id: 'tfm-tokenizer',
-    name: 'TFM-Tokenizer',
-    provider: 'huggingface',
-    status: 'experimental',
-    description:
-      'Time-Frequency Motif tokenizer (Pradeepkumar et al., ICLR 2026): VQ-VAE that tokenizes each EEG channel independently into motif embeddings; the adapter mean-pools the pre-quantization token embeddings over frames and channels. Any channel count; 200 Hz, 10 s windows (19 tokens per channel).',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: 641812,
-    tags: ['eeg', '200Hz', '10s windows', 'any channels', 'encode'],
-    specs: ['641.8K params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Jathurshan/TFM-Tokenizer',
-  },
-  {
-    id: 'zuna',
-    name: 'ZUNA',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'ZUNA1.1 (EEG masked-autoencoder foundation model, braindecode port): fixed 19-channel montage, 256 Hz, 1.5 s windows; 0.5 Hz high-pass + per-window average reference and per-channel z-score (upstream pipeline)..',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'Apache-2.0',
-    },
-    params: 172101664,
-    tags: ['eeg', '256Hz', '1.5s windows', '19ch', 'encode'],
-    specs: ['172.1M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/ZUNA',
-  },
-  {
-    id: 'braindit',
-    name: 'Brain-DiT',
-    provider: 'BrainDiT',
-    status: 'experimental',
-    description:
-      'Brain-DiT (REDMAO4869, MICCAI 2026) universal multi-state fMRI foundation model: a metadata-conditioned Diffusion Transformer (DiT) treating 424-ROI parcellated BOLD timeseries as a 2-D latent map (1, ROI, T). OBrian implements the upstream Stage-3 feature-extraction protocol: the recording is cut into non-overlapping 40-TR clips (raw values, upstream ``zscore: false``), noise is added at timestep 100, the denoiser runs with null (unconditional) metadata conditioning, and mean-pooled tokens from capture layers -4/-2/-1 are concatenated into the embedding. fMRI only; ROI atlas AA424.',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'other',
-      weights: 'other',
-    },
-    params: null,
-    tags: [
-      'fmri',
-      '40-TR windows',
-      '424ch',
-      'AA424 parcels',
-      'parcellated',
-      'encode',
+    "id": "brain-jepa",
+    "name": "Brain-JEPA",
+    "provider": "Eric-LRL / eugenehp",
+    "status": "experimental",
+    "description": "Brain-JEPA (Eric-LRL et al., NeurIPS 2024 Spotlight): a brain-dynamics foundation model for parcellated fMRI. A ViT-Base encoder (12 layers, 768-d, 12 heads, ~86M params) embeds 450-ROI time series — 50 Tian Scale III subcortical + 400 Schaefer cortical ROIs in canonical order — using 16-TR temporal patches (4500 tokens), brain-gradient positional embeddings and RoPE-free sincos temporal structure, pretrained on UK Biobank resting-state fMRI with spatiotemporal JEPA masking. Input is downsampled to 160 frames and globally z-scored upstream-style. fMRI only. NOTE: weights are the safetensors conversion by eugenehp/brainjepa (MIT); this adapter is a clean-room PyTorch reimplementation of the encoder mirroring the brainjepa-rs reference port (predictor/target_encoder unused).",
+    "modalities": [
+      "fmri"
     ],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/BrainDiT/BrainDiT',
-  },
-  {
-    id: 'braingfm',
-    name: 'BrainGFM',
-    provider: 'lehigh-stanford',
-    status: 'experimental',
-    description:
-      "BrainGFM (Wei et al., ICLR 2026): graph foundation model for brain connectomes — UGFormer + MoE-GCN encoder over functional-connectivity graphs with parcellation and disease prompt tokens. This adapter exposes the self-supervised pretrained checkpoint (Schaefer-100 FC matrices, disease_type 'none') and returns the 512-d graph embedding. fMRI connectivity input — callers supply the FC matrix themselves.",
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'CC-BY-NC-SA-4.0',
-      weights: 'CC-BY-NC-SA-4.0',
-    },
-    params: null,
-    tags: ['fmri', '100ch', 'Schaefer-100 parcels', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://github.com/weixinxu666/BrainGFM/tree/main/checkpoint',
-  },
-  {
-    id: 'brainlm',
-    name: 'BrainLM',
-    provider: 'vandijklab',
-    status: 'experimental',
-    description:
-      'Brain Language Model (van Dijk Lab, Yale; ICLR 2024): ViT-MAE pretrained on 6,700 h of parcellated fMRI (UK Biobank + HCP). fMRI only, A424 parcels, 200-TR windows. Weights: 111M-param checkpoint (650M needs flash-attn).',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'CC-BY-NC-ND-4.0',
-      weights: 'CC-BY-NC-ND-4.0',
-    },
-    params: 111000000,
-    tags: [
-      'fmri',
-      '200-TR windows',
-      '424ch',
-      'A424 parcels',
-      'parcellated',
-      'encode',
+    "publishedModalities": [
+      "fmri"
     ],
-    specs: ['111M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/vandijklab/brainlm',
-  },
-  {
-    id: 'brainof-large',
-    name: 'Brain-OF Large',
-    provider: 'han-ning',
-    status: 'experimental',
-    description:
-      'Brain-OF Large (Guo et al., NeurIPS 2026): omnifunctional foundation model jointly pretrained on fMRI, EEG and MEG. Any-resolution ARNESS sampler — no fixed channel count. Large checkpoint: 331M params (150M active), 512-d embeddings.',
-    modalities: ['eeg', 'meg', 'fmri'],
-    publishedModalities: ['eeg', 'meg', 'fmri'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      meg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-NC-4.0',
+    "license": {
+      "code": "mit",
+      "weights": "mit"
     },
-    params: 331000000,
-    tags: ['eeg', 'meg', 'fmri', 'any channels', 'encode'],
-    specs: ['331M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/han-ning/Brain-OF-Large',
-  },
-  {
-    id: 'brainof',
-    name: 'Brain-OF',
-    provider: 'han-ning',
-    status: 'experimental',
-    description:
-      'Brain-OF (Guo et al., NeurIPS 2026): omnifunctional foundation model jointly pretrained on fMRI, EEG and MEG (37 datasets, 5.87M samples). Any-resolution ARNESS sampler — no fixed channel count. Base checkpoint: 47.5M params, 256-d embeddings.',
-    modalities: ['eeg', 'meg', 'fmri'],
-    publishedModalities: ['eeg', 'meg', 'fmri'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      meg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: 47500000,
-    tags: ['eeg', 'meg', 'fmri', 'any channels', 'encode'],
-    specs: ['47.5M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/han-ning/Brain-OF-Base',
-  },
-  {
-    id: 'brainpro',
-    name: 'BrainPro',
-    provider: 'dycs',
-    status: 'experimental',
-    description:
-      "BrainPro (Ding et al., NeurIPS 2026, arXiv:2509.22050): process-conditioned EEG foundation model combining temporal encoding with spatial filters retrieved by channel/region identity. Four encoders — one shared plus three process-specific (affective/motor/other) — trained with masked reconstruction and a representation-separation loss on nine benchmarks. OBrian exposes the shared encoder's contextual tokens (64-d, mean-pooled per 5-s window). Non-commercial CBCR license.",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'other',
-      weights: 'other',
-    },
-    params: null,
-    tags: ['eeg', '5s windows', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/dycs/BrainPro-V1',
-  },
-  {
-    id: 'brainsemantoks',
-    name: 'Brain-Semantoks',
-    provider: 'SamGijsen',
-    status: 'experimental',
-    description:
-      'Brain-Semantoks (Sam Gijsen et al.; DINO-style self-supervised fMRI model): CNN-TF tokenizer + ViT encoder over network-grouped ROI timeseries. Expects 457 concatenated ROIs — Schaefer-400 in 7-network ordering + Tian-3 (50) + Buckner-7 (7) — at TR 2.0 s, per-ROI z-scored, encoded in fixed 100-TR crops. Returns 1536-d cls_avg embeddings per crop (mean-pooled across windows by the adapter). fMRI only.',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'Apache-2.0',
-    },
-    params: null,
-    tags: [
-      'fmri',
-      '0.5Hz',
-      '100-TR windows',
-      '457ch',
-      'Schaefer-400(7-network)+Tian-3+Buckner-7 parcels',
-      'parcellated',
-      'encode',
+    "params": 86000000,
+    "tags": [
+      "fmri",
+      "parcellated",
+      "encode"
     ],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/SamGijsen/Brain-Semantoks',
-  },
-  {
-    id: 'cortexmae-a424',
-    name: 'CortexMAE (A424)',
-    provider: 'medarc',
-    status: 'experimental',
-    description:
-      'CortexMAE (MedARC; ICML 2026) A424 variant: ViT MAE pretrained on HCP-YA fMRI including subcortical structures, parcellated into 424 ROIs (AAL424-style), per-parcel z-scored, encoded via run_embedding. Same inference path as ``cortexmae`` with a different parcellation and checkpoint.',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: null,
-    tags: ['fmri', '424ch', 'A424 parcels', 'parcellated', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/medarc/CortexMAE',
-  },
-  {
-    id: 'cortexmae-schaefer1000',
-    name: 'CortexMAE (Schaefer-1000)',
-    provider: 'medarc',
-    status: 'experimental',
-    description:
-      'CortexMAE (MedARC; ICML 2026) Schaefer-1000 variant: ViT MAE pretrained on HCP-YA fMRI, parcellated into 1000 ROIs, per-parcel z-scored, encoded via run_embedding. Same inference path as ``cortexmae`` (Schaefer-400) with a different parcellation and checkpoint.',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: null,
-    tags: ['fmri', '1000ch', 'Schaefer-1000 parcels', 'parcellated', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/medarc/CortexMAE',
-  },
-  {
-    id: 'cortexmae-schaefer400-seed2',
-    name: 'CortexMAE (Schaefer-400, seed 5402)',
-    provider: 'medarc',
-    status: 'experimental',
-    description:
-      'CortexMAE (MedARC; ICML 2026) Schaefer-400 variant, second seed of the input_space_v3 ablation (seed=5402, identical hyperparameters to ``cortexmae``: patch_size=1, t_patch_size=4, 16 frames). Useful as an independent pretraining run for representation comparison.',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: null,
-    tags: ['fmri', '400ch', 'Schaefer-400 parcels', 'parcellated', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/medarc/CortexMAE',
-  },
-  {
-    id: 'cortexmae',
-    name: 'CortexMAE',
-    provider: 'medarc',
-    status: 'experimental',
-    description:
-      'CortexMAE (MedARC; ICML 2026): Vision-Transformer MAE pretrained on HCP-YA fMRI across multiple input spaces. This adapter exposes the cortex_mae_parcel variant — Schaefer-400 parcellated BOLD timeseries, per-parcel z-scored, encoded via run_embedding (CLS + register + patch embeddings per temporal window). Weights: ViT backbone checkpoint from medarc/CortexMAE (~1.2 GB). fMRI only.',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: null,
-    tags: ['fmri', '400ch', 'Schaefer-400 parcels', 'parcellated', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/medarc/CortexMAE',
-  },
-  {
-    id: 'eeg-x-dreamer',
-    name: 'EEG-X DREAMER',
-    provider: 'emotiv',
-    status: 'experimental',
-    description:
-      'EEG-X (Mohammadi Foumani et al. 2026, arXiv:2511.08861) DREAMER task variant: the same four-layer spectral-spatial encoder fine-tuned on the DREAMER emotion dataset. 16-d mean-pooled token embedding per 10-s window. Channels map onto the 14-site Emotiv EPOC montage. Weights under Emotiv research-and-academic-use terms.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'BSD-3-Clause',
-      weights: 'other',
-    },
-    params: null,
-    tags: ['eeg', '10s windows', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://github.com/Emotiv/EEG-X',
-  },
-  {
-    id: 'eeg-x-stew',
-    name: 'EEG-X STEW',
-    provider: 'emotiv',
-    status: 'experimental',
-    description:
-      'EEG-X (Mohammadi Foumani et al. 2026, arXiv:2511.08861) STEW task variant: the same four-layer spectral-spatial encoder fine-tuned on the STEW affective-state dataset. 16-d mean-pooled token embedding per 10-s window. Channels map onto the 14-site Emotiv EPOC montage. Weights under Emotiv research-and-academic-use terms.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'BSD-3-Clause',
-      weights: 'other',
-    },
-    params: null,
-    tags: ['eeg', '10s windows', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://github.com/Emotiv/EEG-X',
-  },
-  {
-    id: 'eeg-x-tuev',
-    name: 'EEG-X TUEV',
-    provider: 'emotiv',
-    status: 'experimental',
-    description:
-      'EEG-X (Mohammadi Foumani et al. 2026, arXiv:2511.08861) TUEV task variant: the same four-layer spectral-spatial encoder fine-tuned on the TUH EEG Events Corpus. 16-d mean-pooled token embedding per 10-s window. Channels map onto the 19-site TUH montage. Weights under Emotiv research-and-academic-use terms.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'BSD-3-Clause',
-      weights: 'other',
-    },
-    params: null,
-    tags: ['eeg', '10s windows', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://github.com/Emotiv/EEG-X',
-  },
-  {
-    id: 'eeg-x',
-    name: 'EEG-X',
-    provider: 'emotiv',
-    status: 'experimental',
-    description:
-      'EEG-X (Mohammadi Foumani et al. 2026, arXiv:2511.08861): device-agnostic, noise-robust EEG foundation model from Emotiv. OBrian exposes the released four-layer TUAB (TUH Abnormal) encoder for transfer learning — spectral tokenizer (one-sided FFT magnitudes of 128-sample patches) + 4-layer self-attention context encoder over channel x patch tokens. Headless checkpoint; 16-d mean-pooled token embedding per 10-s window. Weights under Emotiv research-and-academic-use terms.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'BSD-3-Clause',
-      weights: 'other',
-    },
-    params: null,
-    tags: ['eeg', '10s windows', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://github.com/Emotiv/EEG-X',
-  },
-  {
-    id: 'eegmamba',
-    name: 'EEGMamba',
-    provider: 'wjq-learning',
-    status: 'experimental',
-    description:
-      'EEGMamba (wjq-learning/EEGMamba, MIT): CBraMod-derived EEG foundation model — patch embedding (temporal conv + rfft magnitude spectral projection + depthwise positional conv) feeding 12 Mamba2 (SSD) blocks, pretrained on TUH EEG. EEG only, 200 Hz, fixed 19-channel 10-20 montage (upstream TUH order), 0.3-75 Hz band-pass + 50/60 Hz notch, 30 s windows as 30 patches of 200 samples, no amplitude scaling. mamba_ssm is replaced by a pure-PyTorch port (obrian.vendor.mamba2_torch) for CPU/MPS inference.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: 3317443,
-    tags: ['eeg', '200Hz', '30s windows', '19ch', 'encode'],
-    specs: ['3.3M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/weighting666/EEGMamba',
-  },
-  {
-    id: 'eeg-vjepa-vit-b',
-    name: 'EEG-VJEPA ViT-B',
-    provider: 'amir-hlp',
-    status: 'experimental',
-    description:
-      'EEG-VJEPA ViT-Base (Hojjati et al., arXiv:2507.03633): the larger sibling of eeg-vjepa-vit-m — ViT-Base backbone (d=768, L=12, NH=12, 85M params) with patch (4, 30), tubelet 2 and num_frames=16 (512 tokens). Input must be exactly the 19-channel 10-20 subset, resampled to 100 Hz, 1-40 Hz band-passed and channel-wise z-scored; the adapter forms overlapping 5-s windows (2.5-s hop) and groups them into 16-frame samples (~80 s per sample). Returns a 768-d mean-pooled embedding plus per-token features. EEG only.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'mit',
-      weights: 'mit',
-    },
-    params: 85000000,
-    tags: ['eeg', '100Hz', 'encode'],
-    specs: ['85M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/amir-hlp/EEG-VJEPA',
-  },
-  {
-    id: 'eeg-vjepa-vit-m',
-    name: 'EEG-VJEPA ViT-M',
-    provider: 'amir-hlp',
-    status: 'experimental',
-    description:
-      'EEG-VJEPA ViT-Medium (Hojjati et al., arXiv:2507.03633): a joint-embedding predictive EEG foundation model treating EEG as video — 19 channels x 500 samples (5 s @ 100 Hz) frames stacked num_frames=32 deep. Backbone is a ViT with patch (4, 30) and tubelet 4 over the frame axis (512 tokens, d=384, 21M params). Input must be exactly the 19-channel 10-20 subset, resampled to 100 Hz, 1-40 Hz band-passed and channel-wise z-scored; the adapter forms overlapping 5-s windows (2.5-s hop) and groups them into 32-frame samples (~160 s per sample). Returns a 384-d mean-pooled embedding plus per-token features. EEG only.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'mit',
-      weights: 'mit',
-    },
-    params: 21000000,
-    tags: ['eeg', '100Hz', 'encode'],
-    specs: ['21M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/amir-hlp/EEG-VJEPA',
-  },
-  {
-    id: 'universal-brain-base',
-    name: 'Universal Brain Base',
-    provider: 'facebookresearch',
-    status: 'experimental',
-    description:
-      'Meta foundation model jointly trained on EEG, MEG, iEEG, fMRI and fNIRS. This package embeds the Base encoder checkpoint (12 layers, width 768).',
-    modalities: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri'],
-    publishedModalities: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      meg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fnirs: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: 85000000,
-    tags: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri', 'encode'],
-    specs: ['85M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/facebook/universal-brain-base',
-  },
-  {
-    id: 'universal-brain-small',
-    name: 'Universal Brain Small',
-    provider: 'facebookresearch',
-    status: 'experimental',
-    description:
-      'Meta Universal Brain Small encoder. This package pins the Small checkpoint; same upstream processor/encoder pipeline as universal-brain-base.',
-    modalities: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri'],
-    publishedModalities: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      meg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fnirs: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: 66150336,
-    tags: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri', 'encode'],
-    specs: ['66.2M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/facebook/universal-brain-small',
-  },
-  {
-    id: 'universal-brain-tiny',
-    name: 'Universal Brain Tiny',
-    provider: 'facebookresearch',
-    status: 'experimental',
-    description:
-      'Meta Universal Brain Tiny encoder. This package pins the Tiny checkpoint; same upstream processor/encoder pipeline as universal-brain-base.',
-    modalities: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri'],
-    publishedModalities: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      meg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fnirs: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: 49957568,
-    tags: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri', 'encode'],
-    specs: ['50M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/facebook/universal-brain-tiny',
-  },
-  {
-    id: 'universal-brain-xtiny',
-    name: 'Universal Brain XTiny',
-    provider: 'facebookresearch',
-    status: 'experimental',
-    description:
-      'Meta Universal Brain XTiny encoder (smallest released size). This package pins the XTiny checkpoint; same upstream processor/encoder pipeline as universal-brain-base.',
-    modalities: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri'],
-    publishedModalities: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      meg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fnirs: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'CC-BY-NC-4.0',
-    },
-    params: 46131310,
-    tags: ['eeg', 'meg', 'ieeg', 'fnirs', 'fmri', 'encode'],
-    specs: ['46.1M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/facebook/universal-brain-xtiny',
-  },
-  {
-    id: 'fbert-1m',
-    name: 'F-BERT-1M',
-    provider: 'Marraffini-Giovanni',
-    status: 'experimental',
-    description:
-      'F-BERT-1M (Marraffini et al.): a compact Transformer encoder for parcellated fMRI time series, pretrained by kernel alignment to filtered connectomes on ~4,000 h of resting-state and task fMRI from 162 datasets. Input is a (450, T) ROI series — Schaefer-400 cortex + Tian-S3 subcortical, band-passed 0.01-0.08 Hz and z-scored per ROI. A linear projection embeds each timepoint, a learnable summary token is prepended, sinusoidal positional encoding allows arbitrary recording lengths, and a 4-layer TransformerEncoder produces a 128-d summary-token embedding usable with frozen linear probes. fMRI only. NOTE: upstream code is not public — this adapter is a clean-room reimplementation validated against the released state dict (GELU FFN, post-norm blocks, sinusoidal PE on all positions assumed).',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'other',
-      weights: 'other',
-    },
-    params: 851000,
-    tags: ['fmri', 'parcellated', 'encode'],
-    specs: ['851K params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Marraffini-Giovanni/fbert-1m',
-  },
-  {
-    id: 'fbert-8m',
-    name: 'F-BERT-8M',
-    provider: 'Marraffini-Giovanni',
-    status: 'experimental',
-    description:
-      'F-BERT-8M (Marraffini et al.): a compact Transformer encoder for parcellated fMRI time series, pretrained by kernel alignment to filtered connectomes on ~4,000 h of resting-state and task fMRI from 162 datasets. Input is a (450, T) ROI series — Schaefer-400 cortex + Tian-S3 subcortical, band-passed 0.01-0.08 Hz and z-scored per ROI. A linear projection embeds each timepoint, a learnable summary token is prepended, sinusoidal positional encoding allows arbitrary recording lengths, and a 8-layer TransformerEncoder produces a 384-d summary-token embedding usable with frozen linear probes. fMRI only. NOTE: upstream code is not public — this adapter is a clean-room reimplementation validated against the released state dict (GELU FFN, post-norm blocks, sinusoidal PE on all positions assumed).',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'other',
-      weights: 'other',
-    },
-    params: 8070000,
-    tags: ['fmri', 'parcellated', 'encode'],
-    specs: ['8.1M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Marraffini-Giovanni/fbert-8m',
-  },
-  {
-    id: 'fmri-lm',
-    name: 'fMRI-LM (stage-1 tokenizer)',
-    provider: 'yuxiangwei0808',
-    status: 'experimental',
-    description:
-      'fMRI-LM (Wei et al., 2025) stage-1 fMRI tokenizer: a VQ-ViT that maps 450-ROI parcellated BOLD timeseries (Schaefer-400 + Tian-S3 ordering, TR 2.0 s) into discrete codebook tokens for the downstream Qwen3 LLM. This adapter implements the brain->token direction only (stage-1 ``vq-contrastive`` checkpoint); the stage-2 language model is not included. Input is robust z-scored per ROI and cut into fixed 160-TR windows; returns 768-d mean-pooled encoder features plus VQ codebook indices per window. fMRI only.',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'other',
-      weights: 'other',
-    },
-    params: null,
-    tags: [
-      'fmri',
-      '0.5Hz',
-      '160-TR windows',
-      '450ch',
-      'Schaefer-400+Tian-S3 parcels',
-      'parcellated',
-      'encode',
+    "specs": [
+      "86M params",
+      "cpu · mps · cuda"
     ],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/stanjsx/fMRI-LM-B-Qwen3-0.6B',
+    "upstream": "https://huggingface.co/eugenehp/brainjepa"
   },
   {
-    id: 'labram-at-scale-atom-base',
-    name: 'LaBraM-at-Scale Atom-B',
-    provider: 'Pan-Junyu',
-    status: 'experimental',
-    description:
-      "LaBraM-at-Scale Atom-B encoder (Pan-Junyu, MIT): the base LaBraM architecture (200-d, 12 layers) continued-pretrained on ~49k h in the at-scale release. EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: V -> 100 uV units (x1e4; the release's scale_0.01 normalization on microvolts). Output is the mean-pooled channel-patch token grid per 10 s window.",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: 6016137,
-    tags: ['eeg', '200Hz', '10s windows', '≤128ch', 'encode'],
-    specs: ['6M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Pan-Junyu/LaBraM-at-Scale',
-  },
-  {
-    id: 'leaf',
-    name: 'LEAF',
-    provider: 'Jiang-Muyun',
-    status: 'experimental',
-    description:
-      'LEAF (Jiang-Muyun/LEAF, CBCR License 1.0, CBCR/NTU): EEG foundation model — a dual-branch self-supervised tower (BERT-style masked-token prediction + GPT-style next-window prediction over a shared CNN patch tokenizer) pretrained on ~2.5k h of EEG. We expose the pretrained tower encoder: 12-layer transformers over 100-sample (0.5 s) windows at 200 Hz on a fixed 65-channel montage with spline interpolation for missing channels. EEG only, 0.1-70 Hz band-pass, global median/IQR robust scaling, 10 s windows (20 tokens per branch, concatenated and mean-pooled to 256-d). Channels outside the LEAF-ch65 alias policy are dropped before template mapping.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'CBCR-1.0',
-      weights: 'CBCR-1.0',
-    },
-    params: 20230816,
-    tags: ['eeg', '200Hz', '10s windows', 'any channels', 'encode'],
-    specs: ['20.2M params', 'cpu · mps · cuda'],
-    upstream: 'https://github.com/Jiang-Muyun/LEAF',
-  },
-  {
-    id: 'legend',
-    name: 'LEGEND',
-    provider: '5GYYYYY',
-    status: 'experimental',
-    description:
-      'LEGEND (Gui et al., MICCAI 2026, MIT): channel-adaptive STFT encoder with channel-attention pooling feeding 8 Mamba2 blocks, pretrained with signal-language alignment + flow-matching latent denoising on ~63k h of EEG. EEG only, 200 Hz, 0.1-70 Hz band-pass + 50/60 Hz notch per the paper recipe; the model z-scores per channel per window internally. Variable channel counts; 10 s windows (~55 signal tokens, under the 256 cap).',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: 43246784,
-    tags: ['eeg', '200Hz', '10s windows', 'any channels', 'encode'],
-    specs: ['43.2M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/5gyyyyy/LEGEND',
-  },
-  {
-    id: 'lingsante-pulse',
-    name: 'LingSante-Pulse',
-    provider: 'inclusionAI',
-    status: 'experimental',
-    description:
-      'LingSante-Pulse (inclusionAI/LingSante-Pulse-1.0, MIT): channel-conditioned physiological waveform encoder — 12 pre-norm transformer blocks with per-channel FiLM conditioning over a 384-d learned channel-condition embedding, 32-sample (0.25 s) patches, CLS + 4 register tokens. Pretrained on ~1M h of PSG/clinical waveforms. EEG only, 128 Hz, 30 s windows (120 patches), per-channel-window population z-score. The checkpoint ships a 57-entry channel vocabulary (channels.npz); EEG channels are assigned the three generic conditions eeg_primary/eeg_secondary/eeg_tertiary round-robin and valid-patch-mean channel embeddings are mean-pooled, so any montage is accepted.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: 16708352,
-    tags: ['eeg', '128Hz', '30s windows', 'any channels', 'encode'],
-    specs: ['16.7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/inclusionAI/LingSante-Pulse-1.0',
-  },
-  {
-    id: 'luna-huge',
-    name: 'LUNA-Huge',
-    provider: 'pulp-bio',
-    status: 'experimental',
-    description:
-      'Latent Unified Network Architecture (Döner et al., NeurIPS 2025, arXiv:2510.22257): topology-agnostic EEG model — learned queries cross-attend channel-wise patch features into a fixed latent, so compute scales linearly with channel count. Pretrained on >21,000 h of TUEG + Siena. EEG only, 256 Hz. Huge checkpoint ~311M params.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-ND-4.0',
-    },
-    params: 311000000,
-    tags: ['eeg', 'electrode positions', 'encode'],
-    specs: ['311M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PulpBio/LUNA',
-  },
-  {
-    id: 'luna-large',
-    name: 'LUNA-Large',
-    provider: 'pulp-bio',
-    status: 'experimental',
-    description:
-      'Latent Unified Network Architecture (Döner et al., NeurIPS 2025, arXiv:2510.22257): topology-agnostic EEG model — learned queries cross-attend channel-wise patch features into a fixed latent, so compute scales linearly with channel count. Pretrained on >21,000 h of TUEG + Siena. EEG only, 256 Hz. Large checkpoint ~43M params.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-ND-4.0',
-    },
-    params: 43000000,
-    tags: ['eeg', 'electrode positions', 'encode'],
-    specs: ['43M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PulpBio/LUNA',
-  },
-  {
-    id: 'luna',
-    name: 'LUNA',
-    provider: 'pulp-bio',
-    status: 'experimental',
-    description:
-      'Latent Unified Network Architecture (Döner et al., NeurIPS 2025, arXiv:2510.22257): topology-agnostic EEG model — learned queries cross-attend channel-wise patch features into a fixed latent, so compute scales linearly with channel count. Pretrained on >21,000 h of TUEG + Siena. EEG only, 256 Hz. Base checkpoint ~7M params.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-ND-4.0',
-    },
-    params: 7000000,
-    tags: ['eeg', 'electrode positions', 'encode'],
-    specs: ['7M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PulpBio/LUNA',
-  },
-  {
-    id: 'pratibha-1-medium',
-    name: 'MANAS-1 Medium (Pratibha-1 400M)',
-    provider: 'MannasAI',
-    status: 'experimental',
-    description:
-      "MANAS-1 medium EEG encoder (MannasAI, Apache-2.0): 32-layer transformer, 1024-d embeddings, 200 Hz, 200-sample patches with 0.1 s overlap. Any channel count and any window >= 1 s; electrode positions in cm come from the checkpoint's name table (MNE loc fallback). Adapter resamples to 200 Hz and z-scores per channel per window (upstream recipe); output is the mean-pooled [patches, channels, hidden] token grid.",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'Apache-2.0',
-    },
-    params: 403818496,
-    tags: ['eeg', '200Hz', '10s windows', 'any channels', 'encode'],
-    specs: ['403.8M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/MannasAI/pratibha-1-medium-400M',
-  },
-  {
-    id: 'pratibha-1-small',
-    name: 'MANAS-1 Small (Pratibha-1 40M)',
-    provider: 'MannasAI',
-    status: 'experimental',
-    description:
-      "MANAS-1 small EEG encoder (MannasAI, Apache-2.0): 12-layer transformer, 512-d embeddings, 200 Hz, 200-sample patches with 0.1 s overlap. Any channel count and any window >= 1 s; electrode positions in cm come from the checkpoint's name table (MNE loc fallback). Adapter resamples to 200 Hz and z-scores per channel per window (upstream recipe); output is the mean-pooled [patches, channels, hidden] token grid.",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'Apache-2.0',
-    },
-    params: 38198272,
-    tags: ['eeg', '200Hz', '10s windows', 'any channels', 'encode'],
-    specs: ['38.2M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/MannasAI/pratibha-1-small-40M',
-  },
-  {
-    id: 'mantis-8m',
-    name: 'Mantis-8M',
-    provider: 'paris-noah',
-    status: 'experimental',
-    description:
-      'Mantis-8M (vfeofanov/mantis, Apache-2.0): general-domain time-series foundation model — per-patch conv token generator with scalar-statistic encoders feeding a 6-layer transformer with CLS pooling, pretrained on multi-domain archives (UCR/UEA/SleepEEG incl. real EEG). Univariate: each EEG channel is encoded as an independent 512-sample (~2 s) series at 250 Hz in microvolts; per-window channel CLS embeddings are mean-pooled. Evaluated as a frozen EEG encoder in the bci.report foundation-model benchmark.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-    },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'Apache-2.0',
-    },
-    params: 8103936,
-    tags: ['eeg', '250Hz', '2.048s windows', 'any channels', 'encode'],
-    specs: ['8.1M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/paris-noah/Mantis-8M',
-  },
-  {
-    id: 'meggpt',
-    name: 'MEG-GPT',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'MEG-GPT (Huang et al., Imaging Neuroscience 2026): a data-driven tokenizer (EphysTokenizer) plus a causal time-attention GPT pretrained on source-space MEG. Input is parcellated source-space timeseries — up to 52 Glasser parcels in the released order at 250 Hz, z-scored per parcel (sign-flip alignment is an upstream step not reproduced by the braindecode port). Returns per-parcel 256-d features mean-pooled over 30 s chunks. MEG only; expects precomputed parcel timeseries, not sensor-level data.',
-    modalities: ['meg'],
-    publishedModalities: ['meg'],
-    verification: {
-      meg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-    },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
-    },
-    params: null,
-    tags: [
-      'meg',
-      '250Hz',
-      '30s windows',
-      '52ch',
-      'Glasser-52 parcels',
-      'parcellated',
-      'encode',
+    "id": "axon",
+    "name": "AXON",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "AXON (axis-factorized EEG foundation model, Jain et al. 2026): fixed 19-channel 10-20 montage matched by name, 200 Hz, 10 s windows; temporal + spatial attention paths with a per-token gate. The model z-scores each channel within each window internally.",
+    "modalities": [
+      "eeg"
     ],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/meggpt-pretrained',
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0"
+    },
+    "params": 118600000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "118.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/MannasAI/pratibha-axon"
   },
   {
-    id: 'mendr',
-    name: 'MENDR',
-    provider: 'MatthewChen37',
-    status: 'experimental',
-    description:
-      'MENDR (NeurIPS 2026): Manifold-Embedded Neural Data Representations — a channel-agnostic EEG foundation model mapping any channel count to 32 virtual electrodes, 4 learnable frequency bands, windowed-covariance Log-Euclidean SPD tokens through a transformer (spatial path) plus a convolutional temporal path. Pretrained on the TUH EEG Corpus (30 epochs). EEG/iEEG, 200 Hz, 6 s epochs; 192-d feature embeddings.',
-    modalities: ['eeg', 'ieeg'],
-    publishedModalities: ['eeg', 'ieeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "id": "barista-coords",
+    "name": "BaRISTA (coords)",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "BaRISTA (Oganesian, Hashemi & Shanechi 2025, arXiv:2512.12135, NeurIPS 2025): iEEG foundation model pretrained on Brain Treebank sEEG (~43.5 h, 10 subjects) — shared temporal CNN + joint space-time transformer with learned spatial embeddings. This adapter exposes the ``coords`` spatial scale: electrode positions from the MNE header are binned into the released 200^3 coordinate grid, so any iEEG montage works. Mean-pooled encoder embedding; pretrained geometry 64 ch x 6144 samples @ 2048 Hz (3 s), but channel count and window length are flexible. braindecode port; weights converted from the authors' release (USC academic non-commercial license).",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
     },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
+    "license": {
+      "code": "MIT",
+      "weights": "other"
     },
-    params: 2000000,
-    tags: ['eeg', 'ieeg', 'encode'],
-    specs: ['2M params', 'cpu · mps · cuda'],
-    upstream:
-      'https://huggingface.co/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations',
+    "params": null,
+    "tags": [
+      "ieeg",
+      "2048Hz",
+      "3s windows",
+      "electrode positions",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/BaRISTA-coords"
   },
   {
-    id: 'neuralace-codec',
-    name: 'Neuralace EEG Codec',
-    provider: 'Neuralace-AI',
-    status: 'experimental',
-    description:
-      'Neuralace EEG Codec 41ch-120Hz (Neuralace-AI, CC BY-NC 4.0): causal SEANet + transformer neural codec with a 16-level residual vector quantizer for 41-site scalp EEG at 120 Hz. Turns (41, T) microvolts into discrete codes (16 x 1024 entries, 30 fps, 0.3-4.8 kbps) plus the continuous 256-d pre-quantizer latent. 9.4M parameters; designed as the input layer of the Neuralace EEG encoder.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "bbl",
+    "name": "BBL",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "BBL (Backbone for Brain Latents, MEG): fixed 306-channel Elekta Neuromag montage in FIF order, 250 Hz, 0.5 s windows; 0.1-120 Hz + 50/100 Hz notches, median/IQR clip, window demean per authors' pipeline..",
+    "modalities": [
+      "meg"
+    ],
+    "publishedModalities": [
+      "meg"
+    ],
+    "verification": {
+      "meg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'CC-BY-NC-4.0',
-      weights: 'CC-BY-NC-4.0',
+    "license": {
+      "code": "MIT",
+      "weights": "mit"
     },
-    params: 9400000,
-    tags: ['eeg', 'any channels', 'encode'],
-    specs: ['9.4M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Neuralace-AI/eeg-codec-41ch-120hz',
+    "params": 41351330,
+    "tags": [
+      "meg",
+      "250Hz",
+      "0.5s windows",
+      "306ch",
+      "encode"
+    ],
+    "specs": [
+      "41.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/bbl-pretrained"
   },
   {
-    id: 'neuralace-eeg-raw',
-    name: 'Neuralace EEG Encoder 41ch-120Hz',
-    provider: 'Neuralace-AI',
-    status: 'experimental',
-    description:
-      'Neuralace EEG Encoder (114M params): a HuBERT-style EEG foundation model that reads any scalp montage through a frozen SEANet+RVQ codec onto 41 predefined sites. The vendored upstream feature extractor performs notch 50/60 Hz, 0.1-75 Hz band-pass, resampling to 120 Hz and name/position-based site mapping (missing sites zeroed). Input must be microvolts; OBrian volt recordings are converted. Returns 768-d frame embeddings (30 fps) mean-pooled per recording. EEG only.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "bendr",
+    "name": "BENDR",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "BENDR: Benchmark EEG trans-former for Self-Supervised learning (Kostas et al. 2021, arXiv:2105.11233), pretrained on the TUH EEG Corpus. EEG only: 20 channels, 250 Hz, 4 s windows.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'cc-by-nc-4.0',
-      weights: 'cc-by-nc-4.0',
+    "license": {
+      "code": "MIT",
+      "weights": "BSD-3-Clause"
     },
-    params: 114000000,
-    tags: ['eeg', '120Hz', '41ch', 'encode'],
-    specs: ['114M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Neuralace-AI/eeg-encoder-41ch-120hz',
+    "params": null,
+    "tags": [
+      "eeg",
+      "250Hz",
+      "4s windows",
+      "20ch",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/braindecode-bendr"
   },
   {
-    id: 'neuralace-eeg',
-    name: 'Neuralace EEG Encoder 41ch-120Hz',
-    provider: 'Neuralace-AI',
-    status: 'experimental',
-    description:
-      'Neuralace EEG Encoder (114M params): a HuBERT-style EEG foundation model that reads any scalp montage through a frozen SEANet+RVQ codec onto 41 predefined sites. The vendored upstream feature extractor performs notch 50/60 Hz, 0.1-75 Hz band-pass, resampling to 120 Hz and name/position-based site mapping (missing sites zeroed). Input must be microvolts; OBrian volt recordings are converted. Returns 768-d frame embeddings (30 fps) mean-pooled per recording. EEG only.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "biot-prest",
+    "name": "BIOT (PREST)",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "BIOT variant (Yang et al. 2023, arXiv:2305.10351) pretrained on the PREST resting-state EEG dataset — 16 channels, 200 Hz, 5 s windows. Same architecture and positional channel handling as the six-datasets BIOT checkpoint; any 16 channels work.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'cc-by-nc-4.0',
-      weights: 'cc-by-nc-4.0',
+    "license": {
+      "code": "MIT",
+      "weights": "BSD-3-Clause"
     },
-    params: 114000000,
-    tags: ['eeg', '120Hz', '41ch', 'encode'],
-    specs: ['114M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Neuralace-AI/eeg-encoder-41ch-120hz',
+    "params": 3442690,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "16ch",
+      "encode"
+    ],
+    "specs": [
+      "3.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/biot-pretrained-prest-16chs"
   },
   {
-    id: 'neuro-gpt',
-    name: 'Neuro-GPT',
-    provider: 'wenhuic',
-    status: 'experimental',
-    description:
-      'Neuro-GPT (Wang et al., ISBI 2024; arXiv:2311.03764): a self-supervised EEG foundation model pairing a braindecode-style EEGConformer encoder with a GPT decoder trained to reconstruct masked EEG chunks on TUH. This adapter exposes the frozen Conformer encoder only: fixed 22-channel montage (FP1..O2 incl. T1/T2/OZ), resampled to 250 Hz, per-channel z-scored, cut into 2-s chunks (500 samples, 0.2-s overlap) and encoded to 27 patch tokens of dim 40 per chunk. Returns a 40-d mean-pooled embedding plus per-token features. EEG only. Weights are GPL-3.0.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "biot-shhs",
+    "name": "BIOT (SHHS+PREST)",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "BIOT variant (Yang et al. 2023, arXiv:2305.10351) pretrained on SHHS and PREST sleep/resting-state EEG — 18 channels, 200 Hz, 5 s windows. Same architecture and positional channel handling as the six-datasets BIOT checkpoint; any 18 channels work.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'gpl-3.0',
-      weights: 'gpl-3.0',
+    "license": {
+      "code": "MIT",
+      "weights": "BSD-3-Clause"
     },
-    params: 15000000,
-    tags: ['eeg', '250Hz', 'encode'],
-    specs: ['15M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/wenhuic/Neuro-GPT',
+    "params": 3443202,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "18ch",
+      "encode"
+    ],
+    "specs": [
+      "3.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/biot-pretrained-shhs-prest-18chs"
   },
   {
-    id: 'neurolm-b',
-    name: 'NeuroLM-B',
-    provider: 'Weibang',
-    status: 'experimental',
-    description:
-      "NeuroLM-B (Jiang et al., ICLR 2025): a multimodal EEG+language foundation model that treats EEG as a foreign language. This adapter exposes the frozen neural tokenizer only — a 12-layer transformer (n_embd=768) that embeds 1-s (200-sample @200 Hz) channel segments into 768-d tokens using channel identity and time embeddings over upstream's standard_1020 electrode list. Input is converted to microvolts, band-passed 0.1-75 Hz, notch-filtered at 50/60 Hz and resampled to 200 Hz; each (channel, second) pair is one token row (max 1024 rows per forward, longer signals are chunked). Returns per-token EEG embeddings plus a mean-pooled embedding. EEG only.",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "biot-six-datasets",
+    "name": "BIOT",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Biosignal Transformer (Yang et al. 2023): channel-as-token linear Transformer pretrained on six EEG datasets. EEG only, 200 Hz, 5 s windows, fixed channel count per checkpoint.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'mit',
-      weights: 'cc-by-4.0',
+    "license": {
+      "code": "BSD-3-Clause",
+      "weights": "BSD-3-Clause"
     },
-    params: 355000000,
-    tags: ['eeg', '200Hz', 'encode'],
-    specs: ['355M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Weibang/NeuroLM',
+    "params": 3440000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "18ch",
+      "encode"
+    ],
+    "specs": [
+      "3.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/biot-pretrained-six-datasets-18chs"
   },
   {
-    id: 'neurolm-l',
-    name: 'NeuroLM-L',
-    provider: 'Weibang',
-    status: 'experimental',
-    description:
-      "NeuroLM-L (Jiang et al., ICLR 2025): a multimodal EEG+language foundation model that treats EEG as a foreign language. This adapter exposes the frozen neural tokenizer only — a 12-layer transformer (n_embd=768) that embeds 1-s (200-sample @200 Hz) channel segments into 768-d tokens using channel identity and time embeddings over upstream's standard_1020 electrode list. Input is converted to microvolts, band-passed 0.1-75 Hz, notch-filtered at 50/60 Hz and resampled to 200 Hz; each (channel, second) pair is one token row (max 1024 rows per forward, longer signals are chunked). Returns per-token EEG embeddings plus a mean-pooled embedding. EEG only.",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "id": "brainbert",
+    "name": "BrainBERT",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Self-supervised foundation model for intracranial signals (Wang et al. 2023, arXiv:2302.14367): masked spectrogram modelling over per-channel STFTs. iEEG (sEEG/ECoG) only, 2048 Hz, 1 s windows, variable channel count.",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'mit',
-      weights: 'cc-by-4.0',
+    "license": {
+      "code": "MIT",
+      "weights": "unstated-on-hf-card"
     },
-    params: 800000000,
-    tags: ['eeg', '200Hz', 'encode'],
-    specs: ['800M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Weibang/NeuroLM',
+    "params": null,
+    "tags": [
+      "ieeg",
+      "2048Hz",
+      "1s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/brainbert-pretrained"
   },
   {
-    id: 'neurolm-xl',
-    name: 'NeuroLM-XL',
-    provider: 'Weibang',
-    status: 'experimental',
-    description:
-      "NeuroLM-XL (Jiang et al., ICLR 2025): a multimodal EEG+language foundation model that treats EEG as a foreign language. This adapter exposes the frozen neural tokenizer only — a 12-layer transformer (n_embd=768) that embeds 1-s (200-sample @200 Hz) channel segments into 768-d tokens using channel identity and time embeddings over upstream's standard_1020 electrode list. Input is converted to microvolts, band-passed 0.1-75 Hz, notch-filtered at 50/60 Hz and resampled to 200 Hz; each (channel, second) pair is one token row (max 1024 rows per forward, longer signals are chunked). Returns per-token EEG embeddings plus a mean-pooled embedding. EEG only.",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
+    "id": "brainomni-base",
+    "name": "BrainOmni",
+    "provider": "OpenTSLab",
+    "status": "experimental",
+    "description": "Brain foundation model for unified EEG and MEG signals (Xiao et al. 2025, NeurIPS, arXiv:2505.18185): frozen BrainTokenizer + criss-cross attention. EEG only in v0.1 (MEG needs coil-orientation validation). 256 Hz, 2 s windows, montage-adaptive via sensor positions.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "meg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
       },
+      "meg": {
+        "implemented": false,
+        "tested": false,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
     },
-    license: {
-      code: 'mit',
-      weights: 'cc-by-4.0',
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
     },
-    params: 1700000000,
-    tags: ['eeg', '200Hz', 'encode'],
-    specs: ['1.7B params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/Weibang/NeuroLM',
+    "params": null,
+    "tags": [
+      "eeg",
+      "256Hz",
+      "2s windows",
+      "electrode positions",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/brainomni-base-pretrained"
   },
   {
-    id: 'neurostorm',
-    name: 'NeuroSTORM',
-    provider: 'CUHK-AIM-Group',
-    status: 'experimental',
-    description:
-      'NeuroSTORM (CUHK-AIM-Group, MIT) 4D Swin+Mamba masked-autoencoder foundation model for task-fMRI volumes. OBrian exposes the MAE encoder: a (96, 96, 96, T) volume is cut into consecutive 20-frame clips, foreground voxels are z-normalised (upstream preprocessing_volume.py recipe), and the unmasked encoder token grid is mean-pooled to a 288-d embedding per clip. Upstream mamba_ssm (CUDA-only) is replaced by a pure-PyTorch selective-scan implementation vendored under obrian/vendor/neurostorm/. fMRI volumes only — parcellated ROI series are not valid input.',
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "brainomni-tiny",
+    "name": "BrainOmni Tiny",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "BrainOmni Tiny (Xiao et al. 2025, NeurIPS): compact variant of the BrainOmni EEG foundation model — frozen BrainTokenizer + criss-cross attention over a canonical EEG layout. 256 Hz, 2 s windows, montage adapted from sensor positions (requires an MNE-readable file with channel locations). Same adapter and pipeline as brainomni-base; only the checkpoint differs.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'mit',
-      weights: 'mit',
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
     },
-    params: null,
-    tags: ['fmri', '20-TR windows', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/zxcvb20001/NeuroSTORM',
+    "params": 15417832,
+    "tags": [
+      "eeg",
+      "256Hz",
+      "2s windows",
+      "electrode positions",
+      "encode"
+    ],
+    "specs": [
+      "15.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/brainomni-tiny-pretrained"
   },
   {
-    id: 'omni-eeg',
-    name: 'OmniEEG-0.1',
-    provider: 'Omni-Intel',
-    status: 'experimental',
-    description:
-      'OmniEEG-0.1 Large (omni-intel/OmniEEG-0.1, CC BY-NC 4.0): scalp EEG foundation model with Brain_Atlas shared source-space encoding — electrode names or 3-D coordinates are mapped through a frozen forward model into a 166-ROI atlas prior plus MRI-space positions, then a 0.5 s patch tokenizer feeds a 22-layer transformer (d=1024, 282M params). EEG only, 200 Hz, 4 s windows; per-window per-channel FP64 z-score with ±15 clamp applied inside the model. Any channel count/montage is accepted: standard 10-05/10-20 names are resolved through the bundled electrode table (aliases + bipolar midpoints), unresolvable names fall back to MNE head coordinates.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "id": "braintokenizer",
+    "name": "BrainTokenizer",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "BrainTokenizer (BrainOmni stage-1 VQ tokenizer): fixed 19-channel montage matched by name, 256 Hz, 2 s windows; virtual-reference + group-std norm per BrainOmni; outputs (B,16,T,256) VQ latents..",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'cc-by-nc-4.0',
-      weights: 'cc-by-nc-4.0',
+    "license": {
+      "code": "MIT",
+      "weights": "mit"
     },
-    params: 282000000,
-    tags: ['eeg', '200Hz', '4s windows', 'any channels', 'encode'],
-    specs: ['282M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/omni-intel/OmniEEG-0.1',
+    "params": 6100966,
+    "tags": [
+      "eeg",
+      "256Hz",
+      "2s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "6.1M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/braintokenizer-pretrained"
   },
   {
-    id: 'omnifmri',
-    name: 'Omni-fMRI',
-    provider: 'OneMore1',
-    status: 'experimental',
-    description:
-      "Omni-fMRI (OneMore1, ICML 2026) atlas-free fMRI foundation model: an adaptive-patch 3-D Vision Transformer MAE over (40, 96, 96, 96) inputs where the 40 channels are consecutive fMRI frames. OBrian exposes the encoder CLS token (768-d) per 40-frame clip, following the upstream extract_feat.py protocol (importance-guided adaptive patching, method='std', thresholds=[0.23], num_scales=2). Input is a (96, 96, 96, T) volume; consecutive non-overlapping 40-frame clips, short tails zero-padded. fMRI volumes only — parcellated ROI series are not valid input.",
-    modalities: ['fmri'],
-    publishedModalities: ['fmri'],
-    verification: {
-      fmri: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "brant",
+    "name": "Brant",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Foundation model for intracranial neural signals (Zhang et al. 2023, NeurIPS): temporal + spatial transformers over iEEG patches, pretrained on ~1 TB of sEEG. iEEG only: 16 channels, 250 Hz, 90 s windows. ~508M params.",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'other',
-      weights: 'other',
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0"
     },
-    params: null,
-    tags: ['fmri', '40-TR windows', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/OneMore1/Omni-fMRI',
+    "params": 508000000,
+    "tags": [
+      "ieeg",
+      "250Hz",
+      "90s windows",
+      "16ch",
+      "encode"
+    ],
+    "specs": [
+      "508M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/brant-pretrained"
   },
   {
-    id: 'panluna',
-    name: 'PanLUNA',
-    provider: 'pulp-bio',
-    status: 'experimental',
-    description:
-      'PanLUNA (Zelic et al. 2026, arXiv:2604.04297): query-unified multimodal biosignal model pretrained on ~40k hours of EEG/ECG/PPG with masked-patch reconstruction. Learned queries cross-attend channel-wise patch features (temporal conv + FFT magnitude/phase embeddings + NeRF-style electrode positional encodings + sensor-type embeddings) into a fixed latent refined by a RoPE transformer. EEG only here — 5.4M params, 256-d patch latents, 256 Hz, 5-s windows.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg', 'ecg', 'ppg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      ecg: {
-        implemented: false,
-        tested: false,
-        inference_verified: false,
-        hardware_verified: [],
-      },
-      ppg: {
-        implemented: false,
-        tested: false,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "id": "cbramod",
+    "name": "CBraMod",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Criss-Cross Brain Foundation Model for EEG decoding (Wang et al. 2024, arXiv:2412.07236), pretrained on TUEG (>9,000 h). EEG only: 19 channels, 200 Hz, 30 s windows.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'Apache-2.0',
-      weights: 'CC-BY-ND-4.0',
+    "license": {
+      "code": "BSD-3-Clause",
+      "weights": "BSD-3-Clause"
     },
-    params: 5400000,
-    tags: ['eeg', '5s windows', 'encode'],
-    specs: ['5.4M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/PulpBio/PanLUNA',
+    "params": 4920000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "30s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "4.9M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/cbramod-pretrained"
   },
   {
-    id: 'physiowave-t',
-    name: 'PhysioWave-T',
-    provider: 'huggingface',
-    status: 'experimental',
-    description:
-      "PhysioWave-T EEG C1 encoder (ForeverBlue/PhysioWave, arXiv:2611.08969): multi-route masked wavelet-patch Transformer; this adapter uses the E19_256 route — channels mapped by name onto the 19-slot 10-20 montage, 256 Hz, 4 s windows. Authors' preprocessing: V->uV, detrend, 60 Hz notch, 0.5 Hz high-pass, polyphase resample, per-window z-score clipped ±20 sigma.",
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "id": "codebrain",
+    "name": "CodeBrain",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "CodeBrain (Ma et al. 2026, ICLR 2026): two-stage EEG foundation model — TFDual-Tokenizer decoupled time/frequency tokenization plus an EEGSSM backbone with multi-scale convolutions and sliding-window attention, pretrained on TUEG (~9,246 h). EEG only, 200 Hz, 30 s windows, fixed 19-channel 10-10 montage (C3..T6 matched by name).",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'MIT',
-      weights: 'Apache-2.0',
+    "license": {
+      "code": "MIT",
+      "weights": "BSD-3-Clause"
     },
-    params: 25414211,
-    tags: ['eeg', '256Hz', '4s windows', '19ch', 'encode'],
-    specs: ['25.4M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/ForeverBlue/EEG',
+    "params": 106557802,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "30s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "106.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/codebrain-pretrained"
   },
   {
-    id: 'popt',
-    name: 'PopT (PopulationTransformer)',
-    provider: 'braindecode',
-    status: 'experimental',
-    description:
-      'PopT (Chau et al., 2024): a self-supervised population model for intracranial recordings (sEEG/iEEG). It does not encode raw signals — each electrode is represented by a frozen per-channel foundation-model feature (here the released BrainBERT STFT embedding, 768-d) and a Transformer aggregates across the electrode population with spatial position encodings from integer coordinates. This adapter runs the two-stage pipeline: per-electrode BrainBERT features at 2048 Hz over 1 s windows, then PopT, mean-pooled over windows. iEEG only. Electrode coordinates come from the recording; MNE head-frame positions are converted to relative-mm integer indices — a documented deviation from the upstream Brain Treebank coordinate space.',
-    modalities: ['ieeg'],
-    publishedModalities: ['ieeg'],
-    verification: {
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "corteg-small",
+    "name": "CORTEG-Small",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "CORTEG-Small (intracranial EEG foundation model, braindecode port): 8 channels, 128 Hz, 1 s windows; electrode positions from channel locs; per-channel z-score..",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'MIT',
-      weights: 'unstated-on-hf-card',
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "MIT"
     },
-    params: 20000000,
-    tags: ['ieeg', '2048Hz', '1s windows', 'any channels', 'encode'],
-    specs: ['20M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/braindecode/popt-pretrained',
+    "params": 25315328,
+    "tags": [
+      "ieeg",
+      "128Hz",
+      "1s windows",
+      "8ch",
+      "encode"
+    ],
+    "specs": [
+      "25.3M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/corteg-small-pretrained"
   },
   {
-    id: 'reve-large',
-    name: 'REVE Large',
-    provider: 'brain-bzh',
-    status: 'experimental',
-    description:
-      'REVE Large (El Ouahidi et al. 2025, arXiv:2510.21585): largest variant of the REVE EEG foundation model — transformer encoder with 4-D positional encoding over electrode (x, y, z) + time, pretrained on 60,000+ hours from 92 datasets / 25,000 subjects. Arbitrary montages and lengths; EEG only, 200 Hz. depth=22, embed_dim=1216.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "id": "corteg-stanford-pooled",
+    "name": "CORTEG Stanford Pooled",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "CORTEG Stanford pooled model (finger flexion, nine patients, LoRA folded; braindecode port): 8 channels, 128 Hz, 1 s windows; electrode positions from channel locs; per-channel z-score..",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'see-upstream-repo',
-      weights: 'REVE-Responsible-Use-License-v1.0',
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "MIT"
     },
-    params: null,
-    tags: ['eeg', '200Hz', '60s windows', 'electrode positions', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/brain-bzh/reve-large',
+    "params": 25459988,
+    "tags": [
+      "ieeg",
+      "128Hz",
+      "1s windows",
+      "8ch",
+      "encode"
+    ],
+    "specs": [
+      "25.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/corteg-stanford-pooled"
   },
   {
-    id: 'reve-small',
-    name: 'REVE Small',
-    provider: 'brain-bzh',
-    status: 'experimental',
-    description:
-      'REVE Small (El Ouahidi et al. 2025, arXiv:2510.21585): compact variant of the REVE EEG foundation model — transformer encoder with 4-D positional encoding over electrode (x, y, z) + time, pretrained on 60,000+ hours from 92 datasets / 25,000 subjects. Arbitrary montages and lengths; EEG only, 200 Hz. depth=4, embed_dim=512.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "id": "diver-01s-tiny",
+    "name": "DIVER-1 0.1s Tiny",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "DIVER-1 0.1s Tiny (intracranial EEG foundation model, braindecode port): any channel count/montage at 500 Hz, 1 s windows; channel metadata from locs; per-channel p95 scale adapter-chosen..",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'see-upstream-repo',
-      weights: 'REVE-Responsible-Use-License-v1.0',
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "MIT"
     },
-    params: null,
-    tags: ['eeg', '200Hz', '60s windows', 'electrode positions', 'encode'],
-    specs: ['cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/brain-bzh/reve-small',
+    "params": 12660546,
+    "tags": [
+      "ieeg",
+      "500Hz",
+      "1s windows",
+      "encode"
+    ],
+    "specs": [
+      "12.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/DIVER-1-0.1s-tiny"
   },
   {
-    id: 'reve',
-    name: 'REVE',
-    provider: 'brain-bzh',
-    status: 'experimental',
-    description:
-      'Representation for EEG with Versatile Embeddings (El Ouahidi et al. 2025, arXiv:2510.21585): transformer EEG encoder with 4-D positional encoding over electrode (x, y, z) + time, pretrained on 60,000+ hours from 92 datasets / 25,000 subjects. Arbitrary montages and lengths; EEG only, 200 Hz.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "diver-1s-small",
+    "name": "DIVER-1 1s Small",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "DIVER-1 1s Small (joint intracranial/scalp EEG foundation model, braindecode port): any channel count/montage at 500 Hz, 2 s windows; channel metadata from locs; per-channel p95 scale adapter-chosen..",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg",
+      "eeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'see-upstream-repo',
-      weights: 'REVE-Responsible-Use-License-v1.0',
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "MIT"
     },
-    params: 69000000,
-    tags: ['eeg', '200Hz', '60s windows', 'electrode positions', 'encode'],
-    specs: ['69M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/brain-bzh/reve-base',
+    "params": 50640964,
+    "tags": [
+      "ieeg",
+      "500Hz",
+      "2s windows",
+      "encode"
+    ],
+    "specs": [
+      "50.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/DIVER-1-1s-small"
   },
   {
-    id: 'singlem',
-    name: 'SingLEM',
-    provider: 'ttlabtuat',
-    status: 'experimental',
-    description:
-      'SingLEM (ttlabtuat/SingLEM, MIT): single-channel EEG foundation model — band-specific CNN token features, sliding-window feature embedding, and a 12-layer transformer over up to 16 one-second tokens, pretrained on 68 public EEG datasets (~10k h). EEG only, 128 Hz, 50 Hz notch + 0.5-50 Hz band-pass, microvolts x 0.01 scaling, 16 s windows; every channel is encoded independently (any montage) and channel embeddings are mean-pooled. Weights: SingLEM/checkpoints/singlem_downstream_excluded.pt — the primary leakage-controlled checkpoint (excluded the three datasets underlying the benchmark tasks).',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "id": "duin",
+    "name": "DuIN",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "DuIN (sEEG speech decoding): 10 channels, 1000 Hz, 3 s windows, per-channel z-score input. Weights are single-subject — arbitrary montages are out-of-distribution.",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
+    "license": {
+      "code": "MIT",
+      "weights": "None"
     },
-    params: 3271729,
-    tags: ['eeg', '128Hz', '16s windows', 'any channels', 'encode'],
-    specs: ['3.3M params', 'cpu · mps · cuda'],
-    upstream: 'https://github.com/ttlabtuat/SingLEM',
+    "params": 104584000,
+    "tags": [
+      "ieeg",
+      "1000Hz",
+      "3s windows",
+      "10ch",
+      "encode"
+    ],
+    "specs": [
+      "104.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/duin-pretrained"
   },
   {
-    id: 'spera-eeg',
-    name: 'SPERA-Base',
-    provider: 'sees4321',
-    status: 'experimental',
-    description:
-      'SPERA (Kim et al., NeurIPS 2026): a JEPA EEG foundation model with a learnable Legendre-polynomial spherical prior over electrode geometry. Accepts any EEG montage — electrode coordinates are resolved from channel names via the MNE standard_1005/colin27_1005 montage. Input is resampled to 200 Hz, per-channel z-scored and clipped to ±15 SD, cut into 1-s patches (max 4096 channel x patch tokens). Returns a 896-d mean-pooled embedding plus per-token features. EEG only.',
-    modalities: ['eeg'],
-    publishedModalities: ['eeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
+    "id": "eegdino-medium",
+    "name": "EEG-DINO Medium",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "EEG-DINO Medium (Wang et al. 2025, MICCAI): larger variant of the DINOv2-style hierarchical self-distillation encoder pretrained on TUEG (>9,000 h, 19 common 10-20 channels, CBraMod preprocessing). EEG only, 200 Hz, 5 s windows, fixed 19-channel montage (Fp1..O2 matched by name).",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'cc-by-nc-4.0',
-      weights: 'cc-by-nc-4.0',
+    "license": {
+      "code": "MIT",
+      "weights": "BSD-3-Clause"
     },
-    params: 194000000,
-    tags: ['eeg', '200Hz', 'encode'],
-    specs: ['194M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/sees4321/SPERA_EEG',
+    "params": 34445250,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "34.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/eegdino-medium-pretrained"
   },
   {
-    id: 'spotr',
-    name: 'SPOTR',
-    provider: '5GYYYYY',
-    status: 'experimental',
-    description:
-      'SPOTR (IJCAI 2026): Spatio-temporal Pooling One-Token Reconstruction — a universal self-supervised framework for physiological signals pretrained on 20 datasets (>17M samples, >450k subjects) spanning EEG, iEEG, ECG and PPG. EEG/iEEG only here; SPOTR-Base checkpoint: 62.5M params, 512-d CLS embeddings.',
-    modalities: ['eeg', 'ieeg'],
-    publishedModalities: ['eeg', 'ieeg'],
-    verification: {
-      eeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: true,
-        hardware_verified: ['mps'],
-      },
-      ieeg: {
-        implemented: true,
-        tested: true,
-        inference_verified: false,
-        hardware_verified: [],
-      },
+    "id": "eegdino-small",
+    "name": "EEG-DINO",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "EEG-DINO Small (Wang et al. 2025, MICCAI): DINOv2-style hierarchical self-distillation pretrained on TUEG (>9,000 h, 19 common 10-20 channels, CBraMod preprocessing). EEG only, 200 Hz, 5 s windows, fixed 19-channel montage (Fp1..O2 matched by name).",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
     },
-    license: {
-      code: 'MIT',
-      weights: 'MIT',
+    "license": {
+      "code": "MIT",
+      "weights": "BSD-3-Clause"
     },
-    params: 62470000,
-    tags: ['eeg', 'ieeg', 'encode'],
-    specs: ['62.5M params', 'cpu · mps · cuda'],
-    upstream: 'https://huggingface.co/5gyyyyy/SPOTR',
+    "params": 4539596,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "4.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/eegdino-small-pretrained"
   },
+  {
+    "id": "eegpt",
+    "name": "EEGPT",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "EEG Pretrained Transformer (Wang et al. 2024, NeurIPS): channel- and patch-level masked autoencoding pretrained on PhysioNetMI, HGD, TSU and SEED. EEG only, 256 Hz, 4 s windows, fixed 62-channel montage (FP1..O2 matched by name).",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "BSD-3-Clause"
+    },
+    "params": 25287168,
+    "tags": [
+      "eeg",
+      "256Hz",
+      "4s windows",
+      "62ch",
+      "encode"
+    ],
+    "specs": [
+      "25.3M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/eegpt-pretrained"
+  },
+  {
+    "id": "epint",
+    "name": "EpiNT",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "EpiNT (Zhang et al. 2025, arXiv:2506.17068): cross-modal epileptic signal harmonization transformer pretrained on scalp EEG and iEEG. Channel- independent — any montage works; each channel is encoded alone and class tokens averaged. EEG only in this runtime, 256 Hz, 12 s windows.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 19194884,
+    "tags": [
+      "eeg",
+      "256Hz",
+      "12s windows",
+      "encode"
+    ],
+    "specs": [
+      "19.2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/epint-pretrained"
+  },
+  {
+    "id": "geonirs-base",
+    "name": "GeoNIRS-Base",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "GeoNIRS-Base (fNIRS foundation model): any even HbO/HbR channel pairs at 5 Hz, 30 s windows; geometry from channel locs; per-chromophore z-score adapter-chosen..",
+    "modalities": [
+      "fnirs"
+    ],
+    "publishedModalities": [
+      "fnirs"
+    ],
+    "verification": {
+      "fnirs": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "other"
+    },
+    "params": 4443456,
+    "tags": [
+      "fnirs",
+      "5Hz",
+      "30s windows",
+      "encode"
+    ],
+    "specs": [
+      "4.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/geonirs-base-pretrained"
+  },
+  {
+    "id": "geonirs-large",
+    "name": "GeoNIRS-Large",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "GeoNIRS-Large (fNIRS foundation model): any even HbO/HbR channel pairs at 5 Hz, 30 s windows; geometry from channel locs; per-chromophore z-score adapter-chosen.",
+    "modalities": [
+      "fnirs"
+    ],
+    "publishedModalities": [
+      "fnirs"
+    ],
+    "verification": {
+      "fnirs": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "other"
+    },
+    "params": 24394304,
+    "tags": [
+      "fnirs",
+      "5Hz",
+      "30s windows",
+      "encode"
+    ],
+    "specs": [
+      "24.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/geonirs-large-pretrained"
+  },
+  {
+    "id": "eeg-fm-masking-jepa-r12cm-l2",
+    "name": "Guetschel2026 JEPA r12cm L2",
+    "provider": "PierreGtch",
+    "status": "experimental",
+    "description": "Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the wide-spatial JEPA variant pretrained with the JEPA objective and spatial-radius 12cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-4.0"
+    },
+    "params": 12700000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "12.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r12cm_L2"
+  },
+  {
+    "id": "eeg-fm-masking-jepa-r6cm-l2",
+    "name": "Guetschel2026 JEPA r6cm L2",
+    "provider": "PierreGtch",
+    "status": "experimental",
+    "description": "Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the local-spatial JEPA variant pretrained with the JEPA objective and spatial-radius 6cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-4.0"
+    },
+    "params": 12700000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "12.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r6cm_L2"
+  },
+  {
+    "id": "eeg-fm-masking-jepa-r9cm-l2",
+    "name": "Guetschel2026 JEPA r9cm L2",
+    "provider": "PierreGtch",
+    "status": "experimental",
+    "description": "Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the recommended JEPA checkpoint pretrained with the JEPA objective and spatial-radius 9cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-4.0"
+    },
+    "params": 12700000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "12.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PierreGtch/eeg-fm-masking_jepa_r9cm_L2"
+  },
+  {
+    "id": "eeg-fm-masking-mae-r12cm-l2",
+    "name": "Guetschel2026 MAE r12cm L2",
+    "provider": "PierreGtch",
+    "status": "experimental",
+    "description": "Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the wide-spatial MAE variant pretrained with the MAE objective and spatial-radius 12cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-4.0"
+    },
+    "params": 12700000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "12.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r12cm_L2"
+  },
+  {
+    "id": "eeg-fm-masking-mae-r6cm-l2",
+    "name": "Guetschel2026 MAE r6cm L2",
+    "provider": "PierreGtch",
+    "status": "experimental",
+    "description": "Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the local-spatial MAE variant pretrained with the MAE objective and spatial-radius 6cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-4.0"
+    },
+    "params": 12700000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "12.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r6cm_L2"
+  },
+  {
+    "id": "eeg-fm-masking-mae-r9cm-l2",
+    "name": "Guetschel2026 MAE r9cm L2",
+    "provider": "PierreGtch",
+    "status": "experimental",
+    "description": "Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the recommended MAE checkpoint pretrained with the MAE objective and spatial-radius 9cm, temporal-length L2 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-4.0"
+    },
+    "params": 12700000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "12.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r9cm_L2"
+  },
+  {
+    "id": "eeg-fm-masking-mae-r9cm-l4",
+    "name": "Guetschel2026 MAE r9cm L4",
+    "provider": "PierreGtch",
+    "status": "experimental",
+    "description": "Guetschel2026 (Guetschel et al. 2026, arXiv:2609.33487), the shared 12.7M-parameter encoder of the EEG masking-geometry study: overlapping 1 s patch embedding plus a four-layer transformer over channel x patch tokens with fixed sinusoidal electrode-position/time encoding. This is the longer-mask MAE variant pretrained with the MAE objective and spatial-radius 9cm, temporal-length L4 masks. EEG only, 200 Hz, 5 s windows; input scaling (volts to microvolts, median channel standard-deviation division, ±15 clip) is model-internal. OBrian uses a fixed standard 19-channel colin27/10-20 montage because channel positions are baked into the model at construction.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-4.0"
+    },
+    "params": 12700000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "12.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PierreGtch/eeg-fm-masking_mae_r9cm_L4"
+  },
+  {
+    "id": "jungmae",
+    "name": "JungMAE",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "JungMAE (Jung, Lee & An 2025, IEEE BCI; weights from the GeoNIRS release, Li et al. 2026): masked-autoencoder fNIRS foundation model. fNIRS only, 5 Hz, 12 s windows, exactly 40 channels = 20 HbO/HbR source-detector pairs. Channels are paired by name (MNE hbo/hbr channel types take precedence) and interleaved as [HbO_1, HbR_1, ...]. Input must be HbO/HbR concentration channels (e.g. SNIRF hbo/hbr); the adapter z-scores each chromophore per recording over all valid channels and time points, matching the GeoNIRS paper's documented preparation. The model treats NaN as missing data.",
+    "modalities": [
+      "fnirs"
+    ],
+    "publishedModalities": [
+      "fnirs"
+    ],
+    "verification": {
+      "fnirs": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "other"
+    },
+    "params": 1783872,
+    "tags": [
+      "fnirs",
+      "5Hz",
+      "12s windows",
+      "40ch",
+      "encode"
+    ],
+    "specs": [
+      "1.8M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/jungmae-pretrained"
+  },
+  {
+    "id": "labram-braindecode",
+    "name": "LaBraM (Braindecode weights)",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "LaBraM (Jiang et al. 2024, arXiv:2405.18765, ICLR 2024) with the braindecode-converted base checkpoint: VQ-token masked prediction pretrained on ~2,500 h from ~20 datasets. EEG only, 200 Hz, 1 s patches, up to 128 canonical 10-10 channels (subset allowed via channel names). Alternative weight conversion of the same architecture as ``labram``.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 5820000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "15s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "5.8M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/Labram-Braindecode"
+  },
+  {
+    "id": "labram",
+    "name": "LaBraM",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Large Brain Model for EEG (Jiang et al. 2024, arXiv:2405.18765, ICLR 2024): VQ-token masked prediction pretrained on ~2,500 h from ~20 datasets. EEG only, 200 Hz, 1 s patches, up to 128 canonical 10-10 channels (subset allowed via channel names).",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "BSD-3-Clause"
+    },
+    "params": 5820000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "15s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "5.8M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/labram-pretrained"
+  },
+  {
+    "id": "mapa",
+    "name": "MAPA",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MAPA (iEEG foundation model, Brain Treebank): 4 channels, 2048 Hz, 1 s windows; spectrogram frontend z-scores internally, raw input unscaled.",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "None"
+    },
+    "params": 21338498,
+    "tags": [
+      "ieeg",
+      "2048Hz",
+      "1s windows",
+      "4ch",
+      "encode"
+    ],
+    "specs": [
+      "21.3M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/mapa-pretrained"
+  },
+  {
+    "id": "megxl",
+    "name": "MEGXL",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MEG-XL (MEG foundation model): fixed 306-channel Neuromag montage matched by name, 50 Hz, 150 s windows; 0.1-20 Hz band-pass post-resample (upstream 0.1-40 Hz is pre-downsample), baseline correction and per-epoch robust scaling not reproduced (recorded deviation).",
+    "modalities": [
+      "meg"
+    ],
+    "publishedModalities": [
+      "meg"
+    ],
+    "verification": {
+      "meg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "None"
+    },
+    "params": 24219758,
+    "tags": [
+      "meg",
+      "50Hz",
+      "150s windows",
+      "306ch",
+      "encode"
+    ],
+    "specs": [
+      "24.2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/megxl-pretrained"
+  },
+  {
+    "id": "mirepnet",
+    "name": "MIRepNet",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MIRepNet (Liu et al., motor-imagery EEG foundation model): CNN+Transformer pretrained for motor-imagery decoding. EEG only, 250 Hz, 4 s windows, fixed 45-channel motor-area montage (F7..P8 matched by name). The released checkpoint does not apply upstream preprocessing, so the adapter applies the documented 8-30 Hz band-pass; Euclidean alignment (per-subject multi-trial step) is not applied and is recorded as a deviation.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 5143299,
+    "tags": [
+      "eeg",
+      "250Hz",
+      "4s windows",
+      "45ch",
+      "encode"
+    ],
+    "specs": [
+      "5.1M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/mirepnet-pretrained"
+  },
+  {
+    "id": "mtrenirs",
+    "name": "MtReNIRS",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MtReNIRS (fNIRS foundation model, braindecode port): any HbO/HbR pairs at 10 Hz, 10 s windows; canonical coordinates + chromophore passed per encode from channel locs; 0.01-0.5 Hz band-pass + per-channel z-score..",
+    "modalities": [
+      "fnirs"
+    ],
+    "publishedModalities": [
+      "fnirs"
+    ],
+    "verification": {
+      "fnirs": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "MIT"
+    },
+    "params": 1226368,
+    "tags": [
+      "fnirs",
+      "10Hz",
+      "10s windows",
+      "encode"
+    ],
+    "specs": [
+      "1.2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/mtrenirs-pretrained"
+  },
+  {
+    "id": "mvpformer-m-pretrained",
+    "name": "MVPFormer-M",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MVPFormer-M (d_model 2048, 24 layers) pretrained: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "apache-2.0"
+    },
+    "params": 1239089714,
+    "tags": [
+      "ieeg",
+      "512Hz",
+      "20s windows",
+      "32ch",
+      "encode"
+    ],
+    "specs": [
+      "1.2B params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/mvpformer-m-pretrained"
+  },
+  {
+    "id": "mvpformer-m-swec",
+    "name": "MVPFormer-M-SWEC",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MVPFormer-M (d_model 2048, 24 layers) generatively pretrained on SWEC iEEG: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "apache-2.0"
+    },
+    "params": 1239089714,
+    "tags": [
+      "ieeg",
+      "512Hz",
+      "20s windows",
+      "32ch",
+      "encode"
+    ],
+    "specs": [
+      "1.2B params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/mvpformer-m-swec"
+  },
+  {
+    "id": "mvpformer-s-fnusa",
+    "name": "MVPFormer-S-FNUSA",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MVPFormer-S generatively pretrained on FNUSA iEEG: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "apache-2.0"
+    },
+    "params": 73579314,
+    "tags": [
+      "ieeg",
+      "512Hz",
+      "20s windows",
+      "32ch",
+      "encode"
+    ],
+    "specs": [
+      "73.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/mvpformer-s-fnusa"
+  },
+  {
+    "id": "mvpformer-s-mayo",
+    "name": "MVPFormer-S-MAYO",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MVPFormer-S generatively pretrained on MAYO iEEG: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "apache-2.0"
+    },
+    "params": 73579314,
+    "tags": [
+      "ieeg",
+      "512Hz",
+      "20s windows",
+      "32ch",
+      "encode"
+    ],
+    "specs": [
+      "73.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/mvpformer-s-mayo"
+  },
+  {
+    "id": "mvpformer-s-swec",
+    "name": "MVPFormer-S-SWEC",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MVPFormer-S generatively pretrained on SWEC iEEG: 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen..",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "apache-2.0"
+    },
+    "params": 73579314,
+    "tags": [
+      "ieeg",
+      "512Hz",
+      "20s windows",
+      "32ch",
+      "encode"
+    ],
+    "specs": [
+      "73.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/mvpformer-s-swec"
+  },
+  {
+    "id": "mvpformer-s",
+    "name": "MVPFormer-S",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MVPFormer-S (generatively pretrained on SWEC iEEG): 32 channels, 512 Hz, 20 s windows; learned wavelet frontend, p95 scale adapter-chosen.",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "None"
+    },
+    "params": 73579314,
+    "tags": [
+      "ieeg",
+      "512Hz",
+      "20s windows",
+      "32ch",
+      "encode"
+    ],
+    "specs": [
+      "73.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/mvpformer-s-pretrained"
+  },
+  {
+    "id": "neurorvq",
+    "name": "NeuroRVQ",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "NeuroRVQ (Barmpas et al. 2026, arXiv:2510.13068): multi-scale biosignal tokenizer combining four temporal convolution scales with a shared transformer, pretrained on EEG (and other modalities upstream). EEG only, 200 Hz, 4 s windows, fixed 19-channel 10-20 montage (Fp1..O2 matched by name). Weights are CC BY-NC 4.0 — non-commercial use only.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": 5869088,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "4s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "5.9M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/neurorvq-eeg-pretrained"
+  },
+  {
+    "id": "pratibha2",
+    "name": "Pratibha2",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Pratibha2 (position-aware EEG model): fixed 19-channel 10-20 montage matched by name, 200 Hz, 5 s windows; model z-scores per channel per window internally.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "None"
+    },
+    "params": 92813824,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "92.8M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/pratibha2-pretrained"
+  },
+  {
+    "id": "samba-100s",
+    "name": "SAMBA-100s",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "SAMBA-100s (authors' retrained encoder, Mamba-2 + CDSE): fixed 94-channel montage matched by name, 128 Hz, 100 s windows; per-channel p95 of each window per docs..",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "other"
+    },
+    "params": 391987,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "100s windows",
+      "94ch",
+      "encode"
+    ],
+    "specs": [
+      "392K params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/samba-100s-pretrained"
+  },
+  {
+    "id": "samba-2s",
+    "name": "SAMBA-2s",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "SAMBA-2s (authors' retrained encoder, Mamba-2 + CDSE): fixed 94-channel montage matched by name, 128 Hz, 2 s windows; per-channel p95 of each window per docs..",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "other"
+    },
+    "params": 391987,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "2s windows",
+      "94ch",
+      "encode"
+    ],
+    "specs": [
+      "392K params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/samba-2s-pretrained"
+  },
+  {
+    "id": "signal-jepa-without-chans",
+    "name": "Signal-JEPA (channel-agnostic)",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Signal-JEPA without-chans variant: channel embedding re-initialized from a fixed 19-channel colin27_1020 montage, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + V->uV per docs..",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "mit"
+    },
+    "params": 3454992,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "2s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "3.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/signal-jepa_without-chans"
+  },
+  {
+    "id": "signal-jepa",
+    "name": "Signal-JEPA (62-ch)",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Signal-JEPA channel-aligned variant: fixed 62-channel pretrain montage matched by name, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + V->uV per docs..",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "mit"
+    },
+    "params": 3456852,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "2s windows",
+      "62ch",
+      "encode"
+    ],
+    "specs": [
+      "3.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/signal-jepa"
+  },
+  {
+    "id": "signaljepa-contextual",
+    "name": "Signal-JEPA Contextual",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Signal-JEPA Contextual downstream architecture (braindecode port): fixed 19-channel montage, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + volts->microvolts..",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "MIT"
+    },
+    "params": 3456156,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "2s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "3.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/SignalJEPA-Contextual-pretrained"
+  },
+  {
+    "id": "signaljepa-postlocal",
+    "name": "Signal-JEPA PostLocal",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Signal-JEPA PostLocal downstream architecture (braindecode port): feature encoder only, any channel count, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + volts->microvolts..",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "MIT"
+    },
+    "params": 14434,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "2s windows",
+      "encode"
+    ],
+    "specs": [
+      "14.4K params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/SignalJEPA-PostLocal-pretrained"
+  },
+  {
+    "id": "signaljepa-prelocal",
+    "name": "Signal-JEPA PreLocal",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Signal-JEPA PreLocal variant: same 19-channel montage and preprocessing, locally-pretrained weights.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "None"
+    },
+    "params": 14434,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "2s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "14.4K params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/SignalJEPA-PreLocal-pretrained"
+  },
+  {
+    "id": "signaljepa-pretrained",
+    "name": "Signal-JEPA",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "Signal-JEPA (S-JEPA EEG foundation model): fixed 19-channel montage matched by name, 128 Hz, 2 s windows; 0.5-40 Hz band-pass + V->uV per docs.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "None"
+    },
+    "params": 3455562,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "2s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "3.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/SignalJEPA-pretrained"
+  },
+  {
+    "id": "sleepfm",
+    "name": "SleepFM",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "SleepFM (Thapa et al. 2026, Nature Medicine): multimodal polysomnography foundation model; this adapter exposes the EEG path of the braindecode port. EEG only, 128 Hz, 30 s windows. The released encoder is contrastive and carries no classification head — final_layer is randomly initialised, so outputs are encoder features for downstream fine-tuning or probing. Channel count follows the checkpoint (4); attention pooling makes the encoder channel-set agnostic in principle, but only the released geometry is exercised here. Scale: per-channel p95 absolute (adapter-chosen; the upstream preprocessing recipe is not published as a fixed spec).",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": 4848550,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "30s windows",
+      "4ch",
+      "encode"
+    ],
+    "specs": [
+      "4.8M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/SleepFM"
+  },
+  {
+    "id": "sleepfmstager",
+    "name": "SleepFM Stager",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "SleepFMStager: SleepFM encoder + trained 5-class sleep-staging head (outputs logits, not features). EEG path, 128 Hz, 30 s windows, 4 channels; CC BY-NC weights.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "CC-BY-NC-4.0",
+      "weights": "None"
+    },
+    "params": 6590891,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "30s windows",
+      "4ch",
+      "encode"
+    ],
+    "specs": [
+      "6.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/SleepFMStager"
+  },
+  {
+    "id": "steegformer-base",
+    "name": "STEEGFormer Base",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "STEEGFormer-base (85M masked-autoencoder EEG transformer): exactly 22 channels, 128 Hz windows, name-resolved positional vocabulary.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "None"
+    },
+    "params": 85184260,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "7.8125s windows",
+      "22ch",
+      "encode"
+    ],
+    "specs": [
+      "85.2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/STEEGFormer-base"
+  },
+  {
+    "id": "steegformer-large",
+    "name": "STEEGFormer Large",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "STEEGFormer-large (302M masked-autoencoder EEG transformer): exactly 22 channels, 128 Hz windows, name-resolved positional vocabulary.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "None"
+    },
+    "params": 302482436,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "7.8125s windows",
+      "22ch",
+      "encode"
+    ],
+    "specs": [
+      "302.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/STEEGFormer-large"
+  },
+  {
+    "id": "steegformer-largev2",
+    "name": "STEEGFormer LargeV2",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "STEEGFormer-largeV2 (302M, 256-slot HBN channel vocabulary): exactly 22 channels, 128 Hz windows, name-resolved positional vocabulary.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "None"
+    },
+    "params": 302596100,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "7.8125s windows",
+      "22ch",
+      "encode"
+    ],
+    "specs": [
+      "302.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/STEEGFormer-largeV2"
+  },
+  {
+    "id": "steegformer-small",
+    "name": "STEEGFormer Small",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "STEEGFormer-small (masked-autoencoder EEG transformer): exactly 22 channels, 128 Hz windows, name-resolved positional vocabulary.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "None"
+    },
+    "params": 25305604,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "7.8125s windows",
+      "22ch",
+      "encode"
+    ],
+    "specs": [
+      "25.3M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/STEEGFormer-small"
+  },
+  {
+    "id": "tfm-tokenizer",
+    "name": "TFM-Tokenizer",
+    "provider": "huggingface",
+    "status": "experimental",
+    "description": "Time-Frequency Motif tokenizer (Pradeepkumar et al., ICLR 2026): VQ-VAE that tokenizes each EEG channel independently into motif embeddings; the adapter mean-pools the pre-quantization token embeddings over frames and channels. Any channel count; 200 Hz, 10 s windows (19 tokens per channel).",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 641812,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "641.8K params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Jathurshan/TFM-Tokenizer"
+  },
+  {
+    "id": "zuna",
+    "name": "ZUNA",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "ZUNA1.1 (EEG masked-autoencoder foundation model, braindecode port): fixed 19-channel montage, 256 Hz, 1.5 s windows; 0.5 Hz high-pass + per-window average reference and per-channel z-score (upstream pipeline)..",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0"
+    },
+    "params": 172101664,
+    "tags": [
+      "eeg",
+      "256Hz",
+      "1.5s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "172.1M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/ZUNA"
+  },
+  {
+    "id": "braindit",
+    "name": "Brain-DiT",
+    "provider": "BrainDiT",
+    "status": "experimental",
+    "description": "Brain-DiT (REDMAO4869, MICCAI 2026) universal multi-state fMRI foundation model: a metadata-conditioned Diffusion Transformer (DiT) treating 424-ROI parcellated BOLD timeseries as a 2-D latent map (1, ROI, T). OBrian implements the upstream Stage-3 feature-extraction protocol: the recording is cut into non-overlapping 40-TR clips (raw values, upstream ``zscore: false``), noise is added at timestep 100, the denoiser runs with null (unconditional) metadata conditioning, and mean-pooled tokens from capture layers -4/-2/-1 are concatenated into the embedding. fMRI only; ROI atlas AA424.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "other",
+      "weights": "other"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "40-TR windows",
+      "424ch",
+      "AA424 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/BrainDiT/BrainDiT"
+  },
+  {
+    "id": "braingfm",
+    "name": "BrainGFM",
+    "provider": "lehigh-stanford",
+    "status": "experimental",
+    "description": "BrainGFM (Wei et al., ICLR 2026): graph foundation model for brain connectomes — UGFormer + MoE-GCN encoder over functional-connectivity graphs with parcellation and disease prompt tokens. This adapter exposes the self-supervised pretrained checkpoint (Schaefer-100 FC matrices, disease_type 'none') and returns the 512-d graph embedding. fMRI connectivity input — callers supply the FC matrix themselves.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "CC-BY-NC-SA-4.0",
+      "weights": "CC-BY-NC-SA-4.0"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "100ch",
+      "Schaefer-100 parcels",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/weixinxu666/BrainGFM/tree/main/checkpoint"
+  },
+  {
+    "id": "brainlm",
+    "name": "BrainLM",
+    "provider": "vandijklab",
+    "status": "experimental",
+    "description": "Brain Language Model (van Dijk Lab, Yale; ICLR 2024): ViT-MAE pretrained on 6,700 h of parcellated fMRI (UK Biobank + HCP). fMRI only, A424 parcels, 200-TR windows. Weights: 111M-param checkpoint (650M needs flash-attn).",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "CC-BY-NC-ND-4.0",
+      "weights": "CC-BY-NC-ND-4.0"
+    },
+    "params": 111000000,
+    "tags": [
+      "fmri",
+      "200-TR windows",
+      "424ch",
+      "A424 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "111M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/vandijklab/brainlm"
+  },
+  {
+    "id": "brainmass",
+    "name": "BrainMass",
+    "provider": "podismine",
+    "status": "experimental",
+    "description": "BrainMass (Yang et al., IEEE TMI 2024): brain network transformer pretrained with BYOL-style masked self-supervision on resting-state connectomes. Input is a Schaefer-100 parcellated BOLD time series; the adapter computes the Pearson-correlation FC matrix over the whole scan upstream-style, each ROI token attending over its FC row. Output is the frozen 800-d connectome embedding of the authors' SVM evaluation path (transformer + per-node dim-reduction; BYOL projection head excluded). fMRI only.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "other (no LICENSE file upstream)",
+      "weights": "other (no LICENSE file upstream)"
+    },
+    "params": 10165800,
+    "tags": [
+      "fmri",
+      "100ch",
+      "Schaefer-100 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "10.2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/podismine/BrainMass"
+  },
+  {
+    "id": "brainof-large",
+    "name": "Brain-OF Large",
+    "provider": "han-ning",
+    "status": "experimental",
+    "description": "Brain-OF Large (Guo et al., NeurIPS 2026): omnifunctional foundation model jointly pretrained on fMRI, EEG and MEG. Any-resolution ARNESS sampler — no fixed channel count. Large checkpoint: 331M params (150M active), 512-d embeddings.",
+    "modalities": [
+      "eeg",
+      "meg",
+      "fmri"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "meg",
+      "fmri"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      },
+      "meg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": 331000000,
+    "tags": [
+      "eeg",
+      "meg",
+      "fmri",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "331M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/han-ning/Brain-OF-Large"
+  },
+  {
+    "id": "brainof",
+    "name": "Brain-OF",
+    "provider": "han-ning",
+    "status": "experimental",
+    "description": "Brain-OF (Guo et al., NeurIPS 2026): omnifunctional foundation model jointly pretrained on fMRI, EEG and MEG (37 datasets, 5.87M samples). Any-resolution ARNESS sampler — no fixed channel count. Base checkpoint: 47.5M params, 256-d embeddings.",
+    "modalities": [
+      "eeg",
+      "meg",
+      "fmri"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "meg",
+      "fmri"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      },
+      "meg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": 47500000,
+    "tags": [
+      "eeg",
+      "meg",
+      "fmri",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "47.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/han-ning/Brain-OF-Base"
+  },
+  {
+    "id": "brainpro",
+    "name": "BrainPro",
+    "provider": "dycs",
+    "status": "experimental",
+    "description": "BrainPro (Ding et al., NeurIPS 2026, arXiv:2509.22050): process-conditioned EEG foundation model combining temporal encoding with spatial filters retrieved by channel/region identity. Four encoders — one shared plus three process-specific (affective/motor/other) — trained with masked reconstruction and a representation-separation loss on nine benchmarks. OBrian exposes the shared encoder's contextual tokens (64-d, mean-pooled per 5-s window). Non-commercial CBCR license.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "other",
+      "weights": "other"
+    },
+    "params": null,
+    "tags": [
+      "eeg",
+      "5s windows",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/dycs/BrainPro-V1"
+  },
+  {
+    "id": "brainsemantoks",
+    "name": "Brain-Semantoks",
+    "provider": "SamGijsen",
+    "status": "experimental",
+    "description": "Brain-Semantoks (Sam Gijsen et al.; DINO-style self-supervised fMRI model): CNN-TF tokenizer + ViT encoder over network-grouped ROI timeseries. Expects 457 concatenated ROIs — Schaefer-400 in 7-network ordering + Tian-3 (50) + Buckner-7 (7) — at TR 2.0 s, per-ROI z-scored, encoded in fixed 100-TR crops. Returns 1536-d cls_avg embeddings per crop (mean-pooled across windows by the adapter). fMRI only.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "0.5Hz",
+      "100-TR windows",
+      "457ch",
+      "Schaefer-400(7-network)+Tian-3+Buckner-7 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/SamGijsen/Brain-Semantoks"
+  },
+  {
+    "id": "cortexmae-a424",
+    "name": "CortexMAE (A424)",
+    "provider": "medarc",
+    "status": "experimental",
+    "description": "CortexMAE (MedARC; ICML 2026) A424 variant: ViT MAE pretrained on HCP-YA fMRI including subcortical structures, parcellated into 424 ROIs (AAL424-style), per-parcel z-scored, encoded via run_embedding. Same inference path as ``cortexmae`` with a different parcellation and checkpoint.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "424ch",
+      "A424 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/medarc/CortexMAE"
+  },
+  {
+    "id": "cortexmae-schaefer1000",
+    "name": "CortexMAE (Schaefer-1000)",
+    "provider": "medarc",
+    "status": "experimental",
+    "description": "CortexMAE (MedARC; ICML 2026) Schaefer-1000 variant: ViT MAE pretrained on HCP-YA fMRI, parcellated into 1000 ROIs, per-parcel z-scored, encoded via run_embedding. Same inference path as ``cortexmae`` (Schaefer-400) with a different parcellation and checkpoint.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "1000ch",
+      "Schaefer-1000 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/medarc/CortexMAE"
+  },
+  {
+    "id": "cortexmae-schaefer400-seed2",
+    "name": "CortexMAE (Schaefer-400, seed 5402)",
+    "provider": "medarc",
+    "status": "experimental",
+    "description": "CortexMAE (MedARC; ICML 2026) Schaefer-400 variant, second seed of the input_space_v3 ablation (seed=5402, identical hyperparameters to ``cortexmae``: patch_size=1, t_patch_size=4, 16 frames). Useful as an independent pretraining run for representation comparison.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "400ch",
+      "Schaefer-400 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/medarc/CortexMAE"
+  },
+  {
+    "id": "cortexmae",
+    "name": "CortexMAE",
+    "provider": "medarc",
+    "status": "experimental",
+    "description": "CortexMAE (MedARC; ICML 2026): Vision-Transformer MAE pretrained on HCP-YA fMRI across multiple input spaces. This adapter exposes the cortex_mae_parcel variant — Schaefer-400 parcellated BOLD timeseries, per-parcel z-scored, encoded via run_embedding (CLS + register + patch embeddings per temporal window). Weights: ViT backbone checkpoint from medarc/CortexMAE (~1.2 GB). fMRI only.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "400ch",
+      "Schaefer-400 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/medarc/CortexMAE"
+  },
+  {
+    "id": "eeg-x-dreamer",
+    "name": "EEG-X DREAMER",
+    "provider": "emotiv",
+    "status": "experimental",
+    "description": "EEG-X (Mohammadi Foumani et al. 2026, arXiv:2511.08861) DREAMER task variant: the same four-layer spectral-spatial encoder fine-tuned on the DREAMER emotion dataset. 16-d mean-pooled token embedding per 10-s window. Channels map onto the 14-site Emotiv EPOC montage. Weights under Emotiv research-and-academic-use terms.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "BSD-3-Clause",
+      "weights": "other"
+    },
+    "params": null,
+    "tags": [
+      "eeg",
+      "10s windows",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/Emotiv/EEG-X"
+  },
+  {
+    "id": "eeg-x-stew",
+    "name": "EEG-X STEW",
+    "provider": "emotiv",
+    "status": "experimental",
+    "description": "EEG-X (Mohammadi Foumani et al. 2026, arXiv:2511.08861) STEW task variant: the same four-layer spectral-spatial encoder fine-tuned on the STEW affective-state dataset. 16-d mean-pooled token embedding per 10-s window. Channels map onto the 14-site Emotiv EPOC montage. Weights under Emotiv research-and-academic-use terms.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "BSD-3-Clause",
+      "weights": "other"
+    },
+    "params": null,
+    "tags": [
+      "eeg",
+      "10s windows",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/Emotiv/EEG-X"
+  },
+  {
+    "id": "eeg-x-tuev",
+    "name": "EEG-X TUEV",
+    "provider": "emotiv",
+    "status": "experimental",
+    "description": "EEG-X (Mohammadi Foumani et al. 2026, arXiv:2511.08861) TUEV task variant: the same four-layer spectral-spatial encoder fine-tuned on the TUH EEG Events Corpus. 16-d mean-pooled token embedding per 10-s window. Channels map onto the 19-site TUH montage. Weights under Emotiv research-and-academic-use terms.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "BSD-3-Clause",
+      "weights": "other"
+    },
+    "params": null,
+    "tags": [
+      "eeg",
+      "10s windows",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/Emotiv/EEG-X"
+  },
+  {
+    "id": "eeg-x",
+    "name": "EEG-X",
+    "provider": "emotiv",
+    "status": "experimental",
+    "description": "EEG-X (Mohammadi Foumani et al. 2026, arXiv:2511.08861): device-agnostic, noise-robust EEG foundation model from Emotiv. OBrian exposes the released four-layer TUAB (TUH Abnormal) encoder for transfer learning — spectral tokenizer (one-sided FFT magnitudes of 128-sample patches) + 4-layer self-attention context encoder over channel x patch tokens. Headless checkpoint; 16-d mean-pooled token embedding per 10-s window. Weights under Emotiv research-and-academic-use terms.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "BSD-3-Clause",
+      "weights": "other"
+    },
+    "params": null,
+    "tags": [
+      "eeg",
+      "10s windows",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/Emotiv/EEG-X"
+  },
+  {
+    "id": "eegmamba",
+    "name": "EEGMamba",
+    "provider": "wjq-learning",
+    "status": "experimental",
+    "description": "EEGMamba (wjq-learning/EEGMamba, MIT): CBraMod-derived EEG foundation model — patch embedding (temporal conv + rfft magnitude spectral projection + depthwise positional conv) feeding 12 Mamba2 (SSD) blocks, pretrained on TUH EEG. EEG only, 200 Hz, fixed 19-channel 10-20 montage (upstream TUH order), 0.3-75 Hz band-pass + 50/60 Hz notch, 30 s windows as 30 patches of 200 samples, no amplitude scaling. mamba_ssm is replaced by a pure-PyTorch port (obrian.vendor.mamba2_torch) for CPU/MPS inference.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 3317443,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "30s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "3.3M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/weighting666/EEGMamba"
+  },
+  {
+    "id": "eeg-vjepa-vit-b",
+    "name": "EEG-VJEPA ViT-B",
+    "provider": "amir-hlp",
+    "status": "experimental",
+    "description": "EEG-VJEPA ViT-Base (Hojjati et al., arXiv:2507.03633): the larger sibling of eeg-vjepa-vit-m — ViT-Base backbone (d=768, L=12, NH=12, 85M params) with patch (4, 30), tubelet 2 and num_frames=16 (512 tokens). Input must be exactly the 19-channel 10-20 subset, resampled to 100 Hz, 1-40 Hz band-passed and channel-wise z-scored; the adapter forms overlapping 5-s windows (2.5-s hop) and groups them into 16-frame samples (~80 s per sample). Returns a 768-d mean-pooled embedding plus per-token features. EEG only.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "mit",
+      "weights": "mit"
+    },
+    "params": 85000000,
+    "tags": [
+      "eeg",
+      "100Hz",
+      "encode"
+    ],
+    "specs": [
+      "85M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/amir-hlp/EEG-VJEPA"
+  },
+  {
+    "id": "eeg-vjepa-vit-m",
+    "name": "EEG-VJEPA ViT-M",
+    "provider": "amir-hlp",
+    "status": "experimental",
+    "description": "EEG-VJEPA ViT-Medium (Hojjati et al., arXiv:2507.03633): a joint-embedding predictive EEG foundation model treating EEG as video — 19 channels x 500 samples (5 s @ 100 Hz) frames stacked num_frames=32 deep. Backbone is a ViT with patch (4, 30) and tubelet 4 over the frame axis (512 tokens, d=384, 21M params). Input must be exactly the 19-channel 10-20 subset, resampled to 100 Hz, 1-40 Hz band-passed and channel-wise z-scored; the adapter forms overlapping 5-s windows (2.5-s hop) and groups them into 32-frame samples (~160 s per sample). Returns a 384-d mean-pooled embedding plus per-token features. EEG only.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "mit",
+      "weights": "mit"
+    },
+    "params": 21000000,
+    "tags": [
+      "eeg",
+      "100Hz",
+      "encode"
+    ],
+    "specs": [
+      "21M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/amir-hlp/EEG-VJEPA"
+  },
+  {
+    "id": "universal-brain-base",
+    "name": "Universal Brain Base",
+    "provider": "facebookresearch",
+    "status": "experimental",
+    "description": "Meta foundation model jointly trained on EEG, MEG, iEEG, fMRI and fNIRS. This package embeds the Base encoder checkpoint (12 layers, width 768).",
+    "modalities": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      },
+      "meg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fnirs": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": 85000000,
+    "tags": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri",
+      "encode"
+    ],
+    "specs": [
+      "85M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/facebook/universal-brain-base"
+  },
+  {
+    "id": "universal-brain-small",
+    "name": "Universal Brain Small",
+    "provider": "facebookresearch",
+    "status": "experimental",
+    "description": "Meta Universal Brain Small encoder. This package pins the Small checkpoint; same upstream processor/encoder pipeline as universal-brain-base.",
+    "modalities": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      },
+      "meg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fnirs": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": 66150336,
+    "tags": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri",
+      "encode"
+    ],
+    "specs": [
+      "66.2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/facebook/universal-brain-small"
+  },
+  {
+    "id": "universal-brain-tiny",
+    "name": "Universal Brain Tiny",
+    "provider": "facebookresearch",
+    "status": "experimental",
+    "description": "Meta Universal Brain Tiny encoder. This package pins the Tiny checkpoint; same upstream processor/encoder pipeline as universal-brain-base.",
+    "modalities": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      },
+      "meg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fnirs": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": 49957568,
+    "tags": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri",
+      "encode"
+    ],
+    "specs": [
+      "50M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/facebook/universal-brain-tiny"
+  },
+  {
+    "id": "universal-brain-xtiny",
+    "name": "Universal Brain XTiny",
+    "provider": "facebookresearch",
+    "status": "experimental",
+    "description": "Meta Universal Brain XTiny encoder (smallest released size). This package pins the XTiny checkpoint; same upstream processor/encoder pipeline as universal-brain-base.",
+    "modalities": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      },
+      "meg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fnirs": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": 46131310,
+    "tags": [
+      "eeg",
+      "meg",
+      "ieeg",
+      "fnirs",
+      "fmri",
+      "encode"
+    ],
+    "specs": [
+      "46.1M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/facebook/universal-brain-xtiny"
+  },
+  {
+    "id": "fbert-1m",
+    "name": "F-BERT-1M",
+    "provider": "Marraffini-Giovanni",
+    "status": "experimental",
+    "description": "F-BERT-1M (Marraffini et al.): a compact Transformer encoder for parcellated fMRI time series, pretrained by kernel alignment to filtered connectomes on ~4,000 h of resting-state and task fMRI from 162 datasets. Input is a (450, T) ROI series — Schaefer-400 cortex + Tian-S3 subcortical, band-passed 0.01-0.08 Hz and z-scored per ROI. A linear projection embeds each timepoint, a learnable summary token is prepended, sinusoidal positional encoding allows arbitrary recording lengths, and a 4-layer TransformerEncoder produces a 128-d summary-token embedding usable with frozen linear probes. fMRI only. NOTE: upstream code is not public — this adapter is a clean-room reimplementation validated against the released state dict (GELU FFN, post-norm blocks, sinusoidal PE on all positions assumed).",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "other",
+      "weights": "other"
+    },
+    "params": 851000,
+    "tags": [
+      "fmri",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "851K params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Marraffini-Giovanni/fbert-1m"
+  },
+  {
+    "id": "fbert-8m",
+    "name": "F-BERT-8M",
+    "provider": "Marraffini-Giovanni",
+    "status": "experimental",
+    "description": "F-BERT-8M (Marraffini et al.): a compact Transformer encoder for parcellated fMRI time series, pretrained by kernel alignment to filtered connectomes on ~4,000 h of resting-state and task fMRI from 162 datasets. Input is a (450, T) ROI series — Schaefer-400 cortex + Tian-S3 subcortical, band-passed 0.01-0.08 Hz and z-scored per ROI. A linear projection embeds each timepoint, a learnable summary token is prepended, sinusoidal positional encoding allows arbitrary recording lengths, and a 8-layer TransformerEncoder produces a 384-d summary-token embedding usable with frozen linear probes. fMRI only. NOTE: upstream code is not public — this adapter is a clean-room reimplementation validated against the released state dict (GELU FFN, post-norm blocks, sinusoidal PE on all positions assumed).",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "other",
+      "weights": "other"
+    },
+    "params": 8070000,
+    "tags": [
+      "fmri",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "8.1M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Marraffini-Giovanni/fbert-8m"
+  },
+  {
+    "id": "fmri-lm",
+    "name": "fMRI-LM (stage-1 tokenizer)",
+    "provider": "yuxiangwei0808",
+    "status": "experimental",
+    "description": "fMRI-LM (Wei et al., 2025) stage-1 fMRI tokenizer: a VQ-ViT that maps 450-ROI parcellated BOLD timeseries (Schaefer-400 + Tian-S3 ordering, TR 2.0 s) into discrete codebook tokens for the downstream Qwen3 LLM. This adapter implements the brain->token direction only (stage-1 ``vq-contrastive`` checkpoint); the stage-2 language model is not included. Input is robust z-scored per ROI and cut into fixed 160-TR windows; returns 768-d mean-pooled encoder features plus VQ codebook indices per window. fMRI only.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "other",
+      "weights": "other"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "0.5Hz",
+      "160-TR windows",
+      "450ch",
+      "Schaefer-400+Tian-S3 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/stanjsx/fMRI-LM-B-Qwen3-0.6B"
+  },
+  {
+    "id": "hear-base",
+    "name": "HEAR Base",
+    "provider": "OrangeP0P",
+    "status": "experimental",
+    "description": "HEAR base (Chen et al. 2025, arXiv:2510.12515): Heterogeneous Electrode Adaptive Representation — a LaBraM-derived transformer (6 layers, 4 attention heads, 200-d) pretrained on 8,782 h of EEG spanning 150+ electrode layouts. Montage-agnostic: spatial information enters through coordinate-based embeddings and pairwise-distance attention bias in the MNE standard_1020 head frame, resolved per channel by name (legacy T3/T4/T5/T6 aliases supported) or digitized positions. EEG only, 200 Hz, 0.1-75 Hz band-pass + 50 Hz notch, 4 s windows, output mean-pooled patch tokens.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 3621636,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "4s windows",
+      "encode"
+    ],
+    "specs": [
+      "3.6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/OrangeP0P/eeg-arena"
+  },
+  {
+    "id": "hear-large",
+    "name": "HEAR Large",
+    "provider": "OrangeP0P",
+    "status": "experimental",
+    "description": "HEAR large (Chen et al. 2025, arXiv:2510.12515): Heterogeneous Electrode Adaptive Representation — a LaBraM-derived transformer (12 layers, 8 attention heads, 200-d) pretrained on 8,782 h of EEG spanning 150+ electrode layouts. Montage-agnostic: spatial information enters through coordinate-based embeddings and pairwise-distance attention bias in the MNE standard_1020 head frame, resolved per channel by name (legacy T3/T4/T5/T6 aliases supported) or digitized positions. EEG only, 200 Hz, 0.1-75 Hz band-pass + 50 Hz notch, 4 s windows, output mean-pooled patch tokens.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 6518840,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "4s windows",
+      "encode"
+    ],
+    "specs": [
+      "6.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/OrangeP0P/eeg-arena"
+  },
+  {
+    "id": "labram-at-scale-atom-base",
+    "name": "LaBraM-at-Scale Atom-B",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Atom-B encoder (Pan-Junyu, MIT): the base LaBraM architecture (200-d, 12 layers) continued-pretrained on ~49k h in the at-scale release. EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: V -> 100 uV units (x1e4; the release's scale_0.01 normalization on microvolts). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 6016137,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "labram-at-scale-atom-huge",
+    "name": "LaBraM-at-Scale Atom-H",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Atom-H encoder (Pan-Junyu, MIT): the huge LaBraM architecture (800-d, 48 layers) pretrained in the at-scale release (family ``atom``, ~49k h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: V -> 100 uV units (x1e4; the release's scale_0.01 normalization on microvolts). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 370036713,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "370M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "labram-at-scale-atom-large",
+    "name": "LaBraM-at-Scale Atom-L",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Atom-L encoder (Pan-Junyu, MIT): the large LaBraM architecture (400-d, 24 layers) pretrained in the at-scale release (family ``atom``, ~49k h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: V -> 100 uV units (x1e4; the release's scale_0.01 normalization on microvolts). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 46659721,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "46.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "labram-at-scale-molecule-base",
+    "name": "LaBraM-at-Scale Molecule-B",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Molecule-B encoder (Pan-Junyu, MIT): the base LaBraM architecture (200-d, 12 layers) pretrained in the at-scale release (family ``molecule``, ~49k h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: per-channel z-score clipped to +/-15 (the molecule release's channel_zscore_clip_15; scale-invariant). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 6020937,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "labram-at-scale-molecule-huge",
+    "name": "LaBraM-at-Scale Molecule-H",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Molecule-H encoder (Pan-Junyu, MIT): the huge LaBraM architecture (800-d, 48 layers) pretrained in the at-scale release (family ``molecule``, ~49k h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: per-channel z-score clipped to +/-15 (the molecule release's channel_zscore_clip_15; scale-invariant). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 370036713,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "370M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "labram-at-scale-molecule-large",
+    "name": "LaBraM-at-Scale Molecule-L",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Molecule-L encoder (Pan-Junyu, MIT): the large LaBraM architecture (400-d, 24 layers) pretrained in the at-scale release (family ``molecule``, ~49k h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: per-channel z-score clipped to +/-15 (the molecule release's channel_zscore_clip_15; scale-invariant). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 46659721,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "46.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "labram-at-scale-quark-base",
+    "name": "LaBraM-at-Scale Quark-B",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Quark-B encoder (Pan-Junyu, MIT): the base LaBraM architecture (200-d, 12 layers) pretrained in the at-scale release (family ``quark``, ~49k h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: V -> 100 uV units (x1e4; the release's scale_0.01 normalization on microvolts). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 6020937,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "6M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "labram-at-scale-quark-giant",
+    "name": "LaBraM-at-Scale Quark-G",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Quark-G encoder (Pan-Junyu, MIT): the giant LaBraM architecture (1600-d, 64 layers, ~2B params — 8 GB checkpoint) pretrained in the at-scale release (family ``quark``, ~49k h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: V -> 100 uV units (x1e4; the release's scale_0.01 normalization on microvolts). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 1973600000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "2B params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "labram-at-scale-quark-huge",
+    "name": "LaBraM-at-Scale Quark-H",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Quark-H encoder (Pan-Junyu, MIT): the huge LaBraM architecture (800-d, 48 layers) pretrained in the at-scale release (family ``quark``, ~49k h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: V -> 100 uV units (x1e4; the release's scale_0.01 normalization on microvolts). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 370036713,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "370M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "labram-at-scale-quark-large",
+    "name": "LaBraM-at-Scale Quark-L",
+    "provider": "Pan-Junyu",
+    "status": "experimental",
+    "description": "LaBraM-at-Scale Quark-L encoder (Pan-Junyu, MIT): the large LaBraM architecture (400-d, 24 layers) pretrained in the at-scale release (family ``quark``, ~49k h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site 10-10 vocabulary (unknown names dropped upstream-style). Scale: V -> 100 uV units (x1e4; the release's scale_0.01 normalization on microvolts). Output is the mean-pooled channel-patch token grid per 10 s window.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 46659721,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "≤128ch",
+      "encode"
+    ],
+    "specs": [
+      "46.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Pan-Junyu/LaBraM-at-Scale"
+  },
+  {
+    "id": "leaf",
+    "name": "LEAF",
+    "provider": "Jiang-Muyun",
+    "status": "experimental",
+    "description": "LEAF (Jiang-Muyun/LEAF, CBCR License 1.0, CBCR/NTU): EEG foundation model — a dual-branch self-supervised tower (BERT-style masked-token prediction + GPT-style next-window prediction over a shared CNN patch tokenizer) pretrained on ~2.5k h of EEG. We expose the pretrained tower encoder: 12-layer transformers over 100-sample (0.5 s) windows at 200 Hz on a fixed 65-channel montage with spline interpolation for missing channels. EEG only, 0.1-70 Hz band-pass, global median/IQR robust scaling, 10 s windows (20 tokens per branch, concatenated and mean-pooled to 256-d). Channels outside the LEAF-ch65 alias policy are dropped before template mapping.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "CBCR-1.0",
+      "weights": "CBCR-1.0"
+    },
+    "params": 20230816,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "20.2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/Jiang-Muyun/LEAF"
+  },
+  {
+    "id": "legend",
+    "name": "LEGEND",
+    "provider": "5GYYYYY",
+    "status": "experimental",
+    "description": "LEGEND (Gui et al., MICCAI 2026, MIT): channel-adaptive STFT encoder with channel-attention pooling feeding 8 Mamba2 blocks, pretrained with signal-language alignment + flow-matching latent denoising on ~63k h of EEG. EEG only, 200 Hz, 0.1-70 Hz band-pass + 50/60 Hz notch per the paper recipe; the model z-scores per channel per window internally. Variable channel counts; 10 s windows (~55 signal tokens, under the 256 cap).",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 43246784,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "43.2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/5gyyyyy/LEGEND"
+  },
+  {
+    "id": "lingsante-pulse",
+    "name": "LingSante-Pulse",
+    "provider": "inclusionAI",
+    "status": "experimental",
+    "description": "LingSante-Pulse (inclusionAI/LingSante-Pulse-1.0, MIT): channel-conditioned physiological waveform encoder — 12 pre-norm transformer blocks with per-channel FiLM conditioning over a 384-d learned channel-condition embedding, 32-sample (0.25 s) patches, CLS + 4 register tokens. Pretrained on ~1M h of PSG/clinical waveforms. EEG only, 128 Hz, 30 s windows (120 patches), per-channel-window population z-score. The checkpoint ships a 57-entry channel vocabulary (channels.npz); EEG channels are assigned the three generic conditions eeg_primary/eeg_secondary/eeg_tertiary round-robin and valid-patch-mean channel embeddings are mean-pooled, so any montage is accepted.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 16708352,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "30s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "16.7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/inclusionAI/LingSante-Pulse-1.0"
+  },
+  {
+    "id": "luna-huge",
+    "name": "LUNA-Huge",
+    "provider": "pulp-bio",
+    "status": "experimental",
+    "description": "Latent Unified Network Architecture (Döner et al., NeurIPS 2025, arXiv:2510.22257): topology-agnostic EEG model — learned queries cross-attend channel-wise patch features into a fixed latent, so compute scales linearly with channel count. Pretrained on >21,000 h of TUEG + Siena. EEG only, 256 Hz. Huge checkpoint ~311M params.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-ND-4.0"
+    },
+    "params": 311000000,
+    "tags": [
+      "eeg",
+      "electrode positions",
+      "encode"
+    ],
+    "specs": [
+      "311M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PulpBio/LUNA"
+  },
+  {
+    "id": "luna-large",
+    "name": "LUNA-Large",
+    "provider": "pulp-bio",
+    "status": "experimental",
+    "description": "Latent Unified Network Architecture (Döner et al., NeurIPS 2025, arXiv:2510.22257): topology-agnostic EEG model — learned queries cross-attend channel-wise patch features into a fixed latent, so compute scales linearly with channel count. Pretrained on >21,000 h of TUEG + Siena. EEG only, 256 Hz. Large checkpoint ~43M params.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-ND-4.0"
+    },
+    "params": 43000000,
+    "tags": [
+      "eeg",
+      "electrode positions",
+      "encode"
+    ],
+    "specs": [
+      "43M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PulpBio/LUNA"
+  },
+  {
+    "id": "luna",
+    "name": "LUNA",
+    "provider": "pulp-bio",
+    "status": "experimental",
+    "description": "Latent Unified Network Architecture (Döner et al., NeurIPS 2025, arXiv:2510.22257): topology-agnostic EEG model — learned queries cross-attend channel-wise patch features into a fixed latent, so compute scales linearly with channel count. Pretrained on >21,000 h of TUEG + Siena. EEG only, 256 Hz. Base checkpoint ~7M params.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-ND-4.0"
+    },
+    "params": 7000000,
+    "tags": [
+      "eeg",
+      "electrode positions",
+      "encode"
+    ],
+    "specs": [
+      "7M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PulpBio/LUNA"
+  },
+  {
+    "id": "pratibha-1-medium",
+    "name": "MANAS-1 Medium (Pratibha-1 400M)",
+    "provider": "MannasAI",
+    "status": "experimental",
+    "description": "MANAS-1 medium EEG encoder (MannasAI, Apache-2.0): 32-layer transformer, 1024-d embeddings, 200 Hz, 200-sample patches with 0.1 s overlap. Any channel count and any window >= 1 s; electrode positions in cm come from the checkpoint's name table (MNE loc fallback). Adapter resamples to 200 Hz and z-scores per channel per window (upstream recipe); output is the mean-pooled [patches, channels, hidden] token grid.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0"
+    },
+    "params": 403818496,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "403.8M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/MannasAI/pratibha-1-medium-400M"
+  },
+  {
+    "id": "pratibha-1-small",
+    "name": "MANAS-1 Small (Pratibha-1 40M)",
+    "provider": "MannasAI",
+    "status": "experimental",
+    "description": "MANAS-1 small EEG encoder (MannasAI, Apache-2.0): 12-layer transformer, 512-d embeddings, 200 Hz, 200-sample patches with 0.1 s overlap. Any channel count and any window >= 1 s; electrode positions in cm come from the checkpoint's name table (MNE loc fallback). Adapter resamples to 200 Hz and z-scores per channel per window (upstream recipe); output is the mean-pooled [patches, channels, hidden] token grid.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0"
+    },
+    "params": 38198272,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "10s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "38.2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/MannasAI/pratibha-1-small-40M"
+  },
+  {
+    "id": "mantis-8m",
+    "name": "Mantis-8M",
+    "provider": "paris-noah",
+    "status": "experimental",
+    "description": "Mantis-8M (vfeofanov/mantis, Apache-2.0): general-domain time-series foundation model — per-patch conv token generator with scalar-statistic encoders feeding a 6-layer transformer with CLS pooling, pretrained on multi-domain archives (UCR/UEA/SleepEEG incl. real EEG). Univariate: each EEG channel is encoded as an independent 512-sample (~2 s) series at 250 Hz in microvolts; per-window channel CLS embeddings are mean-pooled. Evaluated as a frozen EEG encoder in the bci.report foundation-model benchmark.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0"
+    },
+    "params": 8103936,
+    "tags": [
+      "eeg",
+      "250Hz",
+      "2.048s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "8.1M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/paris-noah/Mantis-8M"
+  },
+  {
+    "id": "meggpt",
+    "name": "MEG-GPT",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "MEG-GPT (Huang et al., Imaging Neuroscience 2026): a data-driven tokenizer (EphysTokenizer) plus a causal time-attention GPT pretrained on source-space MEG. Input is parcellated source-space timeseries — up to 52 Glasser parcels in the released order at 250 Hz, z-scored per parcel (sign-flip alignment is an upstream step not reproduced by the braindecode port). Returns per-parcel 256-d features mean-pooled over 30 s chunks. MEG only; expects precomputed parcel timeseries, not sensor-level data.",
+    "modalities": [
+      "meg"
+    ],
+    "publishedModalities": [
+      "meg"
+    ],
+    "verification": {
+      "meg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": null,
+    "tags": [
+      "meg",
+      "250Hz",
+      "30s windows",
+      "52ch",
+      "Glasser-52 parcels",
+      "parcellated",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/meggpt-pretrained"
+  },
+  {
+    "id": "mendr",
+    "name": "MENDR",
+    "provider": "MatthewChen37",
+    "status": "experimental",
+    "description": "MENDR (NeurIPS 2026): Manifold-Embedded Neural Data Representations — a channel-agnostic EEG foundation model mapping any channel count to 32 virtual electrodes, 4 learnable frequency bands, windowed-covariance Log-Euclidean SPD tokens through a transformer (spatial path) plus a convolutional temporal path. Pretrained on the TUH EEG Corpus (30 epochs). EEG/iEEG, 200 Hz, 6 s epochs; 192-d feature embeddings.",
+    "modalities": [
+      "eeg",
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "ieeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      },
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 2000000,
+    "tags": [
+      "eeg",
+      "ieeg",
+      "encode"
+    ],
+    "specs": [
+      "2M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations"
+  },
+  {
+    "id": "neuralace-codec",
+    "name": "Neuralace EEG Codec",
+    "provider": "Neuralace-AI",
+    "status": "experimental",
+    "description": "Neuralace EEG Codec 41ch-120Hz (Neuralace-AI, CC BY-NC 4.0): causal SEANet + transformer neural codec with a 16-level residual vector quantizer for 41-site scalp EEG at 120 Hz. Turns (41, T) microvolts into discrete codes (16 x 1024 entries, 30 fps, 0.3-4.8 kbps) plus the continuous 256-d pre-quantizer latent. 9.4M parameters; designed as the input layer of the Neuralace EEG encoder.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "CC-BY-NC-4.0",
+      "weights": "CC-BY-NC-4.0"
+    },
+    "params": 9400000,
+    "tags": [
+      "eeg",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "9.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Neuralace-AI/eeg-codec-41ch-120hz"
+  },
+  {
+    "id": "neuralace-eeg-raw",
+    "name": "Neuralace EEG Encoder 41ch-120Hz",
+    "provider": "Neuralace-AI",
+    "status": "experimental",
+    "description": "Neuralace EEG Encoder (114M params): a HuBERT-style EEG foundation model that reads any scalp montage through a frozen SEANet+RVQ codec onto 41 predefined sites. The vendored upstream feature extractor performs notch 50/60 Hz, 0.1-75 Hz band-pass, resampling to 120 Hz and name/position-based site mapping (missing sites zeroed). Input must be microvolts; OBrian volt recordings are converted. Returns 768-d frame embeddings (30 fps) mean-pooled per recording. EEG only.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "cc-by-nc-4.0",
+      "weights": "cc-by-nc-4.0"
+    },
+    "params": 114000000,
+    "tags": [
+      "eeg",
+      "120Hz",
+      "41ch",
+      "encode"
+    ],
+    "specs": [
+      "114M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Neuralace-AI/eeg-encoder-41ch-120hz"
+  },
+  {
+    "id": "neuralace-eeg",
+    "name": "Neuralace EEG Encoder 41ch-120Hz",
+    "provider": "Neuralace-AI",
+    "status": "experimental",
+    "description": "Neuralace EEG Encoder (114M params): a HuBERT-style EEG foundation model that reads any scalp montage through a frozen SEANet+RVQ codec onto 41 predefined sites. The vendored upstream feature extractor performs notch 50/60 Hz, 0.1-75 Hz band-pass, resampling to 120 Hz and name/position-based site mapping (missing sites zeroed). Input must be microvolts; OBrian volt recordings are converted. Returns 768-d frame embeddings (30 fps) mean-pooled per recording. EEG only.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "cc-by-nc-4.0",
+      "weights": "cc-by-nc-4.0"
+    },
+    "params": 114000000,
+    "tags": [
+      "eeg",
+      "120Hz",
+      "41ch",
+      "encode"
+    ],
+    "specs": [
+      "114M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Neuralace-AI/eeg-encoder-41ch-120hz"
+  },
+  {
+    "id": "neuro-gpt",
+    "name": "Neuro-GPT",
+    "provider": "wenhuic",
+    "status": "experimental",
+    "description": "Neuro-GPT (Wang et al., ISBI 2024; arXiv:2311.03764): a self-supervised EEG foundation model pairing a braindecode-style EEGConformer encoder with a GPT decoder trained to reconstruct masked EEG chunks on TUH. This adapter exposes the frozen Conformer encoder only: fixed 22-channel montage (FP1..O2 incl. T1/T2/OZ), resampled to 250 Hz, per-channel z-scored, cut into 2-s chunks (500 samples, 0.2-s overlap) and encoded to 27 patch tokens of dim 40 per chunk. Returns a 40-d mean-pooled embedding plus per-token features. EEG only. Weights are GPL-3.0.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "gpl-3.0",
+      "weights": "gpl-3.0"
+    },
+    "params": 15000000,
+    "tags": [
+      "eeg",
+      "250Hz",
+      "encode"
+    ],
+    "specs": [
+      "15M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/wenhuic/Neuro-GPT"
+  },
+  {
+    "id": "neurolm-b",
+    "name": "NeuroLM-B",
+    "provider": "Weibang",
+    "status": "experimental",
+    "description": "NeuroLM-B (Jiang et al., ICLR 2025): a multimodal EEG+language foundation model that treats EEG as a foreign language. This adapter exposes the frozen neural tokenizer only — a 12-layer transformer (n_embd=768) that embeds 1-s (200-sample @200 Hz) channel segments into 768-d tokens using channel identity and time embeddings over upstream's standard_1020 electrode list. Input is converted to microvolts, band-passed 0.1-75 Hz, notch-filtered at 50/60 Hz and resampled to 200 Hz; each (channel, second) pair is one token row (max 1024 rows per forward, longer signals are chunked). Returns per-token EEG embeddings plus a mean-pooled embedding. EEG only.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "mit",
+      "weights": "cc-by-4.0"
+    },
+    "params": 355000000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "encode"
+    ],
+    "specs": [
+      "355M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Weibang/NeuroLM"
+  },
+  {
+    "id": "neurolm-l",
+    "name": "NeuroLM-L",
+    "provider": "Weibang",
+    "status": "experimental",
+    "description": "NeuroLM-L (Jiang et al., ICLR 2025): a multimodal EEG+language foundation model that treats EEG as a foreign language. This adapter exposes the frozen neural tokenizer only — a 12-layer transformer (n_embd=768) that embeds 1-s (200-sample @200 Hz) channel segments into 768-d tokens using channel identity and time embeddings over upstream's standard_1020 electrode list. Input is converted to microvolts, band-passed 0.1-75 Hz, notch-filtered at 50/60 Hz and resampled to 200 Hz; each (channel, second) pair is one token row (max 1024 rows per forward, longer signals are chunked). Returns per-token EEG embeddings plus a mean-pooled embedding. EEG only.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "mit",
+      "weights": "cc-by-4.0"
+    },
+    "params": 800000000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "encode"
+    ],
+    "specs": [
+      "800M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Weibang/NeuroLM"
+  },
+  {
+    "id": "neurolm-xl",
+    "name": "NeuroLM-XL",
+    "provider": "Weibang",
+    "status": "experimental",
+    "description": "NeuroLM-XL (Jiang et al., ICLR 2025): a multimodal EEG+language foundation model that treats EEG as a foreign language. This adapter exposes the frozen neural tokenizer only — a 12-layer transformer (n_embd=768) that embeds 1-s (200-sample @200 Hz) channel segments into 768-d tokens using channel identity and time embeddings over upstream's standard_1020 electrode list. Input is converted to microvolts, band-passed 0.1-75 Hz, notch-filtered at 50/60 Hz and resampled to 200 Hz; each (channel, second) pair is one token row (max 1024 rows per forward, longer signals are chunked). Returns per-token EEG embeddings plus a mean-pooled embedding. EEG only.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "mit",
+      "weights": "cc-by-4.0"
+    },
+    "params": 1700000000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "encode"
+    ],
+    "specs": [
+      "1.7B params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/Weibang/NeuroLM"
+  },
+  {
+    "id": "neurostorm",
+    "name": "NeuroSTORM",
+    "provider": "CUHK-AIM-Group",
+    "status": "experimental",
+    "description": "NeuroSTORM (CUHK-AIM-Group, MIT) 4D Swin+Mamba masked-autoencoder foundation model for task-fMRI volumes. OBrian exposes the MAE encoder: a (96, 96, 96, T) volume is cut into consecutive 20-frame clips, foreground voxels are z-normalised (upstream preprocessing_volume.py recipe), and the unmasked encoder token grid is mean-pooled to a 288-d embedding per clip. Upstream mamba_ssm (CUDA-only) is replaced by a pure-PyTorch selective-scan implementation vendored under obrian/vendor/neurostorm/. fMRI volumes only — parcellated ROI series are not valid input.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "mit",
+      "weights": "mit"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "20-TR windows",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/zxcvb20001/NeuroSTORM"
+  },
+  {
+    "id": "omni-eeg",
+    "name": "OmniEEG-0.1",
+    "provider": "Omni-Intel",
+    "status": "experimental",
+    "description": "OmniEEG-0.1 Large (omni-intel/OmniEEG-0.1, CC BY-NC 4.0): scalp EEG foundation model with Brain_Atlas shared source-space encoding — electrode names or 3-D coordinates are mapped through a frozen forward model into a 166-ROI atlas prior plus MRI-space positions, then a 0.5 s patch tokenizer feeds a 22-layer transformer (d=1024, 282M params). EEG only, 200 Hz, 4 s windows; per-window per-channel FP64 z-score with ±15 clamp applied inside the model. Any channel count/montage is accepted: standard 10-05/10-20 names are resolved through the bundled electrode table (aliases + bipolar midpoints), unresolvable names fall back to MNE head coordinates.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "cc-by-nc-4.0",
+      "weights": "cc-by-nc-4.0"
+    },
+    "params": 282000000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "4s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "282M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/omni-intel/OmniEEG-0.1"
+  },
+  {
+    "id": "omnifmri",
+    "name": "Omni-fMRI",
+    "provider": "OneMore1",
+    "status": "experimental",
+    "description": "Omni-fMRI (OneMore1, ICML 2026) atlas-free fMRI foundation model: an adaptive-patch 3-D Vision Transformer MAE over (40, 96, 96, 96) inputs where the 40 channels are consecutive fMRI frames. OBrian exposes the encoder CLS token (768-d) per 40-frame clip, following the upstream extract_feat.py protocol (importance-guided adaptive patching, method='std', thresholds=[0.23], num_scales=2). Input is a (96, 96, 96, T) volume; consecutive non-overlapping 40-frame clips, short tails zero-padded. fMRI volumes only — parcellated ROI series are not valid input.",
+    "modalities": [
+      "fmri"
+    ],
+    "publishedModalities": [
+      "fmri"
+    ],
+    "verification": {
+      "fmri": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "other",
+      "weights": "other"
+    },
+    "params": null,
+    "tags": [
+      "fmri",
+      "40-TR windows",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/OneMore1/Omni-fMRI"
+  },
+  {
+    "id": "panluna",
+    "name": "PanLUNA",
+    "provider": "pulp-bio",
+    "status": "experimental",
+    "description": "PanLUNA (Zelic et al. 2026, arXiv:2604.04297): query-unified multimodal biosignal model pretrained on ~40k hours of EEG/ECG/PPG with masked-patch reconstruction. Learned queries cross-attend channel-wise patch features (temporal conv + FFT magnitude/phase embeddings + NeRF-style electrode positional encodings + sensor-type embeddings) into a fixed latent refined by a RoPE transformer. EEG only here — 5.4M params, 256-d patch latents, 256 Hz, 5-s windows.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "ecg",
+      "ppg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      },
+      "ecg": {
+        "implemented": false,
+        "tested": false,
+        "inference_verified": false,
+        "hardware_verified": []
+      },
+      "ppg": {
+        "implemented": false,
+        "tested": false,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "Apache-2.0",
+      "weights": "CC-BY-ND-4.0"
+    },
+    "params": 5400000,
+    "tags": [
+      "eeg",
+      "5s windows",
+      "encode"
+    ],
+    "specs": [
+      "5.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/PulpBio/PanLUNA"
+  },
+  {
+    "id": "physiowave-t",
+    "name": "PhysioWave-T",
+    "provider": "huggingface",
+    "status": "experimental",
+    "description": "PhysioWave-T EEG C1 encoder (ForeverBlue/PhysioWave, arXiv:2611.08969): multi-route masked wavelet-patch Transformer; this adapter uses the E19_256 route — channels mapped by name onto the 19-slot 10-20 montage, 256 Hz, 4 s windows. Authors' preprocessing: V->uV, detrend, 60 Hz notch, 0.5 Hz high-pass, polyphase resample, per-window z-score clipped ±20 sigma.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "Apache-2.0"
+    },
+    "params": 25414211,
+    "tags": [
+      "eeg",
+      "256Hz",
+      "4s windows",
+      "19ch",
+      "encode"
+    ],
+    "specs": [
+      "25.4M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/ForeverBlue/EEG"
+  },
+  {
+    "id": "popt",
+    "name": "PopT (PopulationTransformer)",
+    "provider": "braindecode",
+    "status": "experimental",
+    "description": "PopT (Chau et al., 2024): a self-supervised population model for intracranial recordings (sEEG/iEEG). It does not encode raw signals — each electrode is represented by a frozen per-channel foundation-model feature (here the released BrainBERT STFT embedding, 768-d) and a Transformer aggregates across the electrode population with spatial position encodings from integer coordinates. This adapter runs the two-stage pipeline: per-electrode BrainBERT features at 2048 Hz over 1 s windows, then PopT, mean-pooled over windows. iEEG only. Electrode coordinates come from the recording; MNE head-frame positions are converted to relative-mm integer indices — a documented deviation from the upstream Brain Treebank coordinate space.",
+    "modalities": [
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "ieeg"
+    ],
+    "verification": {
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "unstated-on-hf-card"
+    },
+    "params": 20000000,
+    "tags": [
+      "ieeg",
+      "2048Hz",
+      "1s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "20M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/braindecode/popt-pretrained"
+  },
+  {
+    "id": "reve-large",
+    "name": "REVE Large",
+    "provider": "brain-bzh",
+    "status": "experimental",
+    "description": "REVE Large (El Ouahidi et al. 2025, arXiv:2510.21585): largest variant of the REVE EEG foundation model — transformer encoder with 4-D positional encoding over electrode (x, y, z) + time, pretrained on 60,000+ hours from 92 datasets / 25,000 subjects. Arbitrary montages and lengths; EEG only, 200 Hz. depth=22, embed_dim=1216.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "see-upstream-repo",
+      "weights": "REVE-Responsible-Use-License-v1.0"
+    },
+    "params": null,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "60s windows",
+      "electrode positions",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/brain-bzh/reve-large"
+  },
+  {
+    "id": "reve-small",
+    "name": "REVE Small",
+    "provider": "brain-bzh",
+    "status": "experimental",
+    "description": "REVE Small (El Ouahidi et al. 2025, arXiv:2510.21585): compact variant of the REVE EEG foundation model — transformer encoder with 4-D positional encoding over electrode (x, y, z) + time, pretrained on 60,000+ hours from 92 datasets / 25,000 subjects. Arbitrary montages and lengths; EEG only, 200 Hz. depth=4, embed_dim=512.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "see-upstream-repo",
+      "weights": "REVE-Responsible-Use-License-v1.0"
+    },
+    "params": null,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "60s windows",
+      "electrode positions",
+      "encode"
+    ],
+    "specs": [
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/brain-bzh/reve-small"
+  },
+  {
+    "id": "reve",
+    "name": "REVE",
+    "provider": "brain-bzh",
+    "status": "experimental",
+    "description": "Representation for EEG with Versatile Embeddings (El Ouahidi et al. 2025, arXiv:2510.21585): transformer EEG encoder with 4-D positional encoding over electrode (x, y, z) + time, pretrained on 60,000+ hours from 92 datasets / 25,000 subjects. Arbitrary montages and lengths; EEG only, 200 Hz.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "see-upstream-repo",
+      "weights": "REVE-Responsible-Use-License-v1.0"
+    },
+    "params": 69000000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "60s windows",
+      "electrode positions",
+      "encode"
+    ],
+    "specs": [
+      "69M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/brain-bzh/reve-base"
+  },
+  {
+    "id": "singlem",
+    "name": "SingLEM",
+    "provider": "ttlabtuat",
+    "status": "experimental",
+    "description": "SingLEM (ttlabtuat/SingLEM, MIT): single-channel EEG foundation model — band-specific CNN token features, sliding-window feature embedding, and a 12-layer transformer over up to 16 one-second tokens, pretrained on 68 public EEG datasets (~10k h). EEG only, 128 Hz, 50 Hz notch + 0.5-50 Hz band-pass, microvolts x 0.01 scaling, 16 s windows; every channel is encoded independently (any montage) and channel embeddings are mean-pooled. Weights: SingLEM/checkpoints/singlem_downstream_excluded.pt — the primary leakage-controlled checkpoint (excluded the three datasets underlying the benchmark tasks).",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 3271729,
+    "tags": [
+      "eeg",
+      "128Hz",
+      "16s windows",
+      "any channels",
+      "encode"
+    ],
+    "specs": [
+      "3.3M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://github.com/ttlabtuat/SingLEM"
+  },
+  {
+    "id": "spera-eeg",
+    "name": "SPERA-Base",
+    "provider": "sees4321",
+    "status": "experimental",
+    "description": "SPERA (Kim et al., NeurIPS 2026): a JEPA EEG foundation model with a learnable Legendre-polynomial spherical prior over electrode geometry. Accepts any EEG montage — electrode coordinates are resolved from channel names via the MNE standard_1005/colin27_1005 montage. Input is resampled to 200 Hz, per-channel z-scored and clipped to ±15 SD, cut into 1-s patches (max 4096 channel x patch tokens). Returns a 896-d mean-pooled embedding plus per-token features. EEG only.",
+    "modalities": [
+      "eeg"
+    ],
+    "publishedModalities": [
+      "eeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      }
+    },
+    "license": {
+      "code": "cc-by-nc-4.0",
+      "weights": "cc-by-nc-4.0"
+    },
+    "params": 194000000,
+    "tags": [
+      "eeg",
+      "200Hz",
+      "encode"
+    ],
+    "specs": [
+      "194M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/sees4321/SPERA_EEG"
+  },
+  {
+    "id": "spotr",
+    "name": "SPOTR",
+    "provider": "5GYYYYY",
+    "status": "experimental",
+    "description": "SPOTR (IJCAI 2026): Spatio-temporal Pooling One-Token Reconstruction — a universal self-supervised framework for physiological signals pretrained on 20 datasets (>17M samples, >450k subjects) spanning EEG, iEEG, ECG and PPG. EEG/iEEG only here; SPOTR-Base checkpoint: 62.5M params, 512-d CLS embeddings.",
+    "modalities": [
+      "eeg",
+      "ieeg"
+    ],
+    "publishedModalities": [
+      "eeg",
+      "ieeg"
+    ],
+    "verification": {
+      "eeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": true,
+        "hardware_verified": [
+          "mps"
+        ]
+      },
+      "ieeg": {
+        "implemented": true,
+        "tested": true,
+        "inference_verified": false,
+        "hardware_verified": []
+      }
+    },
+    "license": {
+      "code": "MIT",
+      "weights": "MIT"
+    },
+    "params": 62470000,
+    "tags": [
+      "eeg",
+      "ieeg",
+      "encode"
+    ],
+    "specs": [
+      "62.5M params",
+      "cpu · mps · cuda"
+    ],
+    "upstream": "https://huggingface.co/5gyyyyy/SPOTR"
+  }
 ];

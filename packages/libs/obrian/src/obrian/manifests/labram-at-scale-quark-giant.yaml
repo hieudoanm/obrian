@@ -1,0 +1,70 @@
+id: labram-at-scale-quark-giant
+name: LaBraM-at-Scale Quark-G
+description: 'LaBraM-at-Scale Quark-G encoder (Pan-Junyu, MIT): the giant LaBraM architecture (1600-d,
+  64 layers, ~2B params — 8 GB checkpoint) pretrained in the at-scale release (family ``quark``, ~49k
+  h). EEG only, 200 Hz, 1 s non-overlapping patches, channels matched by name to the canonical 128-site
+  10-10 vocabulary (unknown names dropped upstream-style). Scale: V -> 100 uV units (x1e4; the release''s
+  scale_0.01 normalization on microvolts). Output is the mean-pooled channel-patch token grid per 10 s
+  window.'
+version: pretrained
+provider: Pan-Junyu
+source:
+  repository: https://github.com/Pan-Junyu/LaBraM-at-Scale
+  model_hub: https://huggingface.co/Pan-Junyu/LaBraM-at-Scale
+architecture:
+  framework: pytorch
+  params: 1973600000
+modalities:
+- eeg
+published_modalities:
+- eeg
+capabilities:
+- encode
+adapter:
+  module: obrian.models.adapters.labram_at_scale.adapter
+  class: LabramAtScaleAdapter
+artifacts:
+- name: checkpoint
+  source: huggingface
+  repository: Pan-Junyu/LaBraM-at-Scale
+  filename: quark/quark-giant.safetensors
+  revision: 2e1e44e3ae2661fef0ac8194911adca271465dde
+requirements:
+  python: '>=3.12'
+  dependencies:
+  - timm>=1.0
+  - einops>=0.8
+  - safetensors>=0.4
+  - torch
+  - mne
+  - numpy
+  - scipy
+license:
+  code: MIT
+  weights: MIT
+supported_devices:
+- cpu
+- mps
+- cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    count_max: 128
+    requirement: canonical_10_10_names
+  window:
+    duration_seconds: 10
+preprocessing:
+  resampling: fft_to_200hz
+  scaling: volts_to_microvolts_div100
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

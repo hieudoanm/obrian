@@ -30,7 +30,7 @@ uv tool install 'obrian[models]'
 uv tool install 'obrian[models,braindecode,universal-brain-base,brainof,brainlm,cortexmae,braingfm,brainsemantoks,fmri-lm,spera-eeg,neuralace-eeg,serve,sdk]'
 ```
 
-Extras: `models` (torch/mne/numpy), `braindecode` (BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA), `universal-brain-base`, `brainof`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `serve` (REST API), `sdk` (HTTP client), `hf` (model downloads).
+Extras: `models` (torch/mne/numpy), `braindecode` (BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA), `universal-brain-base`, `brainof`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `serve` (REST API), `sdk` (HTTP client), `hf` (model downloads).
 
 Using `obrian` as a library inside a project instead? Add it as a dependency:
 
@@ -38,7 +38,7 @@ Using `obrian` as a library inside a project instead? Add it as a dependency:
 uv add 'obrian[models,sdk]'
 ```
 
-## Supported models (120)
+## Supported models (132)
 
 | No. | Model | Family | Subfamily | EEG | MEG | iEEG | fMRI | fNIRS | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -162,7 +162,19 @@ uv add 'obrian[models,sdk]'
 | 118 | eeg-fm-masking-mae-r12cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 MAE r12cm L2; fixed 19-ch montage, 200 Hz, 5 s |
 | 119 | eeg-fm-masking-jepa-r12cm-l2 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 JEPA r12cm L2; fixed 19-ch montage, 200 Hz, 5 s |
 | 120 | eeg-fm-masking-mae-r9cm-l4 | braindecode | guetschel2026 | Supported | - | - | - | - | Guetschel2026 MAE r9cm L4; fixed 19-ch montage, 200 Hz, 5 s |
-| **Total** | **120 models** | - | - | **83** | **9** | **22** | **20** | **8** | — |
+| 121 | labram-at-scale-atom-large | - | - | Supported | - | - | - | - | LaBraM-at-Scale Atom-L (400-d, 24 layers); scale_0.01 norm |
+| 122 | labram-at-scale-atom-huge | - | - | Supported | - | - | - | - | LaBraM-at-Scale Atom-H (800-d, 48 layers); scale_0.01 norm |
+| 123 | labram-at-scale-molecule-base | - | - | Supported | - | - | - | - | LaBraM-at-Scale Molecule-B (200-d, 12 layers); z-score clip-15 norm |
+| 124 | labram-at-scale-molecule-large | - | - | Supported | - | - | - | - | LaBraM-at-Scale Molecule-L (400-d, 24 layers); z-score clip-15 norm |
+| 125 | labram-at-scale-molecule-huge | - | - | Supported | - | - | - | - | LaBraM-at-Scale Molecule-H (800-d, 48 layers); z-score clip-15 norm |
+| 126 | labram-at-scale-quark-base | - | - | Supported | - | - | - | - | LaBraM-at-Scale Quark-B (200-d, 12 layers); scale_0.01 norm |
+| 127 | labram-at-scale-quark-large | - | - | Supported | - | - | - | - | LaBraM-at-Scale Quark-L (400-d, 24 layers); scale_0.01 norm |
+| 128 | labram-at-scale-quark-huge | - | - | Supported | - | - | - | - | LaBraM-at-Scale Quark-H (800-d, 48 layers); scale_0.01 norm |
+| 129 | labram-at-scale-quark-giant | - | - | Supported | - | - | - | - | LaBraM-at-Scale Quark-G (1600-d, 64 layers, ~2B params, 8 GB); scale_0.01 norm |
+| 130 | hear-base | - | - | Supported | - | - | - | - | HEAR Base; montage-agnostic via 3D coords, 200 Hz, 4 s windows |
+| 131 | hear-large | - | - | Supported | - | - | - | - | HEAR Large; montage-agnostic via 3D coords, 200 Hz, 4 s windows |
+| 132 | brainmass | - | - | - | - | - | Supported | - | BrainMass; Schaefer-100 series -> whole-scan Pearson FC -> 800-d |
+| **Total** | **132 models** | - | - | **94** | **9** | **22** | **21** | **8** | — |
 
 Verification is per modality. `examples/models/single/` scripts run real inference on Apple Silicon MPS for one modality per model (`eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/duin/mapa, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs, `ieeg` for corteg-_/diver-_, `eeg` for signaljepa-contextual/postlocal/zuna/universal-brain-_). All 88 verified adapters have executed real-inference scripts on Apple Silicon MPS. Other modalities are implemented and covered by weight-free tests but are not inference-verified: Universal Brain EEG does not imply MEG/iEEG/fNIRS/fMRI; Brain-OF EEG does not imply MEG/fMRI. BrainOmni publishes MEG upstream but the v0.1 adapter implements EEG only. CPU and CUDA are supported but not hardware-verified. Run `obrian inspect <model> --json` for the per-modality `verification` block.
 

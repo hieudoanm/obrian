@@ -1,14 +1,17 @@
 """LaBraM-at-Scale adapter (Pan-Junyu/LaBraM-at-Scale, MIT).
 
-EEG encoder from the LaBraM-at-Scale release: the ``atom-base`` checkpoint
-(``labram_base_patch200_200``, ~6M params) trained on ~49k h. The upstream
+EEG encoder from the LaBraM-at-Scale release. Three checkpoint families
+share the LaBraM architecture at four sizes (base ~6M, large ~53M,
+huge ~383M, giant ~2B encoder params): ``atom`` and ``quark`` use the
+``scale_0.01`` normalization (the classic LaBraM V -> 100 uV scaling,
+implemented by ``scale_uv_div100``); ``molecule`` uses per-channel z-score
+clipped to +/-15 (``scale_zscore_clip15`` — scale-invariant). The upstream
 ``models/labram.py`` is vendored under ``obrian/vendor/labram_at_scale/``
-(timm + einops).
+(timm + einops). The variant is selected by the manifest artifact filename
+(``<family>/<family>-<size>.safetensors``).
 
 Input contract (manifest.json ``input_contract``): 200 Hz, non-overlapping
-200-sample (1 s) patches, normalization ``scale_0.01`` applied to
-microvolts — i.e. the classic LaBraM V -> 100 uV scaling (x1e4), which the
-shared ``scale_uv_div100`` helper already implements. Channels are matched
+200-sample (1 s) patches. Channels are matched
 to the canonical 128-name ``standard_1020`` vocabulary by name (unknown
 names fall back to slot 1 upstream); channels outside the vocabulary are
 dropped. ``input_chans`` positional indices select per-channel position
@@ -35,6 +38,13 @@ _HF_REPO = "Pan-Junyu/LaBraM-at-Scale"
 _WEIGHT_FILE = "atom/atom-base.safetensors"
 _PATCH = 200
 _WINDOW = 2000  # 10 s at 200 Hz -> 10 patches
+
+_CONSTRUCTORS = {
+    "base": "labram_base_patch200_200",
+    "large": "labram_large_patch200_200",
+    "huge": "labram_huge_patch200_200",
+    "giant": "labram_giant_patch200_200",
+}
 
 
 class LabramAtScaleAdapter(BraindecodeEegAdapter):
@@ -67,7 +77,23 @@ class LabramAtScaleAdapter(BraindecodeEegAdapter):
             sys.path.insert(0, str(vendor))
         import labram  # noqa: PLC0415 — vendored upstream module
 
-        model = labram.labram_base_patch200_200(init_values=0.1, use_mean_pooling=False)
+        artifact = next((a for a in self.manifest.artifacts if a.filename), None)
+        if artifact is not None:
+            self._weight_file = artifact.filename
+        stem = Path(self._weight_file).stem  # "<family>-<size>"
+        family, _, size = stem.partition("-")
+        constructor = _CONSTRUCTORS.get(size)
+        if constructor is None:
+            raise ValidationError(
+                f"LaBraM-at-Scale weight file '{self._weight_file}' does not name a "
+                "known size (base/large/huge/giant)."
+            )
+        if family == "molecule":
+            self.scale_fn = sh.scale_zscore_clip15
+            self.scale_name = "per-channel z-score clipped to +/-15 (molecule release)"
+            self.scale_method = "zscore_clip15"
+
+        model = getattr(labram, constructor)(init_values=0.1, use_mean_pooling=False)
         weight_path = self._resolve_weight()
         state = {
             k[8:] if k.startswith("student.") else k: v
