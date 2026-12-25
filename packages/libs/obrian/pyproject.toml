@@ -59,6 +59,9 @@ dev = ["pytest>=8", "pytest-mock>=3", "ruff>=0.6", "mypy>=1.11", "ipykernel>=6"]
 leaf = ["torch>=2.4", "transformers>=4.40", "einops>=0.7", "mne>=1.8", "defusedxml>=0.7", "numpy>=1.26", "scipy>=1.11"]
 hear = ["torch>=2.4", "mne>=1.8", "timm>=1.0", "einops>=0.8", "numpy>=1.26", "scipy>=1.11"]
 brainmass = ["torch>=2.4", "numpy>=1.26"]
+braincodes = ["torch>=2.4", "mne>=1.8", "einops>=0.8", "numpy>=1.26", "scipy>=1.11"]
+brainsymphony = ["torch>=2.4", "numpy>=1.26"]
+swift = ["torch>=2.4", "einops>=0.8", "monai>=1.4", "numpy>=1.26"]
 
 [project.scripts]
 obrian = "obrian.cli.main:app"

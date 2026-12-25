@@ -73,7 +73,7 @@ src/
 │   │                        #   LeaderboardRunner behind `obrian bench`
 │   ├── sdk/client.py        # BrainClient + AsyncBrainClient over shared
 │   │                        #   _Endpoints; typed Remote* errors
-│   └── manifests/            # 132 model manifests in family subfolders — force-included in the wheel
+│   └── manifests/            # 135 model manifests in family subfolders — force-included in the wheel
 tests/unit/                  # weight-free unit + adapter-contract tests
     test_runtime.py test_sdk.py test_sdk_v2.py   # core, client, v0.2 SDK
     test_api.py test_cli.py test_compat.py       # REST, CLI, aliases
@@ -112,7 +112,7 @@ docs/sdk.md                  # SDK reference (mirrors README SDK section)
 
 ## Known limits
 
-- 132 model manifests. fMRI ingestion is parcellated time series (BrainLM: A424 `.npy`; CortexMAE: Schaefer-400 `.npy`; Brain-Semantoks: 457-ROI `.npy`; fMRI-LM: 450-ROI `.npy`; BrainGFM: Schaefer-100 FC `.npy`; F-BERT: 450-ROI `.npy`; BrainDiT: 424-ROI AA424 `.npy`) plus 4-D voxel volumes for NeuroSTORM (96³x20-frame clips) and Omni-fMRI (96³x40-frame clips) via `.npy`/`from_array`; Universal Brain's upstream processor takes CIFTI — NIfTI/CIFTI ingestion is not implemented. fNIRS input goes through MNE/SNIRF. `reve*`/`luna`/`barista-coords` require MNE files (electrode positions from the header).
+- 135 model manifests. fMRI ingestion is parcellated time series (BrainLM: A424 `.npy`; CortexMAE: Schaefer-400 `.npy`; Brain-Semantoks: 457-ROI `.npy`; fMRI-LM: 450-ROI `.npy`; BrainGFM: Schaefer-100 FC `.npy`; F-BERT: 450-ROI `.npy`; BrainDiT: 424-ROI AA424 `.npy`) plus 4-D voxel volumes for NeuroSTORM (96³x20-frame clips) and Omni-fMRI (96³x40-frame clips) via `.npy`/`from_array`; Universal Brain's upstream processor takes CIFTI — NIfTI/CIFTI ingestion is not implemented. fNIRS input goes through MNE/SNIRF. `reve*`/`luna`/`barista-coords` require MNE files (electrode positions from the header).
 - Real-inference verification (`examples/models/single/**/*.py`, MPS) covers exactly one modality per model — `eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/corteg-_/duin/mapa/diver-*, `fmri` for brainlm/cortexmae/braingfm/brainsemantoks/fmri-lm, `eeg` for spera-eeg/neuralace-eeg, `meg` for megxl/bbl/meggpt (meggpt pending), `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs. Declared modalities beyond the notebook's are implemented but not hardware-verified.
 - CPU/CUDA device paths exist but are not hardware-verified; `torch`/`mne`-dependent tests skip in the CI env (no `models` extra).
 - Remote client covers only endpoints the REST API actually implements — no fake job/upload semantics.

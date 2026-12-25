@@ -1,0 +1,65 @@
+id: brainsymphony
+name: BrainSymphony
+description:
+  'BrainSymphony (Khajehnejad et al., MIT): modular encoders for functional
+  signals and structural graphs — temporal + spatial + context transformers with
+  a ROI-wise Perceiver readout, pretrained on 450-ROI parcellated fMRI. fMRI
+  only, (450, 200-TP) windows, per-ROI z-score normalization (upstream publishes
+  no exact scaler — documented best-effort contract). Functional branch only;
+  the structural dMRI-adjacency branch is not exposed. Learnable per-index
+  positional encodings mean ROI ordering must match pretraining. Output
+  mean-pooled ROI tokens (128-d).'
+version: v0
+provider: moein-khajehnejad
+source:
+  repository: https://github.com/Moein-Khajehnejad/BrainSymphony
+  model_hub: https://github.com/Moein-Khajehnejad/BrainSymphony
+architecture:
+  framework: pytorch
+  params: 5367056
+modalities:
+  - fmri
+published_modalities:
+  - fmri
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.brainsymphony.adapter
+  class: BrainSymphonyAdapter
+artifacts:
+  - name: checkpoint
+    source: url
+    repository: https://github.com/Moein-Khajehnejad/BrainSymphony/raw/9498da808da885839b6b7fbf31dc5d921fe48712/checkpoints/v0/brainsymphony.pt
+    filename: brainsymphony.pt
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - numpy
+license:
+  code: MIT
+  weights: unspecified
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: parcellated_timeseries
+  channels:
+    count: 450
+    atlas: unspecified_450roi
+  window:
+    duration_timepoints: 200
+preprocessing:
+  scaling: per_roi_zscore_per_window
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

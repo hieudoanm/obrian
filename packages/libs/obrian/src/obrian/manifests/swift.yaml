@@ -1,0 +1,84 @@
+id: swift
+name: SwiFT
+version: contrastive-type1
+description: >-
+  SwiFT (Transconnectome, Apache-2.0; ICLR 2024) 4D shifted-window transformer
+  contrastively pretrained on task-fMRI volumes — the pure-transformer
+  predecessor of NeuroSTORM. OBrian exposes the encoder: a (96, 96, 96, T)
+  volume is cut into consecutive 20-frame clips, foreground voxels are
+  z-normalised (same preprocessing_volume.py pipeline as NeuroSTORM), and the
+  encoder token grid is mean-pooled to a 288-d embedding per clip. The
+  contrastive output head is excluded. fMRI volumes only — parcellated ROI
+  series are not valid input.
+provider: Transconnectome
+
+source:
+  repository: https://github.com/Transconnectome/SwiFT
+  model_hub: https://huggingface.co/zxcvb20001/NeuroSTORM
+
+architecture:
+  framework: pytorch
+  params: 4315212
+
+modalities:
+  - fmri
+
+published_modalities:
+  - fmri
+
+capabilities:
+  - encode
+
+adapter:
+  module: obrian.models.adapters.swift.adapter
+  class: SwiftAdapter
+
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: zxcvb20001/NeuroSTORM
+    filename: pretraining/pt_swift_contrastive_type1.ckpt
+
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - einops
+    - monai
+    - torch
+    - numpy
+
+license:
+  code: Apache-2.0
+  weights: Apache-2.0
+
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+
+status: experimental
+
+input:
+  representation: volume
+  units: foreground-z-normalized BOLD
+  window:
+    duration_timepoints: 20
+    note:
+      20 frames per clip at ~0.8 s TR upstream; consecutive non-overlapping
+      clips
+
+preprocessing:
+  scaling: zscore
+  normalization: foreground_voxel_znorm
+
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

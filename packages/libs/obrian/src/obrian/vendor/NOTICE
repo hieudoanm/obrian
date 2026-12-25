@@ -217,6 +217,33 @@ vendored `data/` directory; `data/LEAF-ch65.{json,bvef}` are the upstream
 channel template assets. Weights: GitHub release v1.0
 `leaf-v1.0-pretrain.ckpt` (CBCR License 1.0).
 
+`obrian/vendor/swift/` is the SwiFT 4D Swin transformer from
+https://github.com/Transconnectome/SwiFT (Apache-2.0; upstream license text
+in `obrian/vendor/swift/LICENSE`): `project/module/models/swin4d_transformer_ver7.py`
+unmodified and `project/module/models/patchembedding.py` with the two
+`torch.cuda.nvtx` calls removed (they raise on non-CUDA builds). Weights:
+huggingface.co/zxcvb20001/NeuroSTORM `pretraining/pt_swift_contrastive_type1.ckpt`
+(Apache-2.0).
+
+`obrian/vendor/brainsymphony/` is the full `brainsymphony` package from
+https://github.com/Moein-Khajehnejad/BrainSymphony (MIT; upstream license text
+in `obrian/vendor/brainsymphony/LICENSE`), copied unmodified — its imports are
+already package-relative. Weights: github.com/Moein-Khajehnejad/BrainSymphony
+`checkpoints/v0/brainsymphony.pt` (weights license unspecified upstream).
+
+`obrian/vendor/braincodes/` combines two MIT-licensed Microsoft-ecosystem
+packages. `braincodes/` is the inference subset of
+https://github.com/microsoft/BrainCodes (MIT; upstream license text in
+`obrian/vendor/braincodes/LICENSE-braincodes`): `api.py`, `backbone.py`,
+`channels.py`, `classifier.py`, `preprocess.py` with the deferred
+`biocodec.model` import repointed to the vendored copy. `biocodec/` is the
+inference subset of https://github.com/klean2050/BioCodec-release (MIT;
+upstream license text in `obrian/vendor/braincodes/LICENSE-biocodec`):
+`model.py`, `utils.py`, `modules/`, `quantization/` with the absolute
+`biocodec.*` imports rewritten to the `obrian.vendor.braincodes.biocodec`
+namespace. Weights: github.com/microsoft/BrainCodes `weights/braincodes.pt`
+and github.com/klean2050/BioCodec-release `biocodec_ckpt.pt` (both MIT).
+
 `obrian/vendor/hear/` is a subset of the EEG-Arena integration of HEAR
 (https://github.com/OrangeP0P/eeg-arena, MIT; upstream license text in
 `obrian/vendor/hear/LICENSE`): `models/HEAR/models/backbone.py` and

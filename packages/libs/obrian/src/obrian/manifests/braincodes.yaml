@@ -1,0 +1,79 @@
+id: braincodes
+name: BrainCodes
+description:
+  'BrainCodes (Microsoft, MIT): a compact EEG foundation model — a factorized
+  time/channel transformer with rotary channel positional encoding over frozen
+  BioCodec RVQ tokens, pretrained with a masked-code objective on HBN-EEG (~820
+  h). Montage-agnostic: electrode identity enters through 3D coordinate RoPE, so
+  any layout within 10-05 works without retraining. EEG only, 250 Hz, 0.5-100 Hz
+  band-pass + 60/120 Hz notch, per-channel median/MAD normalization clipped to
+  +/-20, 10 s windows, output the mean-pooled bottleneck embedding (128-d) — the
+  tap all upstream benchmarks report.'
+version: pretrained
+provider: microsoft
+source:
+  repository: https://github.com/microsoft/BrainCodes
+  model_hub: https://github.com/microsoft/BrainCodes
+architecture:
+  framework: pytorch
+  params: 5030082
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.braincodes.adapter
+  class: BrainCodesAdapter
+artifacts:
+  - name: checkpoint
+    source: url
+    repository: https://github.com/microsoft/BrainCodes/raw/b075ec094633f0cc5293681030d1e00dc1cb9e18/weights/braincodes.pt
+    filename: braincodes.pt
+  - name: codec-checkpoint
+    source: url
+    repository: https://github.com/klean2050/BioCodec-release/raw/575bf6ea7ae14a34754b217d9b940597a16951bd/biocodec_ckpt.pt
+    filename: biocodec_ckpt.pt
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - mne
+    - einops>=0.8
+    - numpy
+    - scipy
+license:
+  code: MIT
+  weights: MIT
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 250
+  channels:
+    requirement: standard_10_05_names_or_digitized_positions
+  window:
+    duration_seconds: 10
+preprocessing:
+  resampling: polyphase_to_250hz
+  scaling: per_channel_median_mad_clip20
+  bandpass_hz:
+    - 0.5
+    - 100.0
+  notch_hz:
+    - 60.0
+    - 120.0
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []
