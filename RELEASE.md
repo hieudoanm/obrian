@@ -181,17 +181,17 @@ uv add 'obrian[models,sdk]'
 | 137 | neuromamba-base | - | - | - | - | - | Supported | - | NeuroMamba-B (E192, paper main); 96^3x20-frame voxel clips |
 | 138 | neuromamba-medium | - | - | - | - | - | Supported | - | NeuroMamba-M (E256); 96^3x20-frame voxel clips |
 | 139 | brainlm-650m | - | - | - | - | - | Supported | - | BrainLM 650M (hidden 1280, 32 layers); A424 fMRI |
-| 140 | denolem | - | - | - | - | - | Supported | - | DenoLEM (101.3M); montage-agnostic EEG, non-commercial |
-| 141 | mind-eeg-tiny | - | - | - | - | - | Supported | - | MIND-EEG Tiny (17.8M, 384-d); montage-agnostic EEG |
-| 142 | mind-eeg-small | - | - | - | - | - | Supported | - | MIND-EEG Small (39.0M, 384-d) |
-| 143 | mind-eeg-base | - | - | - | - | - | Supported | - | MIND-EEG Base (69.3M, 512-d) |
-| 144 | mind-eeg-large | - | - | - | - | - | Supported | - | MIND-EEG Large (108.2M, 640-d) |
+| 140 | denolem | - | - | Supported | - | - | - | - | DenoLEM (101.3M); montage-agnostic EEG, non-commercial |
+| 141 | mind-eeg-tiny | - | - | Supported | - | - | - | - | MIND-EEG Tiny (17.8M, 384-d); montage-agnostic EEG |
+| 142 | mind-eeg-small | - | - | Supported | - | - | - | - | MIND-EEG Small (39.0M, 384-d) |
+| 143 | mind-eeg-base | - | - | Supported | - | - | - | - | MIND-EEG Base (69.3M, 512-d) |
+| 144 | mind-eeg-large | - | - | Supported | - | - | - | - | MIND-EEG Large (108.2M, 640-d) |
 | 145 | mnemodyn-orion-333 | - | - | - | - | - | Supported | - | MnemoDyn Orion-333 (197M); Gordon333+subcortical fMRI |
 | 146 | mnemodyn-orion-424 | - | - | - | - | - | Supported | - | MnemoDyn Orion-424 (154M); 424-ROI fMRI |
 | 147 | mnemodyn-orion-450 | - | - | - | - | - | Supported | - | MnemoDyn Orion-450 (154M); Schaefer-400+Tian-50 fMRI |
 | 148 | mnemodyn-orion-450-ukbiobank | - | - | - | - | - | Supported | - | MnemoDyn Orion-450 UKB (148M); UK Biobank pretraining |
-| 149 | eegdm | - | - | - | - | - | Supported | - | EEGDM (5.9M); channel-conditional diffusion backbone, bipolar TCP |
-| 150 | lead | - | - | - | - | - | Supported | - | LEAD (3.3M); Alzheimer's-detection EEG foundation model |
+| 149 | eegdm | - | - | Supported | - | - | - | - | EEGDM (5.9M); channel-conditional diffusion backbone, bipolar TCP |
+| 150 | lead | - | - | Supported | - | - | - | - | LEAD (3.3M); Alzheimer's-detection EEG foundation model |
 | **Total** | **150 models** | - | - | **102** | **9** | **22** | **31** | **8** | — |
 
 Verification is per modality. `examples/models/single/` scripts run real inference on Apple Silicon MPS for one modality per model (`eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/duin/mapa, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs, `ieeg` for corteg-_/diver-_, `eeg` for signaljepa-contextual/postlocal/zuna/universal-brain-_). All 88 verified adapters have executed real-inference scripts on Apple Silicon MPS. Other modalities are implemented and covered by weight-free tests but are not inference-verified: Universal Brain EEG does not imply MEG/iEEG/fNIRS/fMRI; Brain-OF EEG does not imply MEG/fMRI. BrainOmni publishes MEG upstream but the v0.1 adapter implements EEG only. CPU and CUDA are supported but not hardware-verified. Run `obrian inspect <model> --json` for the per-modality `verification` block.
