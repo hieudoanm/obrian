@@ -281,6 +281,17 @@ https://github.com/OrangeP0P/mind-eeg (MIT; upstream license text in
 huggingface.co/OrangeJuicy/mind-eeg (`mind-tiny/small/base/large.safetensors`,
 CC BY-NC 4.0).
 
+`obrian/vendor/mnemodyn/` is the inference subset of
+https://github.com/vsingh-group/mnemodyn (MIT; upstream license text in
+`obrian/vendor/mnemodyn/LICENSE`): `orion.py` (the ORionSeq/StackedORionModel
+backbone), `conv1d_optimize.py` and `dense_layer.py`, copied unmodified —
+their imports are already package-relative. The Lightning wrapper
+(`main*.py`) is not vendored: checkpoints embed their architecture in
+`hyper_parameters` and load strictly into the bare StackedORionModel.
+Weights: huggingface.co/vhluong/MnemoDyn (`Orion_333/Orion_424/Orion_450/
+Orion_450_ukbiobank/model.ckpt`, weights license unspecified upstream;
+repository MIT).
+
 CBCR License 1.0, CC BY-NC 4.0 and PolyForm Noncommercial 1.0.0 are
 non-commercial licenses. The vendored LEAF, OmniEEG and DenoLEM components and
 their corresponding weights, and the MIND-EEG weights (their code is MIT),

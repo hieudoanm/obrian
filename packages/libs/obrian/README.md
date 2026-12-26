@@ -57,7 +57,7 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `sdk` | `httpx` | `BrainClient` / `AsyncBrainClient` |
 | `dev` | `pytest`, `pytest-mock`, `ruff`, `mypy` | running the test suite |
 
-Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`, `neuromamba`, `denolem`, `mind-eeg`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
+Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`, `neuromamba`, `denolem`, `mind-eeg`, `mnemodyn`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
 
 Base dependencies are deliberately small: `typer`, `rich`, `pydantic`, `pyyaml`, `numpy`, `scipy` (used by `BrainRecording.resample`).
 
@@ -571,7 +571,11 @@ Everything lives under one root — `~/.obrian` by default:
 | 142 | `mind-eeg-small` | - | - | - | - | - | Supported | - | encode | MIND-EEG Small (39.0M, 384-d) — needs `mind-eeg` extra |
 | 143 | `mind-eeg-base` | - | - | - | - | - | Supported | - | encode | MIND-EEG Base (69.3M, 512-d) — needs `mind-eeg` extra |
 | 144 | `mind-eeg-large` | - | - | - | - | - | Supported | - | encode | MIND-EEG Large (108.2M, 640-d) — needs `mind-eeg` extra |
-| **Total** | **144 models** | - | - | EEG 100 · MEG 9 · iEEG 22 · fMRI 27 · fNIRS 8 | - | - | - | - | encode | — |
+| 145 | `mnemodyn-orion-333` | - | - | - | - | - | Supported | - | encode | MnemoDyn Orion-333 (197M); Gordon333+subcortical fMRI, 1200 TR — needs `mnemodyn` extra |
+| 146 | `mnemodyn-orion-424` | - | - | - | - | - | Supported | - | encode | MnemoDyn Orion-424 (154M); 424-ROI fMRI — needs `mnemodyn` extra |
+| 147 | `mnemodyn-orion-450` | - | - | - | - | - | Supported | - | encode | MnemoDyn Orion-450 (154M); Schaefer-400+Tian-50 fMRI — needs `mnemodyn` extra |
+| 148 | `mnemodyn-orion-450-ukbiobank` | - | - | - | - | - | Supported | - | encode | MnemoDyn Orion-450 UKB (148M); UK Biobank pretraining — needs `mnemodyn` extra |
+| **Total** | **148 models** | - | - | EEG 100 · MEG 9 · iEEG 22 · fMRI 31 · fNIRS 8 | - | - | - | - | encode | — |
 
 All braindecode models need the `braindecode` extra. EEG models accept `--channels name1,name2,...` when the recording's channel count differs from the checkpoint's. `reve`, `reve-small`, `reve-large`, `luna` and `barista-coords` additionally need an MNE file — they read electrode positions from the header (`.npy` input is rejected).
 
@@ -594,7 +598,7 @@ See `AGENTS.md` (repo root and `packages/libs/obrian/`) for architecture, conven
 
 ## Status
 
-144 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
+148 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
 
 ## License
 

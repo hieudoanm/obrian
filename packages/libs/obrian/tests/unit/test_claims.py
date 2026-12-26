@@ -21,7 +21,7 @@ PUBLIC_DOCS = [
 
 def test_every_manifest_declares_the_same_modalities_it_verifies():
     manifests = Registry().list()
-    assert len(manifests) == 144
+    assert len(manifests) == 148
 
     for manifest in manifests:
         modalities = set(manifest.modalities)

@@ -1,0 +1,71 @@
+id: mnemodyn-orion-424
+name: MnemoDyn Orion_424
+description:
+  'MnemoDyn Orion_424 (vsingh-group 2025, MIT): ORion wavelet-decomposition
+  sequence model for parcellated fMRI — 4 stacked layers projecting through a
+  bottleneck with per-channel dense and region-sparse convolutional mixing over
+  wavelet levels, pretrained on resting-state fMRI with sequence reconstruction.
+  Input exactly (n_rois, 1200) parcellated BOLD series in the variant atlas
+  (424-ROI parcellation); robust-scaler normalization fit on the recording
+  itself (upstream downstream-task contract), Hermite cubic spline coefficients,
+  output the last-timepoint embedding vector (424-d).'
+version: pretrained
+provider: vsingh-group
+source:
+  repository: https://github.com/vsingh-group/mnemodyn
+  model_hub: https://huggingface.co/vhluong/MnemoDyn
+architecture:
+  framework: pytorch
+  params: 153878508
+modalities:
+  - fmri
+published_modalities:
+  - fmri
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.mnemodyn.adapter
+  class: MnemoDynAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: vhluong/MnemoDyn
+    revision: e6448c3a5751355cc85e8580aafcd214a3c2a451
+    filename: Orion_424/model.ckpt
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - einops>=0.8
+    - torchcde
+    - pytorch-wavelets
+    - PyWavelets
+    - numpy
+license:
+  code: MIT
+  weights: unspecified
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: parcellated_timeseries
+  channels:
+    count: 424
+    atlas: orion424
+  window:
+    duration_timepoints: 1200
+preprocessing:
+  scaling: robust_scaler_self_fit
+  normalization: per_parcel_demean_then_median_iqr_of_raw
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  fmri:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []
