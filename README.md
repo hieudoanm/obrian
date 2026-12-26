@@ -69,6 +69,12 @@ A native PySide6/QML app (`packages/apps/desktop/qt`) on the same SDK — model 
   </picture>
 </p>
 
+| Recording explorer | Preprocessing workbench |
+| --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/02-recordings.png"><img alt="Recording explorer — signal viewer, annotations and spatial layout" src="packages/apps/desktop/qt/e2e/screenshots/light/02-recordings.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/04-workbench.png"><img alt="Preprocessing workbench" src="packages/apps/desktop/qt/e2e/screenshots/light/04-workbench.png"></picture> |
+| **Benchmark lab** | **Guided experiments** |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/05-bench.png"><img alt="Benchmark lab" src="packages/apps/desktop/qt/e2e/screenshots/light/05-bench.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/08-experiments.png"><img alt="Guided experiment runner" src="packages/apps/desktop/qt/e2e/screenshots/light/08-experiments.png"></picture> |
+
 ## Models
 
 | No. | Model | Family | Subfamily | EEG | MEG | iEEG | fMRI | fNIRS | Implemented | Inference-verified |
