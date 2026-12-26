@@ -1,5 +1,7 @@
 # fMRI foundation model expansion plan
 
+> **Status: complete (2026).** fMRI coverage reached 31 models — beyond the ~30 target — including brainlm/brainlm-650m, cortexmae, braingfm, brainsemantoks, fmri-lm, fbert, braindit, brain-jepa, neurostorm, omnifmri, brainmass, brainsymphony, swift, neuromamba-small/base/medium and mnemodyn-orion-333/424/450/450-ukbiobank. Sections below are the historical working notes of the expansion.
+
 Goal: grow OBrian's fMRI coverage from 1 model (`brainlm`, A424 parcellated time series only) to ~30 fMRI foundation models, prioritising models with public code and downloadable weights.
 
 Sources:

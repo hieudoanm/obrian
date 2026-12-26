@@ -127,6 +127,36 @@ Which input modalities each registry model supports. `Supported` means the manif
 <tr><td>118</td><td style="white-space:nowrap"><code>eeg-fm-masking-mae-r12cm-l2</code></td><td>braindecode</td><td>guetschel2026</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
 <tr><td>119</td><td style="white-space:nowrap"><code>eeg-fm-masking-jepa-r12cm-l2</code></td><td>braindecode</td><td>guetschel2026</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
 <tr><td>120</td><td style="white-space:nowrap"><code>eeg-fm-masking-mae-r9cm-l4</code></td><td>braindecode</td><td>guetschel2026</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>121</td><td style="white-space:nowrap"><code>labram-at-scale-atom-large</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>122</td><td style="white-space:nowrap"><code>labram-at-scale-atom-huge</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>123</td><td style="white-space:nowrap"><code>labram-at-scale-molecule-base</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>124</td><td style="white-space:nowrap"><code>labram-at-scale-molecule-large</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>125</td><td style="white-space:nowrap"><code>labram-at-scale-molecule-huge</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>126</td><td style="white-space:nowrap"><code>labram-at-scale-quark-base</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>127</td><td style="white-space:nowrap"><code>labram-at-scale-quark-large</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>128</td><td style="white-space:nowrap"><code>labram-at-scale-quark-huge</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>129</td><td style="white-space:nowrap"><code>labram-at-scale-quark-giant</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>130</td><td style="white-space:nowrap"><code>hear-base</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>131</td><td style="white-space:nowrap"><code>hear-large</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>132</td><td style="white-space:nowrap"><code>brainmass</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>133</td><td style="white-space:nowrap"><code>braincodes</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>134</td><td style="white-space:nowrap"><code>brainsymphony</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>135</td><td style="white-space:nowrap"><code>swift</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>136</td><td style="white-space:nowrap"><code>neuromamba-small</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>137</td><td style="white-space:nowrap"><code>neuromamba-base</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>138</td><td style="white-space:nowrap"><code>neuromamba-medium</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>139</td><td style="white-space:nowrap"><code>brainlm-650m</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>140</td><td style="white-space:nowrap"><code>denolem</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>141</td><td style="white-space:nowrap"><code>mind-eeg-tiny</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>142</td><td style="white-space:nowrap"><code>mind-eeg-small</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>143</td><td style="white-space:nowrap"><code>mind-eeg-base</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>144</td><td style="white-space:nowrap"><code>mind-eeg-large</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>145</td><td style="white-space:nowrap"><code>mnemodyn-orion-333</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>146</td><td style="white-space:nowrap"><code>mnemodyn-orion-424</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>147</td><td style="white-space:nowrap"><code>mnemodyn-orion-450</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>148</td><td style="white-space:nowrap"><code>mnemodyn-orion-450-ukbiobank</code></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>Supported</td><td>-</td></tr>
+<tr><td>149</td><td style="white-space:nowrap"><code>eegdm</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>150</td><td style="white-space:nowrap"><code>lead</code></td><td>-</td><td>-</td><td>Supported</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
 </tbody>
 </table>
 
@@ -138,4 +168,6 @@ Which input modalities each registry model supports. `Supported` means the manif
 - fNIRS models (`jungmae`, `geonirs-*`, `mtrenirs`) need SNIRF input with channel positions; `geonirs-*` accepts any even HbO/HbR pairs.
 - `signal-jepa` needs all 62 pretrain-montage channels; `samba-*` need the 94-channel montage; `braintokenizer` and `zuna` the 19-channel one.
 - `leaf` maps channels into the fixed 65-channel LEAF template; Guetschel2026 checkpoints use the fixed 19-channel colin27/10-20 montage; `omni-eeg` resolves standard electrode names or MNE positions through Brain_Atlas.
-- `brainlm` takes parcellated fMRI (A424 `.npy`) — NIfTI/CIFTI ingestion is not implemented.
+- `brainlm`/`brainlm-650m` take parcellated fMRI (A424 `.npy`) — NIfTI/CIFTI ingestion is not implemented. `mnemodyn-orion-*` take atlas-parcellated series of exactly 1200 timepoints (490 for the UK Biobank variant); `brainmass` takes Schaefer-100 ROI series, `brainsymphony` 450-ROI series, and `swift`/`neuromamba-*` take voxel-volume clips.
+- `denolem` and `mind-eeg-*` are montage-agnostic (any channel set; denolem any sampling rate, mind-eeg 200 Hz); `lead` accepts any montage with real electrode names (resampled to 200/100/50 Hz); `eegdm` auto re-references 10-20 montages (incl. A1/A2) to the 22-derivation bipolar TCP montage.
+- `hear-*` and `braincodes` are montage-agnostic by 3D electrode position; `labram-at-scale-*` variants share the LaBraM channel-vocabulary contract.

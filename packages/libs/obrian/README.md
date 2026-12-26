@@ -57,7 +57,7 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `sdk` | `httpx` | `BrainClient` / `AsyncBrainClient` |
 | `dev` | `pytest`, `pytest-mock`, `ruff`, `mypy` | running the test suite |
 
-Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`, `neuromamba`, `denolem`, `mind-eeg`, `mnemodyn`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
+Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`, `neuromamba`, `denolem`, `mind-eeg`, `mnemodyn`, `lead`, `eegdm`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
 
 Base dependencies are deliberately small: `typer`, `rich`, `pydantic`, `pyyaml`, `numpy`, `scipy` (used by `BrainRecording.resample`).
 

@@ -27,10 +27,10 @@ The base install is lightweight. Add the extras you need at install time:
 uv tool install 'obrian[models]'
 
 # everything: all model backends + REST API + SDK client
-uv tool install 'obrian[models,braindecode,universal-brain-base,brainof,brainlm,cortexmae,braingfm,brainsemantoks,fmri-lm,spera-eeg,neuralace-eeg,serve,sdk]'
+uv tool install 'obrian[models,braindecode,universal-brain,brainof,brainlm,cortexmae,braingfm,brainsemantoks,fmri-lm,spera-eeg,neuralace-eeg,serve,sdk]'
 ```
 
-Extras: `models` (torch/mne/numpy), `braindecode` (BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA), `universal-brain-base`, `brainof`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`, `neuromamba`, `serve` (REST API), `sdk` (HTTP client), `hf` (model downloads).
+Extras: `models` (torch/mne/numpy), `braindecode` (BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA), `universal-brain`, `brainof`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`, `neuromamba`, `denolem`, `mind-eeg`, `mnemodyn`, `lead`, `eegdm`, `serve` (REST API), `sdk` (HTTP client), `hf` (model downloads).
 
 Using `obrian` as a library inside a project instead? Add it as a dependency:
 

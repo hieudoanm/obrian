@@ -26,7 +26,7 @@ uv tool install 'obrian[models,hf,serve]'
 
 Or from a source checkout: `cd packages/libs/obrian && uv sync --extra dev`.
 
-Extras: `[hf]` Hugging Face downloads · `[models]` torch + MNE + SciPy · `[serve]` FastAPI/uvicorn · `[sdk]` httpx client · model-family extras (`[braindecode]`, `[tfm-tokenizer]`, `[brainof]`, `[brainlm]`, `[cortexmae]`, `[braingfm]`, `[brainsemantoks]`, `[fmri-lm]`, `[spera-eeg]`, `[neuralace-eeg]`, `[universal-brain-base]`, `[manas1]`, `[legend]`, `[eegmamba]`, `[singlem]`, `[mantis]`, `[labram-at-scale]`, `[physiowave-t]`, `[leaf]`, `[lingsante-pulse]`, `[omni-eeg]`, `[hear]`, `[brainmass]`, `[braincodes]`, `[brainsymphony]`, `[swift]`, `[neuromamba]`) pull only that family's dependencies.
+Extras: `[hf]` Hugging Face downloads · `[models]` torch + MNE + SciPy · `[serve]` FastAPI/uvicorn · `[sdk]` httpx client · model-family extras (`[braindecode]`, `[tfm-tokenizer]`, `[brainof]`, `[brainlm]`, `[cortexmae]`, `[braingfm]`, `[brainsemantoks]`, `[fmri-lm]`, `[spera-eeg]`, `[neuralace-eeg]`, `[universal-brain]`, `[manas1]`, `[legend]`, `[eegmamba]`, `[singlem]`, `[mantis]`, `[labram-at-scale]`, `[physiowave-t]`, `[leaf]`, `[lingsante-pulse]`, `[omni-eeg]`, `[hear]`, `[brainmass]`, `[braincodes]`, `[brainsymphony]`, `[swift]`, `[neuromamba]`, `[denolem]`, `[mind-eeg]`, `[mnemodyn]`, `[lead]`, `[eegdm]`) pull only that family's dependencies.
 
 ## Quickstart
 

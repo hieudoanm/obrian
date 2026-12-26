@@ -39,5 +39,5 @@ Every encode also returns a [provenance](/docs/reference/provenance/) record. Us
 ## Next steps
 
 - Pick an interface: [CLI](/docs/interfaces/cli/), [Python SDK](/docs/interfaces/sdk/) or [REST API](/docs/interfaces/api/).
-- Browse the [model catalog](/models/) — 84 foundation models across EEG, MEG, iEEG, fMRI and fNIRS.
+- Browse the [model catalog](/models/) — 150 foundation models across EEG, MEG, iEEG, fMRI and fNIRS.
 - Serving others? `obrian serve` starts a local REST API on `127.0.0.1:11435`.
