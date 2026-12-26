@@ -6,6 +6,13 @@
 
 A local-first runtime for pretrained brain foundation models — the Ollama experience for EEG, MEG, iEEG, fMRI and fNIRS. One CLI (`obrian`), one Python SDK and one local REST API to discover, install and run 150 published models on your own hardware. No cloud, no API keys, no account.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/demo.gif">
+    <img alt="OBrian Desktop — browsing the 150-model catalogue, recordings and workbench" src="packages/apps/desktop/qt/e2e/screenshots/light/demo.gif" width="800">
+  </picture>
+</p>
+
 ## Features
 
 - **150 model adapters** — Universal Brain, Brain-OF, BrainOmni, BIOT, CBraMod, BENDR, LaBraM, REVE, LUNA, BrainBERT, Brant, BrainLM, EEGPT, CodeBrain, NeuroRVQ, EEG-DINO (small + medium), EpiNT, MIRepNet, BIOT-PREST, BIOT-SHHS, JungMAE (fNIRS), SleepFM, BrainOmni Tiny, four STEEGFormer variants, two Signal-JEPA, SleepFM Stager, Pratibha2, MEGXL (MEG), MVPFormer, DuIN and MAPA (iEEG), CORTEG, DIVER-1, MtReNIRS, ZUNA, GeoNIRS-Large, Signal-JEPA Contextual/PostLocal, CortexMAE, BrainGFM, Brain-Semantoks and fMRI-LM (fMRI), SPERA and Neuralace (EEG), MEG-GPT (MEG source-space parcels), PopT (iEEG), EEG-VJEPA ViT-M/ViT-B, Neuro-GPT, NeuroLM-B/L/XL, F-BERT-1M/8M, Brain-OF Large, SPOTR, LUNA Large/Huge, MENDR, Neuralace raw/codec, PanLUNA, BrainPro and EEG-X plus its STEW/DREAMER/TUEV task variants (EEG), NeuroSTORM, Omni-fMRI, BrainDiT and Brain-JEPA (fMRI volumes/ROI series), the Universal Brain XTiny/Tiny/Small sizes, BaRISTA coords (iEEG), REVE Small/Large, LaBraM (braindecode weights) and three additional CortexMAE parcellation/seed checkpoints, AXON and TFM-Tokenizer (braindecode weights), MANAS-1 Small/Medium, LaBraM-at-Scale Atom-B, LEGEND, EEGMamba, SingLEM, Mantis-8M, PhysioWave-T, LEAF, LingSante-Pulse, OmniEEG, seven Guetschel2026 eeg-fm-masking checkpoints, nine additional LaBraM-at-Scale Atom/Molecule/Quark checkpoints, HEAR Base/Large, BrainMass, BrainCodes, BrainSymphony, SwiFT, three NeuroMamba variants, BrainLM-650M, DenoLEM, four MIND-EEG sizes, four MnemoDyn atlas variants, LEAD and EEGDM — each wrapping the upstream implementation with its real preprocessing contract.
@@ -50,6 +57,17 @@ result = handle.encode(recording)   # recording: BrainRecording
 print(result["output"]["shape"], result["provenance"])
 runtime.unload("biot-six-datasets")
 ```
+
+## OBrian Desktop
+
+A native PySide6/QML app (`packages/apps/desktop/qt`) on the same SDK — model catalogue with install/load/compatibility, recording explorer (signal viewer, annotations, spatial layout, comparison), preprocessing workbench, benchmark lab, visualization studio and guided experiment runner:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/01-models.png">
+    <img alt="OBrian Desktop model catalogue — 150 brain foundation models with modality filters and verification status" src="packages/apps/desktop/qt/e2e/screenshots/light/01-models.png" width="800">
+  </picture>
+</p>
 
 ## Models
 
@@ -194,17 +212,17 @@ runtime.unload("biot-six-datasets")
 | 137 | neuromamba-base | - | - | - | - | - | Supported | - | fmri | - |
 | 138 | neuromamba-medium | - | - | - | - | - | Supported | - | fmri | - |
 | 139 | brainlm-650m | - | - | - | - | - | Supported | - | fmri | - |
-| 140 | denolem | - | - | - | - | - | Supported | - | eeg | - |
-| 141 | mind-eeg-tiny | - | - | - | - | - | Supported | - | eeg | - |
-| 142 | mind-eeg-small | - | - | - | - | - | Supported | - | eeg | - |
-| 143 | mind-eeg-base | - | - | - | - | - | Supported | - | eeg | - |
-| 144 | mind-eeg-large | - | - | - | - | - | Supported | - | eeg | - |
+| 140 | denolem | - | - | Supported | - | - | - | - | eeg | - |
+| 141 | mind-eeg-tiny | - | - | Supported | - | - | - | - | eeg | - |
+| 142 | mind-eeg-small | - | - | Supported | - | - | - | - | eeg | - |
+| 143 | mind-eeg-base | - | - | Supported | - | - | - | - | eeg | - |
+| 144 | mind-eeg-large | - | - | Supported | - | - | - | - | eeg | - |
 | 145 | mnemodyn-orion-333 | - | - | - | - | - | Supported | - | fmri | - |
 | 146 | mnemodyn-orion-424 | - | - | - | - | - | Supported | - | fmri | - |
 | 147 | mnemodyn-orion-450 | - | - | - | - | - | Supported | - | fmri | - |
 | 148 | mnemodyn-orion-450-ukbiobank | - | - | - | - | - | Supported | - | fmri | - |
-| 149 | eegdm | - | - | - | - | - | Supported | - | eeg | - |
-| 150 | lead | - | - | - | - | - | Supported | - | eeg | - |
+| 149 | eegdm | - | - | Supported | - | - | - | - | eeg | - |
+| 150 | lead | - | - | Supported | - | - | - | - | eeg | - |
 | **Total** | **150 models** | - | - | **102** | **9** | **22** | **31** | **8** | - | 88 inference-verified (MPS) |
 
 Verification is **per modality**, not per model. The `examples/models/single/` scripts run real inference on Apple Silicon MPS for exactly one modality per model (`eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/duin/mapa, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs, `ieeg` for corteg-_/diver-_, `eeg` for signaljepa-contextual/postlocal/zuna/universal-brain-_). Other published modalities are implemented and covered by weight-free tests, but have not been inference-verified — for example, a verified Universal Brain EEG run does **not** imply its MEG, iEEG, fNIRS or fMRI paths are verified. BrainOmni publishes MEG upstream, but the v0.1 adapter implements EEG only. CPU and CUDA are supported by the device layer but not hardware-verified (see each manifest's `verification` section and `obrian show <model>`). Weight licences vary — check `obrian show <model>`; Universal Brain weights are CC BY-NC 4.0 (non-commercial). |
