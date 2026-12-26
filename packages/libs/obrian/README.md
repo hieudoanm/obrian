@@ -57,7 +57,7 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `sdk` | `httpx` | `BrainClient` / `AsyncBrainClient` |
 | `dev` | `pytest`, `pytest-mock`, `ruff`, `mypy` | running the test suite |
 
-Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`, `neuromamba`, `denolem`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
+Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`, `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`, `braindecode`, `manas1`, `legend`, `eegmamba`, `singlem`, `mantis`, `labram-at-scale`, `physiowave-t`, `tfm-tokenizer`, `leaf`, `lingsante-pulse`, `omni-eeg`, `hear`, `brainmass`, `braincodes`, `brainsymphony`, `swift`, `neuromamba`, `denolem`, `mind-eeg`) must be installed **in addition** to `models` — e.g. `obrian[models,braindecode]`.
 
 Base dependencies are deliberately small: `typer`, `rich`, `pydantic`, `pyyaml`, `numpy`, `scipy` (used by `BrainRecording.resample`).
 
@@ -567,7 +567,11 @@ Everything lives under one root — `~/.obrian` by default:
 | 138 | `neuromamba-medium` | - | - | - | - | - | Supported | - | encode | NeuroMamba-M (E256, 5.4M); 96^3x20-frame voxel clips — needs `neuromamba` extra |
 | 139 | `brainlm-650m` | - | - | - | - | - | Supported | - | encode | BrainLM 650M (hidden 1280, 32 layers); A424 fMRI — needs `brainlm` extra |
 | 140 | `denolem` | - | - | - | - | - | Supported | - | encode | DenoLEM (101.3M); montage-agnostic EEG, any sfreq, non-commercial — needs `denolem` extra |
-| **Total** | **140 models** | - | - | EEG 96 · MEG 9 · iEEG 22 · fMRI 27 · fNIRS 8 | - | - | - | - | encode | — |
+| 141 | `mind-eeg-tiny` | - | - | - | - | - | Supported | - | encode | MIND-EEG Tiny (17.8M, 384-d); montage-agnostic EEG, non-commercial weights — needs `mind-eeg` extra |
+| 142 | `mind-eeg-small` | - | - | - | - | - | Supported | - | encode | MIND-EEG Small (39.0M, 384-d) — needs `mind-eeg` extra |
+| 143 | `mind-eeg-base` | - | - | - | - | - | Supported | - | encode | MIND-EEG Base (69.3M, 512-d) — needs `mind-eeg` extra |
+| 144 | `mind-eeg-large` | - | - | - | - | - | Supported | - | encode | MIND-EEG Large (108.2M, 640-d) — needs `mind-eeg` extra |
+| **Total** | **144 models** | - | - | EEG 100 · MEG 9 · iEEG 22 · fMRI 27 · fNIRS 8 | - | - | - | - | encode | — |
 
 All braindecode models need the `braindecode` extra. EEG models accept `--channels name1,name2,...` when the recording's channel count differs from the checkpoint's. `reve`, `reve-small`, `reve-large`, `luna` and `barista-coords` additionally need an MNE file — they read electrode positions from the header (`.npy` input is rejected).
 
@@ -590,7 +594,7 @@ See `AGENTS.md` (repo root and `packages/libs/obrian/`) for architecture, conven
 
 ## Status
 
-140 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
+144 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
 
 ## License
 

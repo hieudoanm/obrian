@@ -38,7 +38,7 @@ Using `obrian` as a library inside a project instead? Add it as a dependency:
 uv add 'obrian[models,sdk]'
 ```
 
-## Supported models (140)
+## Supported models (144)
 
 | No. | Model | Family | Subfamily | EEG | MEG | iEEG | fMRI | fNIRS | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -182,7 +182,11 @@ uv add 'obrian[models,sdk]'
 | 138 | neuromamba-medium | - | - | - | - | - | Supported | - | NeuroMamba-M (E256); 96^3x20-frame voxel clips |
 | 139 | brainlm-650m | - | - | - | - | - | Supported | - | BrainLM 650M (hidden 1280, 32 layers); A424 fMRI |
 | 140 | denolem | - | - | - | - | - | Supported | - | DenoLEM (101.3M); montage-agnostic EEG, non-commercial |
-| **Total** | **140 models** | - | - | **96** | **9** | **22** | **27** | **8** | — |
+| 141 | mind-eeg-tiny | - | - | - | - | - | Supported | - | MIND-EEG Tiny (17.8M, 384-d); montage-agnostic EEG |
+| 142 | mind-eeg-small | - | - | - | - | - | Supported | - | MIND-EEG Small (39.0M, 384-d) |
+| 143 | mind-eeg-base | - | - | - | - | - | Supported | - | MIND-EEG Base (69.3M, 512-d) |
+| 144 | mind-eeg-large | - | - | - | - | - | Supported | - | MIND-EEG Large (108.2M, 640-d) |
+| **Total** | **144 models** | - | - | **100** | **9** | **22** | **27** | **8** | — |
 
 Verification is per modality. `examples/models/single/` scripts run real inference on Apple Silicon MPS for one modality per model (`eeg` for most, `ieeg` for brainbert/brant/mvpformer-_/duin/mapa, `fmri` for brainlm, `meg` for megxl/bbl, `fnirs` for jungmae/geonirs-base/geonirs-large/mtrenirs, `ieeg` for corteg-_/diver-_, `eeg` for signaljepa-contextual/postlocal/zuna/universal-brain-_). All 88 verified adapters have executed real-inference scripts on Apple Silicon MPS. Other modalities are implemented and covered by weight-free tests but are not inference-verified: Universal Brain EEG does not imply MEG/iEEG/fNIRS/fMRI; Brain-OF EEG does not imply MEG/fMRI. BrainOmni publishes MEG upstream but the v0.1 adapter implements EEG only. CPU and CUDA are supported but not hardware-verified. Run `obrian inspect <model> --json` for the per-modality `verification` block.
 

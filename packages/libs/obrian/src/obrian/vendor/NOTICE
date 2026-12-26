@@ -272,7 +272,17 @@ are cast to float32 before use either way). Weights:
 huggingface.co/Savorcode/DenoLEM (`config.json` + `model.safetensors`,
 sha256-pinned by the upstream loader, CC BY-NC 4.0).
 
+`obrian/vendor/mindeeg/` is the full `models` inference package from
+https://github.com/OrangeP0P/mind-eeg (MIT; upstream license text in
+`obrian/vendor/mindeeg/LICENSE`): `mind.py`, `encoder.py`, `backbone.py`,
+`config.py`, `coordinates.py`, `geometry.py` plus the
+`resources/channel_positions_head.json` electrode registry, copied unmodified
+— its imports are already package-relative. Weights:
+huggingface.co/OrangeJuicy/mind-eeg (`mind-tiny/small/base/large.safetensors`,
+CC BY-NC 4.0).
+
 CBCR License 1.0, CC BY-NC 4.0 and PolyForm Noncommercial 1.0.0 are
 non-commercial licenses. The vendored LEAF, OmniEEG and DenoLEM components and
-their corresponding weights are not covered by OBrian's top-level MIT license;
+their corresponding weights, and the MIND-EEG weights (their code is MIT),
+are not covered by OBrian's top-level MIT license;
 use them only under their upstream terms.

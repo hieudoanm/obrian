@@ -1,0 +1,1 @@
+"""MIND-EEG adapter package."""

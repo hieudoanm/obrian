@@ -3236,6 +3236,110 @@ export const GENERATED_MODELS: ModelEntry[] = [
       'https://huggingface.co/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations',
   },
   {
+    id: 'mind-eeg-base',
+    name: 'MIND-EEG Base',
+    provider: 'OrangeP0P',
+    status: 'experimental',
+    description:
+      'MIND-EEG base (OrangeP0P 2026): Masked modeling with INtegrated Decomposition — a 22-layer transformer (8 heads, 512-d) pretrained with masked reconstruction on EEG. Montage-agnostic: mono- and bipolar channels are resolved to endpoint positions on a shared 95 mm head sphere through a montage fallback chain (10-20/10-10/10-5, biosemi, easycap, EGI), with temporal RoPE — one set of weights serves any resolvable montage. EEG only, 200 Hz, 0.5-99.5 Hz band-pass, per-channel recording z-score clipped to +/-15, 4 s windows, output learned-query attention-pooled embedding. Non-commercial weights (CC BY-NC 4.0).',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-NC-4.0',
+    },
+    params: 69255680,
+    tags: ['eeg', '200Hz', '4s windows', 'encode'],
+    specs: ['69.3M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/OrangeJuicy/mind-eeg',
+  },
+  {
+    id: 'mind-eeg-large',
+    name: 'MIND-EEG Large',
+    provider: 'OrangeP0P',
+    status: 'experimental',
+    description:
+      'MIND-EEG large (OrangeP0P 2026): Masked modeling with INtegrated Decomposition — a 22-layer transformer (10 heads, 640-d) pretrained with masked reconstruction on EEG. Montage-agnostic: mono- and bipolar channels are resolved to endpoint positions on a shared 95 mm head sphere through a montage fallback chain (10-20/10-10/10-5, biosemi, easycap, EGI), with temporal RoPE — one set of weights serves any resolvable montage. EEG only, 200 Hz, 0.5-99.5 Hz band-pass, per-channel recording z-score clipped to +/-15, 4 s windows, output learned-query attention-pooled embedding. Non-commercial weights (CC BY-NC 4.0).',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-NC-4.0',
+    },
+    params: 108181632,
+    tags: ['eeg', '200Hz', '4s windows', 'encode'],
+    specs: ['108.2M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/OrangeJuicy/mind-eeg',
+  },
+  {
+    id: 'mind-eeg-small',
+    name: 'MIND-EEG Small',
+    provider: 'OrangeP0P',
+    status: 'experimental',
+    description:
+      'MIND-EEG small (OrangeP0P 2026): Masked modeling with INtegrated Decomposition — a 22-layer transformer (6 heads, 384-d) pretrained with masked reconstruction on EEG. Montage-agnostic: mono- and bipolar channels are resolved to endpoint positions on a shared 95 mm head sphere through a montage fallback chain (10-20/10-10/10-5, biosemi, easycap, EGI), with temporal RoPE — one set of weights serves any resolvable montage. EEG only, 200 Hz, 0.5-99.5 Hz band-pass, per-channel recording z-score clipped to +/-15, 4 s windows, output learned-query attention-pooled embedding. Non-commercial weights (CC BY-NC 4.0).',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-NC-4.0',
+    },
+    params: 39000192,
+    tags: ['eeg', '200Hz', '4s windows', 'encode'],
+    specs: ['39M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/OrangeJuicy/mind-eeg',
+  },
+  {
+    id: 'mind-eeg-tiny',
+    name: 'MIND-EEG Tiny',
+    provider: 'OrangeP0P',
+    status: 'experimental',
+    description:
+      'MIND-EEG tiny (OrangeP0P 2026): Masked modeling with INtegrated Decomposition — a 10-layer transformer (6 heads, 384-d) pretrained with masked reconstruction on EEG. Montage-agnostic: mono- and bipolar channels are resolved to endpoint positions on a shared 95 mm head sphere through a montage fallback chain (10-20/10-10/10-5, biosemi, easycap, EGI), with temporal RoPE — one set of weights serves any resolvable montage. EEG only, 200 Hz, 0.5-99.5 Hz band-pass, per-channel recording z-score clipped to +/-15, 4 s windows, output learned-query attention-pooled embedding. Non-commercial weights (CC BY-NC 4.0).',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'MIT',
+      weights: 'CC-BY-NC-4.0',
+    },
+    params: 17798784,
+    tags: ['eeg', '200Hz', '4s windows', 'encode'],
+    specs: ['17.8M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/OrangeJuicy/mind-eeg',
+  },
+  {
     id: 'neuralace-codec',
     name: 'Neuralace EEG Codec',
     provider: 'Neuralace-AI',
