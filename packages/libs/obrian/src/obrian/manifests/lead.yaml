@@ -1,0 +1,74 @@
+id: lead
+name: LEAD
+description:
+  "LEAD (DL4mHealth, TMLR 2026): the first EEG foundation model for
+  Alzheimer's-disease detection, pretrained on 2,238 subjects / 427.81 hours
+  across 11 clinical datasets. Channel-count-agnostic: 50-sample non-overlapping
+  patches are linearly embedded per channel, summed with learnable temporal
+  positions, dataset-aware 3D electrode-coordinate embeddings (rebuilt per
+  recording montage from MNE standard_1005) and sampling-rate embeddings, then
+  encoded by 12 gated temporal+spatial attention layers (d_model 128). Input
+  continuous EEG of any length and montage (real electrode names required),
+  resampled to the nearest pretrained rate of 200/100/50 Hz, per-channel z-score
+  over time (upstream normalize_batch_ts). Output the upstream probe
+  representation h — mean over channels of the last-patch token per channel —
+  128-d."
+version: pretrained
+provider: dl4mhealth
+source:
+  repository: https://github.com/DL4mHealth/LEAD
+  model_hub: https://huggingface.co/YiheWang/LEAD
+architecture:
+  framework: pytorch
+  params: 3317632
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.lead.adapter
+  class: LeadAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: YiheWang/LEAD
+    revision: 8ac42d5a595a3c080c36a6f84932ac1ba10ee857
+    filename: checkpoints/LEAD/pretrain/LEAD/P-11-b1024-p50-g16-learnable-3D/nh8_el12_dm128_df256_seed41/checkpoint.pth
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - einops
+    - mne
+    - numpy
+    - scipy
+license:
+  code: CC BY-NC-SA 4.0 (non-commercial)
+  weights: CC BY-NC-SA 4.0 (non-commercial)
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  channels:
+    kind: scalp_eeg_any_montage_named
+  window:
+    duration_seconds: any
+preprocessing:
+  resampling: nearest_supported_rate_200_100_50hz
+  normalization: per_channel_zscore_over_time
+  scaling: none_units_cancel_under_zscore
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

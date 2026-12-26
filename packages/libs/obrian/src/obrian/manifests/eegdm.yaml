@@ -1,0 +1,76 @@
+id: eegdm
+name: EEGDM
+description:
+  'EEGDM (jhpuah 2025, weights MIT): a channel-conditional diffusion foundation
+  model over single EEG channels — a 20-layer Wavenet of S4 state-space
+  convolutions (d_model 128) trained to denoise 5-second segments of the
+  22-derivation bipolar TCP montage, conditioned on channel identity. Embeddings
+  are extracted the upstream way: run the frozen EMA backbone at diffusion
+  timestep t=1 and read the internal gate activations of every layer, pooling
+  their std over 200-sample windows — the structured tensor all downstream tasks
+  consume. Input continuous EEG with 10-20 electrodes including A1/A2 (auto
+  re-referenced to bipolar TCP), bandpass 0.1-75 Hz + 50 Hz notch, resampled to
+  200 Hz, scaled volts x1e4 with staged mu-law companding, cut into
+  non-overlapping 1000-sample windows. Output per-channel (22, 128) embeddings
+  mean-pooled over layers/pools/windows plus the layer-resolved (20, 22, 128)
+  and full per-window structured tensors — no canonical flat embedding exists
+  upstream.'
+version: pretrained
+provider: jhpuah
+source:
+  repository: https://github.com/jhpuah/EEGDM
+  model_hub: https://huggingface.co/jhpuah/eegdm
+architecture:
+  framework: pytorch
+  params: 5931649
+modalities:
+  - eeg
+published_modalities:
+  - eeg
+capabilities:
+  - encode
+adapter:
+  module: obrian.models.adapters.eegdm.adapter
+  class: EegdmAdapter
+artifacts:
+  - name: checkpoint
+    source: huggingface
+    repository: jhpuah/eegdm
+    revision: 126929d21c989aedc1ff2d3ec79a2d92b9b55180
+    filename: backbone.ckpt
+requirements:
+  python: '>=3.12'
+  dependencies:
+    - torch
+    - einops
+    - numpy
+    - scipy
+license:
+  code: unspecified (no license file upstream)
+  weights: MIT
+supported_devices:
+  - cpu
+  - mps
+  - cuda
+status: experimental
+input:
+  representation: continuous_timeseries
+  sampling_rate_hz: 200
+  channels:
+    kind: scalp_eeg_10-20_with_A1A2_auto_bipolar_tcp
+  window:
+    duration_seconds: 5
+preprocessing:
+  resampling: 200hz
+  normalization: bandpass_0.1-75hz_notch50_volt_x1e4_staged_mu_law
+  scaling: volt_x1e4_staged_mu_law
+hardware:
+  cpu: unverified
+  mps: unverified
+  cuda: unverified
+verification:
+  eeg:
+    implemented: true
+    tested: true
+    inference_verified: false
+    hardware_verified: []

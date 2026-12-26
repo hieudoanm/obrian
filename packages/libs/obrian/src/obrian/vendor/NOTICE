@@ -292,8 +292,27 @@ Weights: huggingface.co/vhluong/MnemoDyn (`Orion_333/Orion_424/Orion_450/
 Orion_450_ukbiobank/model.ckpt`, weights license unspecified upstream;
 repository MIT).
 
-CBCR License 1.0, CC BY-NC 4.0 and PolyForm Noncommercial 1.0.0 are
-non-commercial licenses. The vendored LEAF, OmniEEG and DenoLEM components and
-their corresponding weights, and the MIND-EEG weights (their code is MIT),
-are not covered by OBrian's top-level MIT license;
+`obrian/vendor/lead/` is the inference subset of
+https://github.com/DL4mHealth/LEAD (CC BY-NC-SA 4.0 — non-commercial;
+upstream license text in `obrian/vendor/lead/LICENSE`): `lead_model.py`,
+`embed.py`, `encdec.py`, `attention.py`, `augmentation.py`, `masking.py`,
+`activations.py` and the two verbatim utility functions in `utils.py`
+(`get_eeg_coords_from_montage` from `utils/tools.py`,
+`bandpass_filter_func` from `data_provider/uea.py`), with imports rewritten
+package-relative. Weights: huggingface.co/YiheWang/LEAD (`checkpoint.pth`,
+CC BY-NC-SA 4.0).
+
+`obrian/vendor/eegdm/` is the inference subset of
+https://github.com/jhpuah/EEGDM (no license file upstream — code license
+unstated): `diffusion_model.py`, `s4standalone.py` (one vendored patch: the
+`lightning` import is replaced by a single-process `rank_zero_only`
+fallback), `classifier.py` (only `LatentActivityExtractor`/
+`LatentActivityReducer` are used at inference) and `model_util.py`, with
+imports rewritten package-relative. Weights: huggingface.co/jhpuah/eegdm
+(`backbone.ckpt`, MIT per the Hugging Face repo card).
+
+CBCR License 1.0, CC BY-NC 4.0, CC BY-NC-SA 4.0 and PolyForm Noncommercial
+1.0.0 are non-commercial licenses. The vendored LEAF, OmniEEG, DenoLEM and
+LEAD components and their corresponding weights, and the MIND-EEG weights
+(their code is MIT), are not covered by OBrian's top-level MIT license;
 use them only under their upstream terms.

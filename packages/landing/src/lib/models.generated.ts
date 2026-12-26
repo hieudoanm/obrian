@@ -2259,6 +2259,32 @@ export const GENERATED_MODELS: ModelEntry[] = [
     upstream: 'https://github.com/Emotiv/EEG-X',
   },
   {
+    id: 'eegdm',
+    name: 'EEGDM',
+    provider: 'jhpuah',
+    status: 'experimental',
+    description:
+      'EEGDM (jhpuah 2025, weights MIT): a channel-conditional diffusion foundation model over single EEG channels — a 20-layer Wavenet of S4 state-space convolutions (d_model 128) trained to denoise 5-second segments of the 22-derivation bipolar TCP montage, conditioned on channel identity. Embeddings are extracted the upstream way: run the frozen EMA backbone at diffusion timestep t=1 and read the internal gate activations of every layer, pooling their std over 200-sample windows — the structured tensor all downstream tasks consume. Input continuous EEG with 10-20 electrodes including A1/A2 (auto re-referenced to bipolar TCP), bandpass 0.1-75 Hz + 50 Hz notch, resampled to 200 Hz, scaled volts x1e4 with staged mu-law companding, cut into non-overlapping 1000-sample windows. Output per-channel (22, 128) embeddings mean-pooled over layers/pools/windows plus the layer-resolved (20, 22, 128) and full per-window structured tensors — no canonical flat embedding exists upstream.',
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'unspecified (no license file upstream)',
+      weights: 'MIT',
+    },
+    params: 5931649,
+    tags: ['eeg', '200Hz', '5s windows', 'encode'],
+    specs: ['5.9M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/jhpuah/eegdm',
+  },
+  {
     id: 'eegmamba',
     name: 'EEGMamba',
     provider: 'wjq-learning',
@@ -2935,6 +2961,32 @@ export const GENERATED_MODELS: ModelEntry[] = [
     upstream: 'https://huggingface.co/Pan-Junyu/LaBraM-at-Scale',
   },
   {
+    id: 'lead',
+    name: 'LEAD',
+    provider: 'dl4mhealth',
+    status: 'experimental',
+    description:
+      "LEAD (DL4mHealth, TMLR 2026): the first EEG foundation model for Alzheimer's-disease detection, pretrained on 2,238 subjects / 427.81 hours across 11 clinical datasets. Channel-count-agnostic: 50-sample non-overlapping patches are linearly embedded per channel, summed with learnable temporal positions, dataset-aware 3D electrode-coordinate embeddings (rebuilt per recording montage from MNE standard_1005) and sampling-rate embeddings, then encoded by 12 gated temporal+spatial attention layers (d_model 128). Input continuous EEG of any length and montage (real electrode names required), resampled to the nearest pretrained rate of 200/100/50 Hz, per-channel z-score over time (upstream normalize_batch_ts). Output the upstream probe representation h — mean over channels of the last-patch token per channel — 128-d.",
+    modalities: ['eeg'],
+    publishedModalities: ['eeg'],
+    verification: {
+      eeg: {
+        implemented: true,
+        tested: true,
+        inference_verified: false,
+        hardware_verified: [],
+      },
+    },
+    license: {
+      code: 'CC BY-NC-SA 4.0 (non-commercial)',
+      weights: 'CC BY-NC-SA 4.0 (non-commercial)',
+    },
+    params: 3317632,
+    tags: ['eeg', 'encode'],
+    specs: ['3.3M params', 'cpu · mps · cuda'],
+    upstream: 'https://huggingface.co/YiheWang/LEAD',
+  },
+  {
     id: 'leaf',
     name: 'LEAF',
     provider: 'Jiang-Muyun',
@@ -3411,7 +3463,7 @@ export const GENERATED_MODELS: ModelEntry[] = [
     provider: 'vsingh-group',
     status: 'experimental',
     description:
-      'MnemoDyn Orion_450_ukbiobank (vsingh-group 2025, MIT): ORion wavelet-decomposition sequence model for parcellated fMRI — 4 stacked layers projecting through a bottleneck with per-channel dense and region-sparse convolutional mixing over wavelet levels, pretrained on resting-state fMRI with sequence reconstruction. Input exactly (n_rois, 1200) parcellated BOLD series in the variant atlas (Schaefer-400 cortical + Tian scale-III subcortical (50 ROIs) parcellation, pretrained on UK Biobank); robust-scaler normalization fit on the recording itself (upstream downstream-task contract), Hermite cubic spline coefficients, output the last-timepoint embedding vector (450-d).',
+      'MnemoDyn Orion_450_ukbiobank (vsingh-group 2025, MIT): ORion wavelet-decomposition sequence model for parcellated fMRI — 4 stacked layers projecting through a bottleneck with per-channel dense and region-sparse convolutional mixing over wavelet levels, pretrained on resting-state fMRI with sequence reconstruction. Input exactly (n_rois, 490) parcellated BOLD series in the variant atlas (Schaefer-400 cortical + Tian scale-III subcortical (50 ROIs) parcellation, pretrained on UK Biobank); robust-scaler normalization fit on the recording itself (upstream downstream-task contract), Hermite cubic spline coefficients, output the last-timepoint embedding vector (450-d).',
     modalities: ['fmri'],
     publishedModalities: ['fmri'],
     verification: {
@@ -3429,7 +3481,7 @@ export const GENERATED_MODELS: ModelEntry[] = [
     params: 148237012,
     tags: [
       'fmri',
-      '1200-TR windows',
+      '490-TR windows',
       '450ch',
       'schaefer400_tian50 parcels',
       'parcellated',

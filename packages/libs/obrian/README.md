@@ -575,7 +575,9 @@ Everything lives under one root — `~/.obrian` by default:
 | 146 | `mnemodyn-orion-424` | - | - | - | - | - | Supported | - | encode | MnemoDyn Orion-424 (154M); 424-ROI fMRI — needs `mnemodyn` extra |
 | 147 | `mnemodyn-orion-450` | - | - | - | - | - | Supported | - | encode | MnemoDyn Orion-450 (154M); Schaefer-400+Tian-50 fMRI — needs `mnemodyn` extra |
 | 148 | `mnemodyn-orion-450-ukbiobank` | - | - | - | - | - | Supported | - | encode | MnemoDyn Orion-450 UKB (148M); UK Biobank pretraining — needs `mnemodyn` extra |
-| **Total** | **148 models** | - | - | EEG 100 · MEG 9 · iEEG 22 · fMRI 31 · fNIRS 8 | - | - | - | - | encode | — |
+| 149 | `eegdm` | - | - | - | - | - | Supported | - | encode | EEGDM (5.9M); channel-conditional diffusion backbone, auto bipolar TCP — needs `eegdm` extra |
+| 150 | `lead` | - | - | - | - | - | Supported | - | encode | LEAD (3.3M); Alzheimer's-detection EEG FM, any montage — needs `lead` extra |
+| **Total** | **150 models** | - | - | EEG 102 · MEG 9 · iEEG 22 · fMRI 31 · fNIRS 8 | - | - | - | - | encode | — |
 
 All braindecode models need the `braindecode` extra. EEG models accept `--channels name1,name2,...` when the recording's channel count differs from the checkpoint's. `reve`, `reve-small`, `reve-large`, `luna` and `barista-coords` additionally need an MNE file — they read electrode positions from the header (`.npy` input is rejected).
 
@@ -598,7 +600,7 @@ See `AGENTS.md` (repo root and `packages/libs/obrian/`) for architecture, conven
 
 ## Status
 
-148 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
+150 model adapters covering EEG, MEG, iEEG, fMRI (parcellated ROI series and 4-D volumes) and fNIRS, with structured preprocessing provenance, transactional checkpoint installs, a local REST API and Python SDK. Real inference is verified on Apple Silicon MPS for one modality per adapter; CPU and CUDA are supported but not yet hardware-verified.
 
 ## License
 
