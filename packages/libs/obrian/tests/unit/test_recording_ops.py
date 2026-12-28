@@ -388,11 +388,12 @@ def test_pick_units_edges():
 def test_load_recording_rejects_unsupported_neuroimaging(tmp_path):
     from obrian.data.formats import load_recording
 
-    # NIfTI is now supported — corrupt bytes fail as unparseable, not as
-    # an unsupported format.
+    # NIfTI is now supported — corrupt bytes fail as unparseable when
+    # nibabel is installed, or as a missing-dependency hint when it is not.
+    # Both are honest ValidationErrors; the unsupported-format path is gone.
     f = tmp_path / "vol.nii.gz"
     f.write_bytes(b"x")
-    with pytest.raises(ValidationError, match="Cannot read NIfTI"):
+    with pytest.raises(ValidationError, match="Cannot read NIfTI|requires nibabel"):
         load_recording(f)
     # GIFTI surfaces and other neuroimaging formats remain unsupported.
     g = tmp_path / "surf.gii"
