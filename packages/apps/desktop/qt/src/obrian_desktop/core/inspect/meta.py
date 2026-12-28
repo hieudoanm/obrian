@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -26,18 +27,60 @@ def inspect_file(path: str | Path) -> dict[str, Any]:
     if not p.is_file():
         return empty(p, error=f"File not found: {p}")
     suffix = p.suffix.lower()
+    name = p.name.lower()
     if suffix in (".npy", ".npz"):
         return _inspect_numpy(p)
     if suffix in MNE_SUFFIXES:
         return _inspect_mne(p)
+    if suffix == ".nii" or name.endswith((".nii.gz", ".dtseries.nii")):
+        return _inspect_nifti(p)
     supported = ", ".join(sorted(s.lstrip(".") for s in SUPPORTED_SUFFIXES))
     return empty(
         p,
         error=(
             f"Unsupported format '{p.suffix or '(none)'}'. "
-            f"Supported: {supported}. Neuroimaging volumes (.nii, .nii.gz, "
-            ".gii, .mgz, CIFTI) are recognised but not yet ingestible."
+            f"Supported: {supported}, plus neuroimaging .nii/.nii.gz/"
+            ".dtseries.nii. GIFTI/FreeSurfer/CIFTI-scalar are not ingestible."
         ),
+    )
+
+
+def _inspect_nifti(path: Path) -> dict[str, Any]:
+    """Metadata-only NIfTI/CIFTI inspection via nibabel's lazy header read."""
+    try:
+        import nibabel as nib
+    except ImportError:
+        return empty(path, error="Reading NIfTI/CIFTI files requires nibabel.")
+    is_cifti = path.name.lower().endswith(".dtseries.nii")
+    kind = "CIFTI dense series" if is_cifti else "NIfTI volume"
+    try:
+        img = nib.load(str(path))
+    except Exception as e:
+        return empty(path, error=f"Cannot read {kind}: {e}")
+    shape = [int(s) for s in img.shape]
+    try:
+        zooms = [float(z) for z in img.header.get_zooms()]
+    except Exception:
+        zooms = []
+    tr = zooms[3] if len(zooms) > 3 and zooms[3] > 0 else None
+    if is_cifti:
+        try:
+            step_ms = float(img.header.get_axis(0).step)
+            tr = step_ms / 1000.0 if step_ms > 0 else tr
+        except Exception:
+            pass
+    n_vol = shape[3] if len(shape) > 3 else 1
+    duration = (n_vol * tr) if tr else None
+    return empty(
+        path,
+        ok=True,
+        modality="fmri",
+        sfreq=(1.0 / tr) if tr else None,
+        n_channels=int(math.prod(shape[:3])) if len(shape) >= 3 else None,
+        n_samples=n_vol,
+        duration_s=duration,
+        shape=shape,
+        dtype=str(img.get_data_dtype()),
     )
 
 

@@ -23,11 +23,10 @@ MNE_SUFFIXES = SUPPORTED_SUFFIXES - {".npy", ".npz"}
 
 #: Neuroimaging formats we recognise but cannot ingest — same list the SDK
 #: rejects in ``load_recording``; mirrored so the UI can explain *why*.
+# NIfTI volumes (.nii/.nii.gz) and CIFTI dense time series (.dtseries.nii)
+# ARE supported by the obrian ingestion layer (nifti extra).
 _UNSUPPORTED_NEUROIMAGING = {
-    ".dtseries.nii": "CIFTI dense time series",
     ".dscalar.nii": "CIFTI dense scalar",
-    ".nii.gz": "NIfTI volume",
-    ".nii": "NIfTI volume",
     ".gii": "GIFTI surface",
     ".mgz": "FreeSurfer volume",
 }
@@ -99,9 +98,10 @@ def unsupported_reason(path: Path) -> str | None:
     for ext, kind in _UNSUPPORTED_NEUROIMAGING.items():
         if name.endswith(ext):
             return (
-                f"{kind} input is not supported yet. fMRI models currently "
-                "accept parcellated time series as .npy/.npz; CIFTI/NIfTI "
-                "ingestion is not implemented in OBrian."
+                f"{kind} input is not supported. Supported neuroimaging "
+                "inputs: NIfTI volumes (.nii/.nii.gz) and CIFTI dense time "
+                "series (.dtseries.nii); voxel volumes can be atlas-"
+                "parcellated into ROI series."
             )
     return None
 

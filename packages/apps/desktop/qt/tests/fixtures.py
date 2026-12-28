@@ -27,6 +27,32 @@ def _cache_dir() -> Path:
     return Path(os.environ.get("OBRIAN_FIXTURE_DIR", DEFAULT_CACHE))
 
 
+def _download(url: str, dest: Path, attempts: int = 4) -> None:
+    """Fetch ``url`` to ``dest`` with retry/backoff.
+
+    raw.githubusercontent.com intermittently answers 503
+    (``Backend.max_conn reached``) under CI parallelism — transient, so
+    retry; a persistent network failure skips the test (fixtures are
+    'missing', never 'verified'), while checksum mismatches stay hard
+    failures.
+    """
+    import time
+    import urllib.error
+    import urllib.request
+
+    last: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            urllib.request.urlretrieve(url, dest)
+            return
+        except (urllib.error.URLError, urllib.error.HTTPError, OSError) as e:
+            last = e
+            dest.unlink(missing_ok=True)
+            if attempt < attempts - 1:
+                time.sleep(2**attempt)
+    pytest.skip(f"fixture download unavailable after {attempts} attempts: {last}")
+
+
 def fixture_dir(fixture_id: str) -> Path:
     """Download (once) and return the fixture's directory."""
     entry = _registry()["fixtures"][fixture_id]
@@ -36,10 +62,8 @@ def fixture_dir(fixture_id: str) -> Path:
         name = Path(spec.get("path") or spec["url"]).name
         dest = d / name
         if not dest.exists():
-            import urllib.request
-
             url = spec.get("url") or MNE_BASE + spec["path"]
-            urllib.request.urlretrieve(url, dest)
+            _download(url, dest)
         got = hashlib.sha256(dest.read_bytes()).hexdigest()
         if got != spec["sha256"]:
             dest.unlink(missing_ok=True)

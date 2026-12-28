@@ -160,15 +160,18 @@ def test_fmri_nifti4d_affine_and_slices(tmp_path):
     aff = img.affine
     assert aff.shape == (4, 4) and abs(aff[3, 3] - 1.0) < 1e-6
 
-    # OBrian's recording contract rejects NIfTI volumes for model input
-    # (fMRI adapters take parcellated npy) — assert the honest error.
+    # OBrian's recording contract ingests NIfTI as a 4-D voxel-space fmri
+    # recording, preserving the scanner affine in metadata.
     from obrian import BrainRecording
-    from obrian.core.exceptions import ValidationError
 
     from obrian_desktop.core.volume.proxy import VolumeProxy
 
-    with pytest.raises(ValidationError, match="NIfTI"):
-        BrainRecording.from_file(p)
+    rec = BrainRecording.from_file(p)
+    assert rec.modality == "fmri"
+    assert rec.metadata["space"] == "voxel"
+    affine = np.asarray(rec.metadata["affine"])
+    assert affine.shape == (4, 4)
+    assert np.allclose(affine, aff)
     proxy = VolumeProxy(str(p))
     z = proxy.shape[proxy.slice_axis("axial")] // 2
     sl = proxy.slice_array("axial", z, t=0)
