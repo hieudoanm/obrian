@@ -7,8 +7,13 @@ on:
   push:
     branches: [master]
     tags: ['v*']
+    paths:
+      - 'packages/libs/obrian/**'
+      - '.github/workflows/ci-python.yaml'
   pull_request:
-
+    paths:
+      - 'packages/libs/obrian/**'
+      - '.github/workflows/ci-python.yaml'
 concurrency:
   group:
     ci-python-${{ github.workflow }}-${{ github.event.pull_request.number ||

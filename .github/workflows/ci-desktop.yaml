@@ -7,8 +7,15 @@ on:
   push:
     branches: [master]
     tags: ['v*']
+    paths:
+      - 'packages/apps/desktop/**'
+      - 'packages/libs/obrian/**'
+      - '.github/workflows/ci-desktop.yaml'
   pull_request:
-
+    paths:
+      - 'packages/apps/desktop/**'
+      - 'packages/libs/obrian/**'
+      - '.github/workflows/ci-desktop.yaml'
 concurrency:
   group:
     ci-desktop-${{ github.workflow }}-${{ github.event.pull_request.number ||
