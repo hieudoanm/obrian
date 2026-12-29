@@ -15,8 +15,8 @@ your own hardware. No cloud, no API keys, no account.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/demo.gif">
-    <img alt="OBrian Desktop — browsing the 155-model catalogue, recordings and workbench" src="packages/apps/desktop/qt/e2e/screenshots/light/demo.gif" width="800">
+    <source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/qt/e2e/screenshots/dark/demo.gif">
+    <img alt="OBrian Desktop — browsing the 155-model catalogue, recordings and workbench" src="packages/apps/cross/qt/e2e/screenshots/light/demo.gif" width="800">
   </picture>
 </p>
 
@@ -59,7 +59,7 @@ your own hardware. No cloud, no API keys, no account.
 - **fNIRS done right** — per-channel units distinguish optical density (OD) from
   haemoglobin concentration (M); MEG keeps magnetometer/gradiometer geometry;
   iEEG is not confused with EEG.
-- **OBrian Desktop** — a native PySide6/QML app (`packages/apps/desktop/qt`):
+- **OBrian Desktop** — a native PySide6/QML app (`packages/apps/cross/qt`):
   model catalogue with install/load/compatibility, a recording explorer
   (library, signal viewer, annotations, spatial layout, comparison, derived
   exports), a guided experiment runner and `.obrian` result browser — all on the
@@ -112,23 +112,23 @@ runtime.unload("biot-six-datasets")
 
 ## OBrian Desktop
 
-A native PySide6/QML app (`packages/apps/desktop/qt`) on the same SDK — model
+A native PySide6/QML app (`packages/apps/cross/qt`) on the same SDK — model
 catalogue with install/load/compatibility, recording explorer (signal viewer,
 annotations, spatial layout, comparison), preprocessing workbench, benchmark
 lab, visualization studio and guided experiment runner:
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/01-models.png">
-    <img alt="OBrian Desktop model catalogue — 151 brain foundation models with modality filters and verification status" src="packages/apps/desktop/qt/e2e/screenshots/light/01-models.png" width="800">
+    <source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/qt/e2e/screenshots/dark/01-models.png">
+    <img alt="OBrian Desktop model catalogue — 151 brain foundation models with modality filters and verification status" src="packages/apps/cross/qt/e2e/screenshots/light/01-models.png" width="800">
   </picture>
 </p>
 
-| Recording explorer                                                                                                                                                                                                                                                                             | Preprocessing workbench                                                                                                                                                                                                                                |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/02-recordings.png"><img alt="Recording explorer — signal viewer, annotations and spatial layout" src="packages/apps/desktop/qt/e2e/screenshots/light/02-recordings.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/04-workbench.png"><img alt="Preprocessing workbench" src="packages/apps/desktop/qt/e2e/screenshots/light/04-workbench.png"></picture>      |
-| **Benchmark lab**                                                                                                                                                                                                                                                                              | **Guided experiments**                                                                                                                                                                                                                                 |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/05-bench.png"><img alt="Benchmark lab" src="packages/apps/desktop/qt/e2e/screenshots/light/05-bench.png"></picture>                                                                | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/qt/e2e/screenshots/dark/08-experiments.png"><img alt="Guided experiment runner" src="packages/apps/desktop/qt/e2e/screenshots/light/08-experiments.png"></picture> |
+| Recording explorer                                                                                                                                                                                                                                                                         | Preprocessing workbench                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/qt/e2e/screenshots/dark/02-recordings.png"><img alt="Recording explorer — signal viewer, annotations and spatial layout" src="packages/apps/cross/qt/e2e/screenshots/light/02-recordings.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/qt/e2e/screenshots/dark/04-workbench.png"><img alt="Preprocessing workbench" src="packages/apps/cross/qt/e2e/screenshots/light/04-workbench.png"></picture>      |
+| **Benchmark lab**                                                                                                                                                                                                                                                                          | **Guided experiments**                                                                                                                                                                                                                             |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/qt/e2e/screenshots/dark/05-bench.png"><img alt="Benchmark lab" src="packages/apps/cross/qt/e2e/screenshots/light/05-bench.png"></picture>                                                                | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/qt/e2e/screenshots/dark/08-experiments.png"><img alt="Guided experiment runner" src="packages/apps/cross/qt/e2e/screenshots/light/08-experiments.png"></picture> |
 
 ## Models
 
@@ -318,7 +318,7 @@ Missing or invalid sampling rates are rejected, never guessed.
 
 | Path | What it is | | `packages/libs/obrian` | `obrian` package + `obrian` CLI
 (uv project) | | `packages/landing` | Next.js 16 static-export site → GitHub
-Pages | | `packages/apps/desktop/qt` | OBrian Desktop — native PySide6/QML app:
+Pages | | `packages/apps/cross/qt` | OBrian Desktop — native PySide6/QML app:
 model catalogue, recording explorer, experiment runner | | `examples/models/` |
 Executed notebooks: `all.ipynb` compares all EEG models | |
 `examples/benchmark/` | Benchmark Lab notebooks: compare models on one recording

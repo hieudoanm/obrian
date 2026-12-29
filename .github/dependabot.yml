@@ -9,7 +9,7 @@ updates:
     schedule:
       interval: 'weekly'
   - package-ecosystem: 'uv'
-    directory: '/packages/apps/desktop/qt'
+    directory: '/packages/apps/cross/qt'
     schedule:
       interval: 'weekly'
   - package-ecosystem: 'uv'

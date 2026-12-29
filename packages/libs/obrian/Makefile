@@ -29,7 +29,7 @@ build:
 	$(UV) build
 
 desktop:
-	cd ../../apps/desktop/qt && $(MAKE) dev
+	cd ../../apps/cross/qt && $(MAKE) dev
 
 clean:
 	rm -rf dist .pytest_cache .ruff_cache htmlcov

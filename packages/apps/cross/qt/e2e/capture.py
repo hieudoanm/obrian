@@ -9,7 +9,7 @@ With ``--record`` the whole navigation is also captured as a frame sequence
 and encoded by ffmpeg into ``demo.mp4`` + ``demo.gif`` next to the
 screenshots (GIF for README embeds, MP4 for higher quality).
 
-Run from ``packages/apps/desktop/qt``:
+Run from ``packages/apps/cross/qt``:
 
     uv run python e2e/capture.py [--record] [--fps 10]
 """
