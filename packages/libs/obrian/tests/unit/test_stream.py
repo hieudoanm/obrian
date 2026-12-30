@@ -111,3 +111,94 @@ class TestWindowing:
         time.sleep(0.3)
         reader = open_lsl_reader(name="seegtest", type_=None, window_s=0.5, step_s=0.5)
         assert reader.modality == "ieeg"
+
+
+class TestEmbeddingOutlet:
+    def test_outlet_roundtrip_receives_embeddings(self):
+        """Embeddings pushed on the outlet arrive at a second inlet with
+        the source window's end timestamp — the alignment contract."""
+        from obrian.data.stream import open_embedding_outlet
+
+        outlet, name = open_embedding_outlet(
+            model="testmodel", source_stream="testeeg", n_features=8
+        )
+        streams = pylsl.resolve_byprop("name", name, timeout=5.0)
+        assert streams, "outlet not visible on the network"
+        inlet = pylsl.StreamInlet(streams[0], max_buflen=10)
+        # let the subscription handshake complete before pushing — a sample
+        # pushed before the inlet connects is legitimately lost (LSL is
+        # live streaming, not a message queue)
+        emb = np.arange(8, dtype=np.float32) * 0.5
+        # production streams push continuously — the handshake absorbs
+        # initial samples, so push in a loop until one lands, exactly how
+        # a live window loop behaves
+        got = []
+        deadline = time.monotonic() + 10.0
+        while time.monotonic() < deadline and not got:
+            outlet.push_sample(emb.tolist(), timestamp=42.5)
+            sample, ts = inlet.pull_sample(timeout=1.0)
+            if sample is not None:
+                got.append((sample, ts))
+            time.sleep(0.2)
+        match = [s for s, t in got if t == pytest.approx(42.5)]
+        assert match, f"no sample with source-window timestamp arrived: {got}"
+        assert np.allclose(match[0], emb)
+        info = inlet.info()
+        assert info.type() == "Embeddings"
+        assert info.channel_count() == 8
+        assert info.nominal_srate() == 0.0  # irregular — never faked
+
+    def test_outlet_default_name_includes_model(self):
+        from obrian.data.stream import open_embedding_outlet
+
+        outlet, name = open_embedding_outlet(model="brainnet", source_stream="x", n_features=4)
+        assert name == "obrian-brainnet-embeddings"
+
+    def test_outlet_zero_features_rejected(self):
+        from obrian.data.stream import open_embedding_outlet
+
+        with pytest.raises(ValidationError, match="positive feature count"):
+            open_embedding_outlet(model="m", source_stream="x", n_features=0)
+
+    def test_flatten_embedding_row_major(self):
+        from obrian.data.stream import flatten_embedding
+
+        arr = np.arange(6, dtype=np.float32).reshape(2, 3)
+        flat = flatten_embedding(arr)
+        assert flat.shape == (6,)
+        assert flat.dtype == np.float32
+        assert list(flat) == [0, 1, 2, 3, 4, 5]
+
+    def test_flatten_empty_rejected(self):
+        from obrian.data.stream import flatten_embedding
+
+        with pytest.raises(ValidationError, match="empty embedding"):
+            flatten_embedding(np.zeros((0, 4), dtype=np.float32))
+
+
+class TestMissingPylsl:
+    """ImportError guards — pylsl absent must produce the install hint,
+    never a raw ImportError traceback."""
+
+    @pytest.fixture
+    def no_pylsl(self, monkeypatch):
+        import sys
+
+        monkeypatch.setitem(sys.modules, "pylsl", None)
+        yield
+
+    def test_resolve_guard(self, no_pylsl):
+        with pytest.raises(ValidationError, match="pylsl"):
+            resolve_lsl_stream(name="x")
+
+    def test_open_reader_guard(self, no_pylsl):
+        from obrian.data.stream import open_lsl_reader
+
+        with pytest.raises(ValidationError, match="pylsl"):
+            open_lsl_reader(name="x", type_=None, window_s=1.0, step_s=0.5)
+
+    def test_outlet_guard(self, no_pylsl):
+        from obrian.data.stream import open_embedding_outlet
+
+        with pytest.raises(ValidationError, match="pylsl"):
+            open_embedding_outlet(model="m", source_stream="x", n_features=4)

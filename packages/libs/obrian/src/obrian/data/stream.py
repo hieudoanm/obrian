@@ -232,3 +232,62 @@ def open_lsl_reader(
         step_samples=step_samples,
         modality=modality or detected,
     )
+
+
+def open_embedding_outlet(
+    model: str,
+    source_stream: str,
+    n_features: int,
+    outlet_name: str | None = None,
+):
+    """Create an LSL outlet publishing per-window embeddings.
+
+    The outlet has ``n_features`` channels, *irregular* nominal rate (0) —
+    embeddings arrive once per window, not at a fixed physiological rate —
+    and each sample is timestamped with the source window's end time, so
+    downstream consumers can align embeddings with the raw stream.
+
+    Returns ``(outlet, name)``. Channel labels are ``emb0..embN`` and the
+    stream desc carries the producing model + source stream name.
+    """
+    try:
+        import pylsl
+    except ImportError as e:
+        from obrian.core.release import install_hint
+
+        raise ValidationError(f"LSL streaming requires pylsl. {install_hint('lsl')}") from e
+    if n_features <= 0:
+        raise ValidationError("embedding outlet needs a positive feature count.")
+    name = outlet_name or f"obrian-{model}-embeddings"
+    info = pylsl.StreamInfo(
+        name=name,
+        type="Embeddings",
+        channel_count=n_features,
+        nominal_srate=0.0,  # irregular — one sample per window, honestly
+        channel_format=pylsl.cf_float32,
+        source_id=f"obrian:{model}",
+    )
+    desc = info.desc()
+    desc.append_child_value("model", model)
+    desc.append_child_value("source_stream", source_stream)
+    desc.append_child_value("producer", "obrian")
+    chs = desc.append_child("channels")
+    for i in range(n_features):
+        chs.append_child("channel").append_child_value("label", f"emb{i}")
+    return pylsl.StreamOutlet(info), name
+
+
+def flatten_embedding(arr) -> object:
+    """Flatten a window embedding to a 1-D float32 vector for LSL push.
+
+    Multi-dimensional outputs (tokens × dims) flatten in row-major order —
+    the *shape* is constant across windows for a fixed model+window config,
+    so the flat vector indexes are stable. The outlet creation window fixes
+    the feature count; a later shape change is an error, never silent.
+    """
+    import numpy as np
+
+    flat = np.asarray(arr, dtype=np.float32).reshape(-1)
+    if flat.size == 0:
+        raise ValidationError("model returned an empty embedding — nothing to publish.")
+    return flat
