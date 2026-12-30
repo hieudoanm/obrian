@@ -153,6 +153,27 @@ class TestNwbIngestion:
         rec = load_recording(path)
         assert np.allclose(np.asarray(rec.data), 2.5)
 
+    def test_single_sample_rejected(self, tmp_path):
+        data = np.zeros((1, 2))
+        path = _write_nwb(tmp_path / "tiny.nwb", [("ecephys", data)])
+        with pytest.raises(ValidationError, match="no samples"):
+            load_recording(path)
+
+    def test_one_dimensional_series_reshaped(self, tmp_path):
+        data = np.zeros(100)  # single channel, 1-D
+        path = _write_nwb(tmp_path / "mono.nwb", [("ecephys", data.reshape(-1, 1))])
+        rec = load_recording(path)
+        assert np.asarray(rec.data).shape == (1, 100)
+
+    def test_missing_pynwb_hint(self, monkeypatch, tmp_path):
+        import sys
+
+        monkeypatch.setitem(sys.modules, "pynwb", None)
+        path = tmp_path / "rec.nwb"
+        path.write_bytes(b"fake")
+        with pytest.raises(ValidationError, match="pynwb"):
+            load_recording(path)
+
     def test_garbage_file_fails_loudly(self, tmp_path):
         path = tmp_path / "broken.nwb"
         path.write_bytes(b"not hdf5")

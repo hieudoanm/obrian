@@ -40,7 +40,7 @@ jobs:
         run:
           uv sync --frozen --python ${{ matrix.python }} --extra dev --extra
           serve --extra sdk --extra hf --extra benchmark --extra nifti --extra
-          parcellate
+          parcellate --extra xdf --extra neo --extra nwb
 
       - name: Lint with ruff
         working-directory: packages/libs/obrian

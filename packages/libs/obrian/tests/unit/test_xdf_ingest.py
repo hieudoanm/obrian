@@ -156,6 +156,58 @@ class TestXdfIngestion:
         with pytest.raises(ValidationError, match="Cannot read"):
             load_recording(path)
 
+    def test_rate_drift_reported(self, fake_xdf):
+        install, path = fake_xdf
+        # nominal 250 Hz but actual timestamps at 100 Hz — 60% drift
+        install([_stream("EEG", "amp", 250.0, np.zeros((100, 2)), np.arange(100) / 100.0)])
+        rec = load_recording(path)
+        assert rec.metadata.get("xdf_rate_drift_pct", 0) > 1.0
+
+    def test_degenerate_timestamps_fall_back_to_nominal(self, fake_xdf):
+        install, path = fake_xdf
+        stamps = np.zeros(50)  # all equal — no positive diffs
+        install([_stream("EEG", "amp", 128.0, np.zeros((50, 2)), stamps)])
+        rec = load_recording(path)
+        assert rec.sampling_rate == pytest.approx(128.0)
+
+    def test_no_streams_refused(self, fake_xdf):
+        install, path = fake_xdf
+        install([])
+        with pytest.raises(ValidationError, match="no streams"):
+            load_recording(path)
+
+    def test_one_dimensional_series_reshaped(self, fake_xdf):
+        install, path = fake_xdf
+        install([_stream("EEG", "mono", 250.0, np.zeros(100), np.arange(100) / 250.0)])
+        rec = load_recording(path)
+        assert np.asarray(rec.data).shape == (1, 100)
+
+    def test_marker_without_timestamps_skipped(self, fake_xdf):
+        install, path = fake_xdf
+        eeg = _stream("EEG", "amp", 250.0, np.zeros((10, 2)), np.arange(10) / 250.0)
+        markers = _stream("Markers", "stim", 0.0, [["x"]], [0.0])
+        markers["time_stamps"] = None
+        install([eeg, markers])
+        rec = load_recording(path)
+        assert "annotations" not in rec.metadata
+
+    def test_malformed_channel_desc_falls_back(self, fake_xdf):
+        install, path = fake_xdf
+        stream = _stream("EEG", "amp", 250.0, np.zeros((10, 2)), np.arange(10) / 250.0)
+        stream["info"]["desc"] = [{"channels": [{"channel": ["not-a-dict", 42]}]}]
+        install([stream])
+        rec = load_recording(path)
+        assert rec.channel_names == ["ch0", "ch1"]
+
+    def test_malformed_marker_stamps_swallowed(self, fake_xdf):
+        install, path = fake_xdf
+        eeg = _stream("EEG", "amp", 250.0, np.zeros((10, 2)), np.arange(10) / 250.0)
+        markers = _stream("Markers", "stim", 0.0, [["x"]], [0.0])
+        markers["time_stamps"] = "garbage-not-an-array"
+        install([eeg, markers])
+        rec = load_recording(path)
+        assert rec.modality == "eeg"  # load survives malformed markers
+
     def test_missing_pyxdf_hint(self, monkeypatch, tmp_path):
         import sys
 

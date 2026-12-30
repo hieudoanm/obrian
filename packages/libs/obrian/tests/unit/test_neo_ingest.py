@@ -137,6 +137,48 @@ class TestNeoIngestion:
         rec = load_recording(path)
         assert rec.channel_names == ["ch0", "ch1", "ch2"]
 
+    def test_non_electrical_units_kept_honestly(self, fake_neo):
+        # amperes cannot rescale to volts — the loader must keep native units
+        arr = np.zeros((10, 2)) * pq.A
+        arr.sampling_rate = 1000.0 * pq.Hz
+        arr.name = "current"
+        path = fake_neo(_block([[arr]]))
+        rec = load_recording(path)
+        assert rec.units != "V"
+        assert "neo_units_unconverted" in rec.metadata
+
+    def test_missing_sampling_rate_passes_through_none(self, fake_neo):
+        arr = np.zeros((10, 2)) * pq.UnitQuantity("microvolt", 1e-6 * pq.V, "uV")
+        arr.name = "no-rate"
+        # no sampling_rate attribute at all
+        path = fake_neo(_block([[arr]]))
+        rec = load_recording(path)
+        assert rec.sampling_rate is None
+
+    def test_read_failure_wrapped(self, monkeypatch, tmp_path):
+        import neo.io
+
+        class BrokenIO:
+            def __init__(self, filename=None):
+                pass
+
+            def read_block(self, lazy=False):
+                raise OSError("bad header")
+
+        monkeypatch.setattr(neo.io, "BlackrockIO", BrokenIO)
+        path = tmp_path / "rec.ns6"
+        path.write_bytes(b"fake")
+        with pytest.raises(ValidationError, match="Cannot read"):
+            load_recording(path)
+
+    def test_single_channel_1d_signal(self, fake_neo):
+        arr = np.zeros(50) * pq.UnitQuantity("microvolt", 1e-6 * pq.V, "uV")
+        arr.sampling_rate = 1000.0 * pq.Hz
+        arr.name = "mono"
+        path = fake_neo(_block([[arr]]))
+        rec = load_recording(path)
+        assert np.asarray(rec.data).shape == (1, 50)
+
     def test_missing_neo_hint(self, monkeypatch, tmp_path):
         monkeypatch.setitem(sys.modules, "neo.io", None)
         monkeypatch.setitem(sys.modules, "neo", None)

@@ -35,9 +35,19 @@ def _write_eeglab(path: Path, data: np.ndarray, srate: float, names: list[str]) 
     return path
 
 
-mne = pytest.importorskip("mne")
+def _has_mne() -> bool:
+    try:
+        import mne  # noqa: F401
+
+        return True
+    except ImportError:
+        return False
 
 
+needs_mne = pytest.mark.skipif(not _has_mne(), reason="requires mne (models extra)")
+
+
+@needs_mne
 class TestEeglabIngestion:
     def test_set_loads_as_eeg_with_channels_and_rate(self, tmp_path):
         rng = np.random.default_rng(0)
@@ -59,6 +69,7 @@ class TestEeglabIngestion:
             load_recording(path)
 
 
+@needs_mne
 class TestMegFormatRouting:
     """CTF/KIT files can't be synthesized without real scanner headers —
     these tests pin the routing and the honest failure paths."""
