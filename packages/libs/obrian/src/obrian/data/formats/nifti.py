@@ -13,6 +13,10 @@ Supported:
     ``(T, n_grayordinates)`` is transposed to ``(n_grayordinates, T)`` and the
     brain-structure breakdown (cortex left/right + subcortical voxels, per
     the CIFTI brain-model axis) is recorded in metadata.
+  * ``.ptseries.nii`` — CIFTI-2 parcellated time series. The data matrix
+    ``(T, n_parcels)`` is transposed to ``(n_parcels, T)`` with the parcel
+    names as channel names — the direct input format for ROI-series models
+    (BrainLM/CortexMAE families) when the parcellation matches.
 """
 
 from __future__ import annotations
@@ -126,6 +130,57 @@ def load_cifti(path: Path, modality: str | None) -> BrainRecording:
         channel_names=names,
         source_path=Path(path),
         source_format="cifti",
+        units="bold",
+        metadata=metadata,
+    )
+
+
+def load_ptseries(path: Path, modality: str | None) -> BrainRecording:
+    """Load a CIFTI-2 parcellated time series as an ROI-series recording."""
+    nib = _require_nibabel()
+    modality = modality or "fmri"
+    if modality != "fmri":
+        raise ValidationError(f"CIFTI files are fmri recordings, got modality '{modality}'.")
+    try:
+        img = nib.load(str(path))
+    except Exception as e:
+        raise ValidationError(f"Cannot read CIFTI file {path.name}: {e}") from e
+    if not isinstance(img, nib.Cifti2Image):
+        raise ValidationError(f"{path.name} is not a CIFTI-2 image.")
+    matrix = np.asanyarray(img.dataobj, dtype=np.float32)  # (T, n_parcels)
+    if matrix.ndim != 2:
+        raise ValidationError(f"CIFTI parcellated series must be 2-D, got {matrix.ndim}-D")
+
+    names: list[str] = []
+    try:
+        parcels_axis = img.header.get_axis(1)
+        names = [str(n) for n in parcels_axis.name]
+    except Exception:
+        names = []
+    if len(names) != matrix.shape[1]:
+        names = [f"parcel{i}" for i in range(matrix.shape[1])]
+
+    tr = None
+    try:
+        series_axis = img.header.get_axis(0)
+        tr = float(series_axis.step) / 1000.0  # CIFTI series step is in milliseconds
+    except Exception:
+        tr = None
+
+    metadata: dict[str, Any] = {
+        "space": "parcels",
+        "n_frames": int(matrix.shape[0]),
+        "n_parcels": int(matrix.shape[1]),
+    }
+    if tr is not None:
+        metadata["tr_seconds"] = tr
+    return BrainRecording(
+        data=matrix.T.copy(),  # (n_parcels, T)
+        modality="fmri",
+        sampling_rate=(1.0 / tr) if tr else None,
+        channel_names=names,
+        source_path=Path(path),
+        source_format="cifti-ptseries",
         units="bold",
         metadata=metadata,
     )

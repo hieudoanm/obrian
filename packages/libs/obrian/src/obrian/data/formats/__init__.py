@@ -23,6 +23,10 @@ _FORMATS = {
     ".snirf": "mne",
     ".nir": "mne",
     ".hdr": "mne",
+    ".set": "mne",  # EEGLAB
+    ".ds": "mne",  # CTF MEG (a directory, not a file)
+    ".sqd": "mne",  # KIT/Yokogawa MEG
+    ".con": "mne",  # KIT/Yokogawa MEG
 }
 
 
@@ -31,7 +35,8 @@ _FNMIRS_TYPES = {"fnirs_cw_amplitude", "fnirs_od", "hbo", "hbr"}
 # Neuroimaging formats we recognise but cannot ingest yet — fail loudly
 # instead of silently mis-parsing or treating them as electrophysiology.
 _UNSUPPORTED_NEUROIMAGING = {
-    ".dscalar.nii": "CIFTI dense scalar",
+    ".dscalar.nii": "CIFTI dense scalar (no time dimension)",
+    ".dlabel.nii": "CIFTI dense label (a parcellation atlas, not a recording)",
     ".gii": "GIFTI surface",
     ".mgz": "FreeSurfer volume",
 }
@@ -40,6 +45,7 @@ _UNSUPPORTED_NEUROIMAGING = {
 _COMPOUND_FORMATS = {
     ".nii.gz": "nifti",
     ".dtseries.nii": "cifti",
+    ".ptseries.nii": "ptseries",
 }
 
 
@@ -52,8 +58,8 @@ def load_recording(path: str | Path, modality: str | None = None) -> BrainRecord
             raise ValidationError(
                 f"{kind} input ({path.name}) is not supported. "
                 "Supported neuroimaging inputs: NIfTI volumes (.nii/.nii.gz) "
-                "and CIFTI dense time series (.dtseries.nii); voxel volumes "
-                "can be atlas-parcellated via the 'parcellate' extra."
+                "and CIFTI time series (.dtseries.nii/.ptseries.nii); voxel "
+                "volumes can be atlas-parcellated via the 'parcellate' extra."
             )
     fmt = None
     for ext, kind in _COMPOUND_FORMATS.items():
@@ -76,6 +82,10 @@ def load_recording(path: str | Path, modality: str | None = None) -> BrainRecord
         from obrian.data.formats.nifti import load_cifti
 
         return load_cifti(path, modality)
+    if fmt == "ptseries":
+        from obrian.data.formats.nifti import load_ptseries
+
+        return load_ptseries(path, modality)
     loader = {"numpy": _load_numpy, "mne": _load_mne}[fmt]
     return loader(path, modality)
 
@@ -135,8 +145,12 @@ def _load_mne(path: Path, modality: str | None) -> BrainRecording:
         raise ValidationError(
             f"Reading this format requires MNE-Python. {install_hint('models')}"
         ) from e
-    # mne.io.read_raw auto-detects fif/edf/bdf/vhdr/snirf/etc.
-    raw = mne.io.read_raw(path, preload=False, verbose="ERROR")
+    # mne.io.read_raw auto-detects fif/edf/bdf/vhdr/snirf/set/ds/sqd/con/etc.
+    try:
+        raw = mne.io.read_raw(path, preload=False, verbose="ERROR")
+    except Exception as e:
+        fmt = path.suffix.lstrip(".")
+        raise ValidationError(f"Cannot read {path.name} as {fmt} data: {e}") from e
     picks = mne.pick_types(raw.info, meg=True, eeg=True, fnirs=True, seeg=True, ecog=True)
     ch_names = [raw.ch_names[i] for i in picks]
     ch_types = [raw.get_channel_types(picks=[i])[0] for i in picks]
