@@ -14,7 +14,14 @@ from obrian.pipeline import BrainPipeline
 try:
     __version__ = version("obrian")
 except PackageNotFoundError:  # running from a source checkout without install
-    __version__ = "0.0.1"
+    try:
+        import tomllib
+        from pathlib import Path
+
+        pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+        __version__ = tomllib.loads(pyproject.read_text())["project"]["version"]
+    except Exception:
+        __version__ = "0.0.0+unknown"
 
 __all__ = [
     "BrainRuntime",

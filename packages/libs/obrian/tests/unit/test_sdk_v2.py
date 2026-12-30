@@ -8,6 +8,7 @@ import types
 import numpy as np
 import pytest
 
+import obrian
 from obrian.core.exceptions import (
     NotLoadedError,
     RecordingValidationError,
@@ -226,7 +227,7 @@ def test_transformations_return_new_and_record_ops():
         "to_hz": 100.0,
     }
     # history entries carry timestamp, shapes, rates and obrian version
-    assert op["recorded_at"] and op["obrian_version"] == "0.0.1"
+    assert op["recorded_at"] and op["obrian_version"] == obrian.__version__
     assert op["input_shape"] == [2, 100] and op["output_shape"] == [2, 50]
     assert op["input_sampling_rate"] == 200.0 and op["output_sampling_rate"] == 100.0
     # chained ops accumulate
