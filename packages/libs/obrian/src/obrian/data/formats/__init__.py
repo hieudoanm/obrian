@@ -27,6 +27,7 @@ _FORMATS = {
     ".ds": "mne",  # CTF MEG (a directory, not a file)
     ".sqd": "mne",  # KIT/Yokogawa MEG
     ".con": "mne",  # KIT/Yokogawa MEG
+    ".xdf": "xdf",  # Lab Streaming Layer
 }
 
 
@@ -46,6 +47,7 @@ _COMPOUND_FORMATS = {
     ".nii.gz": "nifti",
     ".dtseries.nii": "cifti",
     ".ptseries.nii": "ptseries",
+    ".xdf.gz": "xdf",
 }
 
 
@@ -86,6 +88,10 @@ def load_recording(path: str | Path, modality: str | None = None) -> BrainRecord
         from obrian.data.formats.nifti import load_ptseries
 
         return load_ptseries(path, modality)
+    if fmt == "xdf":
+        from obrian.data.formats.xdf import load_xdf
+
+        return load_xdf(path, modality)
     loader = {"numpy": _load_numpy, "mne": _load_mne}[fmt]
     return loader(path, modality)
 

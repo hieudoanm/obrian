@@ -4253,6 +4253,9 @@ universal-brain = [
     { name = "meteorjson", extra = ["orjson"] },
     { name = "universal-brain" },
 ]
+xdf = [
+    { name = "pyxdf" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -4383,6 +4386,7 @@ requires-dist = [
     { name = "pytorch-wavelets", marker = "extra == 'mnemodyn'", specifier = ">=1.3" },
     { name = "pywavelets", marker = "extra == 'mnemodyn'", specifier = ">=1.4" },
     { name = "pywavelets", marker = "extra == 'physiowave-t'", specifier = ">=1.8" },
+    { name = "pyxdf", marker = "extra == 'xdf'", specifier = ">=1.16" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "pyyaml", marker = "extra == 'brainsemantoks'", specifier = ">=6" },
     { name = "rich", specifier = ">=13" },
@@ -4492,7 +4496,7 @@ requires-dist = [
     { name = "universal-brain", marker = "extra == 'universal-brain'", specifier = ">=0.1.1" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.29" },
 ]
-provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "lumamba", "scerebro", "tablet", "nifti", "parcellate", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "brainharmony", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "denolem", "mind-eeg", "lead", "eegdm", "mnemodyn", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
+provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "lumamba", "scerebro", "tablet", "nifti", "xdf", "parcellate", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "brainharmony", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "denolem", "mind-eeg", "lead", "eegdm", "mnemodyn", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest-cov", specifier = ">=7.1.0" }]
@@ -5664,6 +5668,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/97/e3/e8208bc3fcd60f888938cabf486746e6e283add7aa439fa2d88f4f0910f3/pywavelets-1.10.0-cp315-cp315t-win32.whl", hash = "sha256:266e0497f879882cddd75bf60f292f0b1c1ef655cc8438f238a421ea82d0d212", size = 4222268, upload-time = "2026-09-07T17:15:09.901Z" },
     { url = "https://files.pythonhosted.org/packages/c1/7c/731a5d9c225a16d29ae03c3590a1ca1421bdc0d79990cfe49ea87876d37d/pywavelets-1.10.0-cp315-cp315t-win_amd64.whl", hash = "sha256:417a6922a8e1c881554fe2c48317122847a77098a6e75abc50e8ed45d4f616a4", size = 4325875, upload-time = "2026-09-07T17:15:11.456Z" },
     { url = "https://files.pythonhosted.org/packages/51/64/e804d85071792eb611151645e33e12b6d41d6c896ca5bbbdde0eec5f942b/pywavelets-1.10.0-cp315-cp315t-win_arm64.whl", hash = "sha256:7957b09e35574a46cba46ff9f1b1bc8e9a3f40692d142f98a36efadbcdcce1b0", size = 4216017, upload-time = "2026-09-07T17:15:13.284Z" },
+]
+
+[[package]]
+name = "pyxdf"
+version = "1.18.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9d/28/298505b91f5e6b9325f94e1cc25003fc3cc8dc7073506f30149dfe8bd247/pyxdf-1.18.0.tar.gz", hash = "sha256:9aa78f3c7c50020f0fa30a04f094d7966b3eefde570e488d3ddef40de5c00f31", size = 38003, upload-time = "2026-10-28T08:27:19.673Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/dc/f5/3466677c07801f6a8d7e845660b17b5093fe82f07129db75b7537799d15e/pyxdf-1.18.0-py3-none-any.whl", hash = "sha256:e78ca4c45fdb7f1e0c014f3c4501b5354fe5b8f8fd8ec427cfce577b2592b551", size = 20813, upload-time = "2026-10-28T08:27:18.739Z" },
 ]
 
 [[package]]

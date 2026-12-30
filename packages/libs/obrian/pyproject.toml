@@ -47,6 +47,7 @@ lumamba = ["torch>=2.4", "mne>=1.8", "einops>=0.8", "safetensors>=0.4", "numpy>=
 scerebro = ["torch>=2.4", "mne>=1.8", "einops>=0.8", "safetensors>=0.4", "numpy>=1.26", "scipy>=1.11"]
 tablet = ["torch>=2.4", "diffusers>=0.32", "numpy>=1.26"]
 nifti = ["nibabel>=5.0"]
+xdf = ["pyxdf>=1.16"]
 parcellate = ["nibabel>=5.0", "nilearn>=0.10"]
 panluna = ["torch>=2.4", "mne>=1.8", "einops>=0.8", "timm>=1.0", "rotary-embedding-torch>=0.8", "safetensors>=0.4", "numpy>=1.26", "scipy>=1.11"]
 neurostorm = ["torch>=2.4", "einops>=0.8", "monai>=1.4", "numpy>=1.26"]
