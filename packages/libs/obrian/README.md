@@ -33,7 +33,7 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | extra             | installs                                | needed for                                                                         |
 | ----------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
 | `hf`              | `huggingface_hub`                       | `obrian pull` of Hugging Face checkpoints (most models)                            |
-| `models`          | `torch`, `mne`                          | `.fif/.edf/...` inputs via MNE and real adapter inference                          |
+| `models`          | `torch`, `mne`                          | `.fif/.edf/.set/...` inputs via MNE and real adapter inference                     |
 | `braindecode`     | `braindecode`                           | all braindecode-port adapters (BIOT, CBraMod, BENDR, …)                            |
 | `manas1`          | `transformers`, `torch`                 | `pratibha-1-small`, `pratibha-1-medium` (MANAS-1)                                  |
 | `legend`          | `torch`, `einops`                       | `legend`                                                                           |
@@ -58,7 +58,10 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 | `braingfm`        | `torch`                                 | `braingfm` (fMRI connectivity)                                                     |
 | `brainsemantoks`  | `einops`, `pyyaml`, `torch`             | `brainsemantoks`, `fmri-lm` (fMRI parcellated), `spera-eeg`, `neuralace-eeg` (EEG) |
 | `brainof`         | `torch`, `timm`, `einops`               | `brainof`                                                                          |
-| `nifti`           | `nibabel`                               | NIfTI/CIFTI fMRI ingestion (`.nii`, `.nii.gz`, `.dtseries.nii`)                    |
+| `nifti`           | `nibabel`                               | NIfTI/CIFTI fMRI ingestion (`.nii`, `.nii.gz`, `.dtseries.nii`, `.ptseries.nii`)   |
+| `xdf`             | `pyxdf`                                 | `.xdf` Lab Streaming Layer ingestion                                               |
+| `neo`             | `neo`                                   | Blackrock `.ns1`–`.ns6`/`.nev`, Plexon `.plx`, Neuralynx `.ncs` ingestion          |
+| `nwb`             | `pynwb`                                 | `.nwb` Neurodata Without Borders ingestion                                         |
 | `parcellate`      | `nibabel`, `nilearn`                    | atlas parcellation of voxel fMRI (`--parcellate`, Schaefer-100/400/1000)           |
 | `bids`            | `mne-bids`, `mne`                       | `BrainDataset.from_bids`                                                           |
 | `benchmark`       | `matplotlib`, `pandas`, `scikit-learn`  | `obrian.benchmark` plots, summary frames, PCA/UMAP embedding views                 |
@@ -105,7 +108,8 @@ obrian run biot-six-datasets -i sub-01.edf -m eeg -d auto \
 ```
 
 - `-i/--input` recording file
-  (`.fif .edf .bdf .vhdr .snirf .nir .hdr .npy .npz`)
+  (`.fif .edf .bdf .vhdr .snirf .nir .hdr .set .sqd .con .npy .npz` plus `.xdf`,
+  `.nwb`, Blackrock/Plexon/Neuralynx and NIfTI/CIFTI with the matching extras)
 - `-m/--modality` override (`eeg|meg|ieeg|fnirs|fmri`)
 - `-d/--device` `cpu | mps | cuda[:N] | auto`
 - `-c/--channels` comma-separated subset (recordings whose channel count differs
@@ -131,11 +135,11 @@ over public datasets, producing a versioned `leaderboard.json` (schema
 `obrian-leaderboard/1`) consumed by the landing `/leaderboard` page. Splits:
 `within-subject` is a per-subject stratified split averaged across subjects
 (MOABB/bci.report-style, no subject leakage); `pooled-mixed` shuffles across
-subjects (kept for reference only); `cross-subject` is grouped K-fold by
-subject and is the ranking metric. Windowed adapter outputs are mean-pooled
-over all non-feature axes, so `(1, windows, dim)` tensors reduce to one vector
-per trial. CI runs this in `workers.yaml` and uploads the JSON as an artifact;
-the landing build fetches the latest artifact automatically.
+subjects (kept for reference only); `cross-subject` is grouped K-fold by subject
+and is the ranking metric. Windowed adapter outputs are mean-pooled over all
+non-feature axes, so `(1, windows, dim)` tensors reduce to one vector per trial.
+CI runs this in `workers.yaml` and uploads the JSON as an artifact; the landing
+build fetches the latest artifact automatically.
 
 Exit codes and error messages come from the shared `OpenBrainError` hierarchy;
 `--json` gives machine-readable output on `search`, `list`, `ps`, `run`.

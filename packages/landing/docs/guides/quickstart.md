@@ -10,7 +10,7 @@ The recommended install pulls the Hugging Face downloader, the torch/MNE inferen
 uv tool install 'obrian[hf,models,braindecode]'
 ```
 
-With pip instead: `pip install 'obrian[hf,models,braindecode]'`. Prefer minimal? The base package alone gives you the CLI and registry — add extras as needed (`hf`, `models`, `braindecode`, `universal-brain`, `brainof`, `brainlm`, `serve`, `sdk`). Full table on the [downloads page](/downloads/).
+With pip instead: `pip install 'obrian[hf,models,braindecode]'`. Prefer minimal? The base package alone gives you the CLI and registry — add extras as needed (`hf`, `models`, `braindecode`, `universal-brain`, `brainof`, `brainlm`, `serve`, `sdk`, `nifti`, `parcellate`, `xdf`, `neo`, `nwb`). Full table on the [downloads page](/downloads/).
 
 ## First run
 

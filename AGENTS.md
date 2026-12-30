@@ -18,8 +18,10 @@ CLI/SDK/REST package plus a Next.js landing site deployed to GitHub Pages.
 
 ```bash
 cd packages/libs/obrian
-uv sync --frozen --extra dev --extra serve --extra sdk --extra hf --extra benchmark
-                                 # test extras (serve/sdk needed by test_api/test_sdk)
+uv sync --frozen --extra dev --extra serve --extra sdk --extra hf --extra benchmark \
+    --extra nifti --extra parcellate --extra xdf --extra neo --extra nwb
+                                 # test extras (serve/sdk needed by test_api/test_sdk);
+                                 # ingestion extras so their tests run instead of skipping
 uv run pytest --cov=obrian --cov-report=term-missing --cov-fail-under=90
                                  # unit tests + coverage (adapters/vendor omitted)
 uv run ruff check .    # lint (line-length 100, py312)
@@ -75,7 +77,12 @@ pnpm --filter @obrian/landing run build   # → packages/landing/out/
   `.npy`/`from_array`; Universal Brain's upstream processor takes CIFTI.
   NIfTI/CIFTI ingestion IS implemented (`nifti` extra): `.nii`/`.nii.gz` load as
   4-D voxel recordings carrying affine+TR, `.dtseries.nii` load transposed to
-  `(n_grayordinates, T)` with structure breakdown; `parcellate` extra +
+  `(n_grayordinates, T)` with structure breakdown, `.ptseries.nii` load as
+  parcel series with parcel names as channels; MNE-dispatched formats include
+  EEGLAB `.set`, CTF `.ds` and KIT `.sqd`/`.con`; `xdf`/`neo`/`nwb` extras add
+  Lab Streaming Layer, Blackrock/Neuralynx/Plexon and NWB ingestion — all
+  in-memory loaders with honest stream/segment selection (never merged) and
+  jitter reporting instead of resampling; `parcellate` extra +
   `obrian run --parcellate` turn voxel volumes into Schaefer-100/400/1000 ROI
   series via nilearn. fNIRS input goes through MNE/SNIRF.
   `reve*`/`luna`/`barista-coords` require MNE files (electrode positions from

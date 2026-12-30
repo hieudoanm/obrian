@@ -6,10 +6,16 @@
 | --- | --- | --- |
 | `.npy`, `.npz` | NumPy loader | `[models]` extra (numpy) |
 | `.fif`, `.edf`, `.bdf`, `.vhdr`, `.snirf`, `.nir`, `.hdr` | `mne.io.read_raw` (auto-detect) | `[models]` extra (mne) |
+| `.set` | EEGLAB — same MNE dispatch | `[models]` extra (mne) |
+| `.ds` (CTF directory), `.sqd`, `.con` (KIT) | MEG — same MNE dispatch | `[models]` extra (mne) |
 | `.nii`, `.nii.gz` | nibabel — 3-D/4-D volumes | `[nifti]` extra |
 | `.dtseries.nii` | nibabel — CIFTI-2 dense time series | `[nifti]` extra |
+| `.ptseries.nii` | nibabel — CIFTI-2 parcellated series | `[nifti]` extra |
+| `.xdf`, `.xdf.gz` | pyxdf — Lab Streaming Layer | `[xdf]` extra |
+| `.ns1`–`.ns6`, `.nev` (Blackrock), `.plx` (Plexon), `.ncs` (Neuralynx) | python-neo | `[neo]` extra |
+| `.nwb` | pynwb — Neurodata Without Borders | `[nwb]` extra |
 
-Anything else raises `ValidationError` listing the supported set. GIFTI surfaces (`.gii`), FreeSurfer volumes (`.mgz`) and CIFTI dense scalars (`.dscalar.nii`) are recognised but rejected with an explanation. Missing deps raise `ValidationError` naming the extra to install.
+Anything else raises `ValidationError` listing the supported set. GIFTI surfaces (`.gii`), FreeSurfer volumes (`.mgz`) and CIFTI dense scalars/labels (`.dscalar.nii`/`.dlabel.nii`) are recognised but rejected with an explanation. Missing deps raise `ValidationError` naming the extra to install.
 
 ## NumPy (.npy / .npz)
 
@@ -38,6 +44,32 @@ Anything else raises `ValidationError` listing the supported set. GIFTI surfaces
 - The data matrix `(T, n_grayordinates)` is transposed to `(n_grayordinates, T)` — matching the channel-first contract of every other format.
 - TR is read from the series axis (converted ms → s) and the brain-structure breakdown (cortex left/right plus subcortical structures) is recorded in metadata.
 - Universal Brain's upstream processor consumes CIFTI natively.
+
+## CIFTI parcellated series (.ptseries.nii)
+
+- The format HCP distributes parcellated time series in — exactly what the ROI-series fMRI models (BrainLM, CortexMAE family) consume.
+- The matrix `(T, parcels)` transposes to `(parcels, T)`; parcel names become channel names and TR comes from the series axis.
+- Modality is `fmri`; anything else is rejected.
+
+## XDF / Lab Streaming Layer (.xdf, .xdf.gz)
+
+- XDF multiplexes streams; ingestion requires **exactly one physiological stream** (typed EEG/MEG/iEEG/fNIRS) — multiple are refused with a listing, never merged.
+- Marker streams become event annotations.
+- LSL timestamps are often jittered: the loader never interpolates — it reports the effective rate and maximum jitter in metadata instead.
+- Channel labels/units come from the stream `desc` when present.
+
+## Acquisition formats via python-neo (.ns1–.ns6/.nev/.plx/.ncs)
+
+- How clinical and animal electrophysiology actually exists: Blackrock continuous files, Plexon `.plx`, Neuralynx directories (pass any `.ncs` file — the whole directory is read).
+- Exactly **one segment** and **one analog signal** are required — multi-segment recordings and multi-stream files are refused, never concatenated or merged.
+- Data rescale honestly to volts; the native unit is kept in metadata.
+- These formats carry no channel-type metadata, so modality defaults to `ieeg` and overrides pass through.
+
+## NWB (.nwb)
+
+- Exactly **one ElectricalSeries** in acquisition is required — multiple are refused by name.
+- Data transpose to `(channels, samples)` with conversion factors applied; electrode-table labels become channel names.
+- Irregular-timestamp series report their jitter instead of pretending a uniform rate.
 
 ## Parcellation (the `[parcellate]` extra)
 

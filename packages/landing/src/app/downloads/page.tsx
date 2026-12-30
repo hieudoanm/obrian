@@ -80,11 +80,13 @@ const Downloads: FC = () => (
         torch + MNE for FIF/EDF inputs and inference · <code>[serve]</code> REST
         API · <code>[sdk]</code> HTTP client · <code>[nifti]</code> NIfTI/CIFTI
         fMRI ingestion · <code>[parcellate]</code> atlas parcellation ·{' '}
-        <code>[benchmark]</code> the Benchmark Lab · <code>[braindecode]</code>{' '}
-        the braindecode-family adapters · <code>[universal-brain]</code>,{' '}
-        <code>[brainof]</code> and <code>[brainlm]</code> model-family extras —
-        every model family ships its own extra, see{' '}
-        <code>obrian show &lt;model&gt;</code>.{' '}
+        <code>[xdf]</code> Lab Streaming Layer · <code>[neo]</code>{' '}
+        Blackrock/Neuralynx/Plexon · <code>[nwb]</code> Neurodata Without
+        Borders · <code>[benchmark]</code> the Benchmark Lab ·{' '}
+        <code>[braindecode]</code> the braindecode-family adapters ·{' '}
+        <code>[universal-brain]</code>, <code>[brainof]</code> and{' '}
+        <code>[brainlm]</code> model-family extras — every model family ships
+        its own extra, see <code>obrian show &lt;model&gt;</code>.{' '}
         <a
           href={PYPI}
           target="_blank"
