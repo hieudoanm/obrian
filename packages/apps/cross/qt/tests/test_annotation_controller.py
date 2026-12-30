@@ -1,4 +1,4 @@
-"""Coverage-gap batch 6 — recordings annotations slots."""
+"""Annotation controller slots — validation, persistence, signals."""
 
 from __future__ import annotations
 

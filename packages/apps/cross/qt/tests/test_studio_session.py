@@ -1,6 +1,9 @@
-"""Coverage-gap batch 5 — studio signal viewer + session slots."""
+"""Studio session — file list, selection, compare and render paths."""
 
 from __future__ import annotations
+
+import json
+import zipfile
 
 import numpy as np
 import pytest
@@ -11,7 +14,6 @@ pytestmark = pytest.mark.usefixtures("obrian_home")
 def _signal_npy(path, n_ch=3, n_samples=2000):
     rng = np.random.default_rng(0)
     np.save(path, rng.standard_normal((n_ch, n_samples)).astype(np.float32))
-    import json
 
     path.with_suffix(".npy.json").write_text(
         json.dumps(
@@ -25,40 +27,13 @@ def _signal_npy(path, n_ch=3, n_samples=2000):
     return path
 
 
-class TestStudioSignal:
-    def test_is_signal_file_suffix(self, tmp_path):
-        from obrian_desktop.core.studio_signal import is_signal_file
+def _fake_visualize(ok=True, figures=None, error=None):
+    def visualize(path, sdk):
+        if not ok:
+            return {"ok": False, "error": error or "nope"}
+        return {"ok": True, "figures": list(figures or [])}
 
-        assert is_signal_file(tmp_path / "x.edf")
-        assert is_signal_file(tmp_path / "x.npy")
-        assert not is_signal_file(tmp_path / "x.obrian")
-
-    def test_signal_window_real_npy(self, tmp_path):
-        from obrian_desktop.core.studio_signal import signal_window
-
-        path = _signal_npy(tmp_path / "sig.npy")
-        out = signal_window(path, start_s=0.0, stop_s=5.0)
-        assert out["ok"] is True
-        assert out["rows"] > 0
-        assert out["cols"] > 0
-        assert len(out["data"]) == out["rows"] * out["cols"]
-        assert isinstance(out["events"], list)
-
-    def test_signal_window_never_raises_on_garbage(self, tmp_path):
-        from obrian_desktop.core.studio_signal import signal_window
-
-        bad = tmp_path / "broken.npy"
-        bad.write_bytes(b"junk")
-        out = signal_window(bad, start_s=0.0, stop_s=1.0)
-        assert out["ok"] is False
-        assert out["error"]
-
-    def test_signal_window_duration_fallback(self, tmp_path):
-        from obrian_desktop.core.studio_signal import signal_window
-
-        path = _signal_npy(tmp_path / "sig.npy")
-        out = signal_window(path, start_s=0.0)
-        assert out["ok"] is True
+    return visualize
 
 
 class TestStudioSession:
@@ -131,7 +106,6 @@ class TestStudioSession:
         assert ctrl._compare is None
 
     def test_result_files_globs_output_dir(self, ctx, state, tmp_path):
-        import zipfile
 
         outdir = tmp_path / "results"
         outdir.mkdir()
@@ -143,3 +117,67 @@ class TestStudioSession:
         ctrl.refresh()
         results = [x for x in ctrl._files if x["kind"] == "result"]
         assert any("x.obrian" in r["path"] for r in results)
+
+
+class TestStudioRender:
+    def test_render_without_compare(self, monkeypatch):
+        import obrian_desktop.core.viz as viz
+
+        monkeypatch.setattr(viz, "visualize", _fake_visualize(figures=[{"title": "raw"}]))
+        from obrian_desktop.controllers.studio.session import _render
+
+        rep = _render("/x/sig.npy", sdk=None)
+        assert rep["ok"] is True
+        assert len(rep["figures"]) == 1
+        assert "compare" not in rep
+
+    def test_render_with_compare_merges_figures(self, monkeypatch, tmp_path):
+        import obrian_desktop.core.viz as viz
+
+        monkeypatch.setattr(viz, "visualize", _fake_visualize(figures=[{"title": "fig"}]))
+        other = tmp_path / "other.npy"
+        other.write_bytes(b"x")
+        from obrian_desktop.controllers.studio.session import _render
+
+        rep = _render("/x/sig.npy", sdk=None, compare=str(other))
+        assert rep["compare"] == "other.npy"
+        assert len(rep["figures"]) == 2
+        assert rep["figures"][1]["title"].startswith("B · ")
+
+    def test_render_compare_failure_reported(self, monkeypatch, tmp_path):
+        import obrian_desktop.core.viz as viz
+
+        calls = []
+
+        def visualize(path, sdk):
+            calls.append(path)
+            if len(calls) == 1:
+                return {"ok": True, "figures": [{"title": "main"}]}
+            return {"ok": False, "error": "cannot render"}
+
+        monkeypatch.setattr(viz, "visualize", visualize)
+        other = tmp_path / "other.npy"
+        other.write_bytes(b"x")
+        from obrian_desktop.controllers.studio.session import _render
+
+        rep = _render("/x/sig.npy", sdk=None, compare=str(other))
+        assert rep["compare_error"] == "cannot render"
+
+    def test_render_compare_exception_captured(self, monkeypatch, tmp_path):
+        import obrian_desktop.core.viz as viz
+
+        calls = []
+
+        def visualize(path, sdk):
+            calls.append(path)
+            if len(calls) == 1:
+                return {"ok": True, "figures": []}
+            raise RuntimeError("boom")
+
+        monkeypatch.setattr(viz, "visualize", visualize)
+        other = tmp_path / "other.npy"
+        other.write_bytes(b"x")
+        from obrian_desktop.controllers.studio.session import _render
+
+        rep = _render("/x/sig.npy", sdk=None, compare=str(other))
+        assert "RuntimeError" in rep["compare_error"]

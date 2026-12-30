@@ -70,3 +70,27 @@ def test_export_sidecar_carries_adjusted_annotations(tmp_path):
     # reload restores annotations into metadata
     reloaded = BrainRecording.from_file(dest2)
     assert (reloaded.metadata or {}).get("annotations")[0]["onset_s"] == pytest.approx(1.0)
+
+
+class TestAnnotationOps:
+    def test_add_update_delete_cycle(self, state, tmp_path):
+        f = tmp_path / "r.npy"
+        np.save(f, np.zeros((2, 100)))
+        entry = state.add_recording(f, modality="eeg")
+        assert state.add_annotation("no-such-rec", 0.0, 1.0, "x") is None
+        ann = state.add_annotation(entry.id, 0.5, 0.25, "stim")
+        assert ann is not None and ann["onset_s"] == 0.5
+        anns = state.annotations_for(entry.id)
+        assert len(anns) == 1
+        updated = state.update_annotation(entry.id, ann["id"], text="stim2")
+        assert updated["text"] == "stim2"
+        assert state.delete_annotation(entry.id, ann["id"])
+        assert state.annotations_for(entry.id) == []
+
+    def test_annotation_export_shape(self, state, tmp_path):
+        f = tmp_path / "r.npy"
+        np.save(f, np.zeros((2, 100)))
+        entry = state.add_recording(f, modality="eeg")
+        state.add_annotation(entry.id, 0.5, 0.25, "stim")
+        exported = state.annotation_export(entry.id)
+        assert isinstance(exported, dict)

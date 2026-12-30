@@ -1,4 +1,4 @@
-"""Coverage-gap batch 8 — workbench runner internals."""
+"""Workbench pipeline runner — execution, derivative writing, collision-safe paths."""
 
 from __future__ import annotations
 

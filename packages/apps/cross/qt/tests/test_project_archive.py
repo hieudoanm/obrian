@@ -6,6 +6,7 @@ import json
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from obrian_desktop.core.project_archive import (
@@ -345,3 +346,86 @@ def test_privacy_path_modes(state, tmp_path):
     # invalid mode rejected
     with pytest.raises(ValueError, match="path_mode"):
         export_archive(state, project, items, out_dir, path_mode="bogus")
+
+
+class TestProjectArchive:
+    def _seed_project(self, state, tmp_path):
+        rec_file = tmp_path / "rec.npy"
+        np.save(rec_file, np.zeros((2, 100)))
+        entry = state.add_recording(rec_file, modality="eeg")
+        pid = state.create_project("Arch", "archive test")
+        state.add_project_item(pid, "recording", entry.id)
+        project = state.project(pid)
+        items = state.project_items(pid)
+        return project, items
+
+    def test_export_inspect_import_roundtrip(self, state, tmp_path):
+        from obrian_desktop.core.project_archive import (
+            export_archive,
+            import_archive,
+            inspect_archive,
+        )
+
+        project, items = self._seed_project(state, tmp_path)
+        outdir = tmp_path / "out"
+        outdir.mkdir()
+        archive_path, estimate = export_archive(state, project, items, outdir)
+        assert archive_path.is_file()
+        assert estimate["bytes"] >= 0
+        # inspect before import
+        info = inspect_archive(archive_path)
+        assert info["ok"] is True
+        # import into a fresh state
+        from obrian_desktop.core.state import DesktopState
+
+        fresh = DesktopState(path=tmp_path / "fresh_home" / "state.json")
+        result = import_archive(fresh, archive_path)
+        assert isinstance(result, dict)
+        names = [p["name"] for p in fresh.projects()]
+        assert "Arch" in names
+
+    def test_inspect_rejects_garbage(self, tmp_path):
+        from obrian_desktop.core.project_archive import inspect_archive
+
+        bad = tmp_path / "bad.zip"
+        bad.write_bytes(b"not a zip")
+        out = inspect_archive(bad)
+        assert out["ok"] is False
+
+    def test_inspect_rejects_missing_manifest(self, tmp_path):
+        from obrian_desktop.core.project_archive import inspect_archive
+
+        z = tmp_path / "nomanifest.zip"
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.writestr("x.txt", "x")
+        out = inspect_archive(z)
+        assert out["ok"] is False
+
+    def test_safe_members_blocks_zipslip(self, tmp_path):
+        from obrian_desktop.core.project_archive import _safe_members
+
+        z = tmp_path / "evil.zip"
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.writestr("ok.txt", "fine")
+            zf.writestr("../escape.txt", "evil")
+        with zipfile.ZipFile(z) as zf:
+            with pytest.raises(ValueError, match="Unsafe"):
+                _safe_members(zf)
+
+    def test_safe_members_blocks_absolute(self, tmp_path):
+        from obrian_desktop.core.project_archive import _safe_members
+
+        z = tmp_path / "abs.zip"
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.writestr("/etc/passwd", "evil")
+        with zipfile.ZipFile(z) as zf:
+            with pytest.raises(ValueError):
+                _safe_members(zf)
+
+    def test_estimate_archive(self, state, tmp_path):
+        from obrian_desktop.core.project_archive import estimate_archive
+
+        project, items = self._seed_project(state, tmp_path)
+        est = estimate_archive(state, items)
+        assert est["bytes"] >= 0
+        assert isinstance(est["missing_refs"], list)

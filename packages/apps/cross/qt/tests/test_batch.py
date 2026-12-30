@@ -291,3 +291,56 @@ def test_summarize_contract():
     assert s2["status"] == "succeeded"
     s3 = summarize(items[:4])
     assert s3["status"] == "partially_succeeded"
+
+
+class TestBatchItemHelpers:
+    def test_start_finish_skip_cycle(self):
+        from obrian_desktop.core.batch import (
+            ITEM_COMPLETED,
+            ITEM_FAILED,
+            ITEM_SKIPPED,
+            finish_item,
+            new_item,
+            skip_item,
+            start_item,
+        )
+
+        item = new_item("e1", "rec.npy")
+        start_item(item)
+        assert item["status"] == ITEM_COMPLETED  # optimistic default
+        finish_item(item, ok=True, output="/out.npy", warnings=["w1"])
+        assert item["output"] == "/out.npy"
+        assert "w1" in item["warnings"]
+        item2 = new_item("e2", "bad.npy")
+        finish_item(item2, ok=False, error="boom")
+        assert item2["status"] == ITEM_FAILED
+        assert item2["error"] == "boom"
+        item3 = new_item("e3", "skip.npy")
+        skip_item(item3, "incompatible")
+        assert item3["status"] == ITEM_SKIPPED
+        assert item3["retry_eligible"] is False
+
+    def test_summarize_statuses(self):
+        from obrian_desktop.core.batch import (
+            finish_item,
+            new_item,
+            skip_item,
+            summarize,
+        )
+
+        ok = new_item("a", "a")
+        finish_item(ok, ok=True)
+        bad = new_item("b", "b")
+        finish_item(bad, ok=False, error="x")
+        skipped = new_item("c", "c")
+        skip_item(skipped, "no")
+        pending = new_item("d", "d")
+
+        s = summarize([ok])
+        assert s["status"] == "succeeded"
+        s = summarize([ok, bad])
+        assert s["status"] == "partially_succeeded"
+        s = summarize([bad])
+        assert s["status"] == "failed"
+        s = summarize([ok, pending], cancelled=True)
+        assert s["status"] == "cancelled"
