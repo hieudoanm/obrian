@@ -283,6 +283,107 @@ def ps(
 
 
 @app.command()
+def stream(
+    model: str = typer.Argument(..., help="Model id"),
+    name: str | None = typer.Option(None, "--name", "-n", help="LSL stream name"),
+    type_: str | None = typer.Option(None, "--type", help="LSL stream type (e.g. EEG)"),
+    window_s: float = typer.Option(4.0, "--window-s", help="Window length in seconds"),
+    step_s: float = typer.Option(2.0, "--step-s", help="Window stride in seconds"),
+    max_windows: int | None = typer.Option(
+        None, "--max-windows", help="Stop after N windows (default: run until interrupted)"
+    ),
+    modality: str | None = typer.Option(None, "--modality", "-m", help="Override modality"),
+    device: str = typer.Option("auto", "--device", "-d", help="cpu | mps | cuda[:N] | auto"),
+    channels: str | None = typer.Option(
+        None, "--channels", "-c", help="Comma-separated channel names to select"
+    ),
+    output: Path | None = typer.Option(
+        None, "--output", "-o", help="Save all window embeddings + timestamps to .npz at exit"
+    ),
+    resolve_timeout: float = typer.Option(10.0, "--resolve-timeout", help="LSL resolve seconds"),
+) -> None:
+    """Stream live LSL input through a model, window by window.
+
+    Runs until Ctrl-C unless --max-windows is given. Each window is encoded
+    independently; per-window shapes print as they complete. Windows never
+    drop samples silently — backlog is counted and reported.
+    """
+    from obrian.data.stream import open_lsl_reader
+
+    try:
+        reader = open_lsl_reader(
+            name=name,
+            type_=type_,
+            window_s=window_s,
+            step_s=step_s,
+            modality=modality,
+            resolve_timeout=resolve_timeout,
+        )
+    except OpenBrainError as e:
+        _fail(e)
+    console.print(
+        f"[green]streaming[/green] {reader.inlet.info().name()} "
+        f"({reader.channel_count()} ch @ {reader.sampling_rate:g} Hz) — "
+        f"window {window_s:g}s step {step_s:g}s"
+    )
+    runtime = _runtime()
+    embeddings: list = []
+    spans: list = []
+    n_done = 0
+    try:
+        handle = runtime.load(model, device=device)
+        kwargs = {}
+        if channels:
+            kwargs["channels"] = [c.strip() for c in channels.split(",") if c.strip()]
+        try:
+            while max_windows is None or n_done < max_windows:
+                rec = reader.next_window(timeout_s=max(30.0, window_s * 4))
+                result = handle.encode(rec, modality=modality, **kwargs)
+                embeddings.append(_output_array(result["output"]))
+                spans.append([rec.metadata["lsl_t0"], rec.metadata["lsl_t1"]])
+                n_done += 1
+                out = result["output"]
+                shape = out.get("shape") if isinstance(out, dict) else None
+                dropped = rec.metadata.get("samples_dropped_this_window", 0)
+                warn = (
+                    f" [yellow]({dropped} samples dropped — behind real time)[/yellow]"
+                    if dropped
+                    else ""
+                )
+                console.print(f"  window {n_done}: shape {shape}{warn}")
+        finally:
+            runtime.unload(model)
+    except KeyboardInterrupt:
+        console.print(f"[dim]interrupted after {n_done} windows[/dim]")
+    except OpenBrainError as e:
+        _fail(e)
+    if output is not None and embeddings:
+        import numpy as np
+
+        np.savez(
+            output,
+            embeddings=np.asarray(embeddings, dtype=np.float32),
+            window_spans=np.asarray(spans, dtype=np.float64),
+            window_s=window_s,
+            step_s=step_s,
+        )
+        console.print(f"[green]saved[/green] {output} ({n_done} windows)")
+    elif output is not None:
+        console.print("[yellow]no windows encoded — nothing saved[/yellow]")
+
+
+def _output_array(output):
+    import numpy as np
+
+    if isinstance(output, dict):
+        for key in ("embeddings", "features", "output", "embedding"):
+            if key in output:
+                output = output[key]
+                break
+    return np.asarray(output, dtype=np.float32)
+
+
+@app.command()
 def rm(
     model: str = typer.Argument(..., help="Model id to remove"),
     confirm: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
@@ -417,6 +518,71 @@ def bench(
         console.print(f"[green]leaderboard[/green] {len(board.models)} models -> {output}")
         for i, row in enumerate(top, 1):
             console.print(f"  {i:>2}. {row['model']:<28} avg-rank {row['avg_rank']:.2f}")
+
+
+@app.command()
+def probe(
+    model: str = typer.Argument(..., help="Model id"),
+    labels: Path = typer.Option(..., "--labels", "-l", help="CSV with path,label[,subject] rows"),
+    modality: str | None = typer.Option(None, "--modality", "-m", help="Override modality"),
+    device: str = typer.Option("auto", "--device", "-d", help="cpu | mps | cuda[:N] | auto"),
+    batch_size: int = typer.Option(8, "--batch-size", help="Encode batch size"),
+    output: Path | None = typer.Option(
+        None, "--output", "-o", help="Write the probe report JSON here"
+    ),
+    json_out: bool = typer.Option(False, "--json", help="Machine-readable output"),
+) -> None:
+    """Train a downstream probe on YOUR labelled recordings.
+
+    The model stays frozen — embeddings feed a linear probe, evaluated with
+    the benchmark lab's honest split protocol: cross-subject folds when
+    subjects are given, per-subject within-subject where feasible, and
+    pooled-mixed for reference only (subjects leak across train/test).
+    """
+    from obrian.benchmark.userprobe import read_probe_csv, run_probe
+
+    try:
+        rows = read_probe_csv(labels)
+    except OpenBrainError as e:
+        _fail(e)
+    runtime = _runtime()
+    try:
+        handle = runtime.load(model, device=device)
+        try:
+            report = run_probe(
+                handle, rows, modality=modality, base_dir=labels.parent, batch_size=batch_size
+            )
+        finally:
+            runtime.unload(model)
+    except OpenBrainError as e:
+        _fail(e)
+    report["model"] = model
+    report["labels_csv"] = str(labels)
+    if output is not None:
+        output.write_text(json.dumps(report, indent=2))
+        console.print(f"[green]saved[/green] {output}")
+    if json_out:
+        console.print_json(json.dumps(report))
+        return
+    console.print(
+        f"[green]probe[/green] {model}: {report['n_samples']} recordings, "
+        f"{report['n_classes']} classes, {report['n_subjects']} subjects, "
+        f"embedding dim {report['embedding_dim']}"
+    )
+    table = Table("SPLIT", "ACCURACY", "BALANCED ACC", "N")
+    for split, metrics in report["splits"].items():
+        table.add_row(
+            split,
+            f"{metrics['accuracy']:.3f}",
+            f"{metrics['balanced_accuracy']:.3f}",
+            str(metrics["n_splits"]),
+        )
+    console.print(table)
+    if "pooled-mixed" in report["splits"]:
+        console.print(
+            "[dim]pooled-mixed leaks subjects across train/test — reference only, "
+            "never a ranking metric[/dim]"
+        )
 
 
 @app.command("bench-merge")
