@@ -102,6 +102,9 @@ obrian run biot-six-datasets --input rec.fif --modality eeg \
     --output emb.npz --metadata provenance.json
 obrian ps                            # models loaded by live processes
 obrian serve --port 11435            # REST API on 127.0.0.1
+obrian stream biot-six-datasets --type EEG --outlet   # live LSL in, embeddings out
+obrian probe biot-six-datasets --labels trials.csv    # downstream linear probe
+obrian leaderboard --labels trials.csv --models biot-six-datasets,eegnetv4
 ```
 
 Python:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import typer
@@ -300,13 +301,26 @@ def stream(
     output: Path | None = typer.Option(
         None, "--output", "-o", help="Save all window embeddings + timestamps to .npz at exit"
     ),
+    outlet: bool = typer.Option(
+        False,
+        "--outlet",
+        help="Publish embeddings back onto the LSL network (irregular-rate stream, "
+        "timestamped with each source window's end time)",
+    ),
+    outlet_name: str | None = typer.Option(
+        None, "--outlet-name", help="LSL stream name for the embedding outlet"
+    ),
     resolve_timeout: float = typer.Option(10.0, "--resolve-timeout", help="LSL resolve seconds"),
 ) -> None:
     """Stream live LSL input through a model, window by window.
 
     Runs until Ctrl-C unless --max-windows is given. Each window is encoded
     independently; per-window shapes print as they complete. Windows never
-    drop samples silently — backlog is counted and reported.
+    drop samples silently — backlog is counted and reported. With --outlet,
+    embeddings are published back onto the LSL network timestamped with each
+    window's end time, so downstream consumers can align them with the raw
+    stream. Encode latency is measured per window and reported honestly —
+    falling behind real time is visible, never hidden.
     """
     from obrian.data.stream import open_lsl_reader
 
@@ -323,13 +337,16 @@ def stream(
         _fail(e)
     console.print(
         f"[green]streaming[/green] {reader.inlet.info().name()} "
-        f"({reader.channel_count()} ch @ {reader.sampling_rate:g} Hz) — "
+        f"({reader.channel_count} ch @ {reader.sampling_rate:g} Hz) — "
         f"window {window_s:g}s step {step_s:g}s"
     )
     runtime = _runtime()
     embeddings: list = []
     spans: list = []
+    latencies: list[float] = []
     n_done = 0
+    lsl_outlet = None
+    outlet_features: int | None = None
     try:
         handle = runtime.load(model, device=device)
         kwargs = {}
@@ -338,10 +355,37 @@ def stream(
         try:
             while max_windows is None or n_done < max_windows:
                 rec = reader.next_window(timeout_s=max(30.0, window_s * 4))
+                t_start = time.monotonic()
                 result = handle.encode(rec, modality=modality, **kwargs)
-                embeddings.append(_output_array(result["output"]))
+                latencies.append(time.monotonic() - t_start)
+                arr = _output_array(result["output"])
+                embeddings.append(arr)
                 spans.append([rec.metadata["lsl_t0"], rec.metadata["lsl_t1"]])
                 n_done += 1
+                if outlet:
+                    from obrian.data.stream import flatten_embedding, open_embedding_outlet
+
+                    flat = flatten_embedding(arr)
+                    if lsl_outlet is None:
+                        outlet_features = int(flat.size)
+                        lsl_outlet, oname = open_embedding_outlet(
+                            model=model,
+                            source_stream=reader.inlet.info().name(),
+                            n_features=outlet_features,
+                            outlet_name=outlet_name,
+                        )
+                        console.print(
+                            f"[green]outlet[/green] publishing '{oname}' ({outlet_features} ch)"
+                        )
+                    elif flat.size != outlet_features:
+                        _fail(
+                            OpenBrainError(
+                                f"embedding size changed mid-stream "
+                                f"({outlet_features} → {flat.size}) — the outlet cannot "
+                                "publish inconsistent shapes. Check channel selection."
+                            )
+                        )
+                    lsl_outlet.push_sample(flat, timestamp=rec.metadata["lsl_t1"])
                 out = result["output"]
                 shape = out.get("shape") if isinstance(out, dict) else None
                 dropped = rec.metadata.get("samples_dropped_this_window", 0)
@@ -350,7 +394,9 @@ def stream(
                     if dropped
                     else ""
                 )
-                console.print(f"  window {n_done}: shape {shape}{warn}")
+                console.print(
+                    f"  window {n_done}: shape {shape} ({latencies[-1]:.2f}s encode){warn}"
+                )
         finally:
             runtime.unload(model)
     except KeyboardInterrupt:
@@ -370,6 +416,15 @@ def stream(
         console.print(f"[green]saved[/green] {output} ({n_done} windows)")
     elif output is not None:
         console.print("[yellow]no windows encoded — nothing saved[/yellow]")
+    if latencies:
+        mean_lat = sum(latencies) / len(latencies)
+        max_lat = max(latencies)
+        ratio = mean_lat / step_s if step_s else 0.0
+        verdict = "keeping up" if ratio < 1.0 else "BEHIND real time"
+        console.print(
+            f"[dim]encode latency: mean {mean_lat:.2f}s, max {max_lat:.2f}s "
+            f"vs step {step_s:g}s — {verdict}[/dim]"
+        )
 
 
 def _output_array(output):
@@ -589,6 +644,110 @@ def probe(
             "[dim]pooled-mixed leaks subjects across train/test — reference only, "
             "never a ranking metric[/dim]"
         )
+
+
+@app.command()
+def leaderboard(
+    labels: Path = typer.Option(..., "--labels", "-l", help="CSV with path,label[,subject] rows"),
+    models: str | None = typer.Option(
+        None,
+        "--models",
+        help="Comma-separated model ids (default: inference-verified for the modality)",
+    ),
+    verified: bool = typer.Option(
+        False, "--verified", help="Sweep every inference-verified model matching the modality"
+    ),
+    modality: str | None = typer.Option(None, "--modality", "-m", help="Override modality"),
+    device: str = typer.Option("auto", "--device", "-d", help="cpu | mps | cuda[:N] | auto"),
+    batch_size: int = typer.Option(8, "--batch-size", help="Encode batch size"),
+    output: Path | None = typer.Option(
+        None, "--output", "-o", help="Write the leaderboard JSON here"
+    ),
+    markdown: Path | None = typer.Option(
+        None, "--markdown", help="Write the paste-ready markdown table here"
+    ),
+) -> None:
+    """Sweep models over YOUR labelled recordings into one leaderboard.
+
+    Same frozen-embedding probe, same splits, same data for every model —
+    the cross-model comparison. Models that fail to load or encode are
+    leaderboard rows with the failure reason, never silent omissions.
+    Ranking follows the board's convention: cross-subject balanced accuracy
+    headline, pooled-mixed never a ranking metric.
+    """
+    try:
+        import sklearn  # noqa: F401
+    except ImportError:
+        from obrian.core.release import install_hint
+
+        _fail(OpenBrainError(f"Probing requires scikit-learn. {install_hint('benchmark')}"))
+    from obrian.benchmark.sweep import render_markdown, sweep_models
+    from obrian.benchmark.userprobe import read_probe_csv
+
+    try:
+        rows = read_probe_csv(labels)
+    except OpenBrainError as e:
+        _fail(e)
+    if models:
+        model_list = [m.strip() for m in models.split(",") if m.strip()]
+    elif verified or not models:
+        model_list = _verified_models_for(modality)
+        if not model_list:
+            _fail(OpenBrainError("No inference-verified models match — pass --models explicitly."))
+    if not model_list:
+        _fail(OpenBrainError("Pass --models or --verified."))
+    runtime = _runtime()
+    board = sweep_models(
+        runtime,
+        rows,
+        model_list,
+        task_id=labels.stem,
+        modality=modality,
+        base_dir=labels.parent,
+        device=device,
+        batch_size=batch_size,
+        on_progress=lambda m, i, n: console.print(f"  [{i + 1}/{n}] {m}"),
+    )
+    board_dict = board.to_dict()
+    if output is not None:
+        output.write_text(json.dumps(board_dict, indent=2) + "\n")
+        console.print(f"[green]saved[/green] {output}")
+    md = render_markdown(board_dict, labels.name)
+    if markdown is not None:
+        markdown.write_text(md)
+        console.print(f"[green]saved[/green] {markdown}")
+    console.print()
+    # console rendering of the overall ranking
+    overall = (board_dict.get("rankings") or {}).get("overall") or []
+    table = Table("RANK", "MODEL", "AVG RANK", "TOP-5", "TASKS")
+    for entry in overall:
+        table.add_row(
+            str(overall.index(entry) + 1),
+            entry["model"],
+            f"{entry['avg_rank']:.2f}",
+            str(entry["top5_count"]),
+            str(entry["n_tasks_ranked"]),
+        )
+    console.print(table)
+    failed = [
+        (mid, t.get("error"))
+        for mid, m in (board_dict.get("models") or {}).items()
+        for t in (m.get("tasks") or {}).values()
+        if t.get("error")
+    ]
+    for mid, err in failed:
+        console.print(f"  [yellow]failed[/yellow] {mid}: {err}")
+
+
+def _verified_models_for(modality: str | None) -> list[str]:
+    """Registry ids inference-verified for the modality (or any, if unset)."""
+    out = []
+    for m in Registry().search(None):
+        for mod, v in (m.verification or {}).items():
+            if v.inference_verified and (modality is None or mod == modality):
+                out.append(m.id)
+                break
+    return sorted(set(out))
 
 
 @app.command("bench-merge")

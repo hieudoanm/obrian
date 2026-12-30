@@ -107,6 +107,17 @@ obrian probe biot-six-datasets --labels trials.csv
 
 The CSV carries `path,label` columns plus an optional `subject` column; labels are integer class indices. Evaluation uses the benchmark lab's honest split protocol: cross-subject folds when subjects exist, per-subject within-subject where feasible, and pooled-mixed reported for reference only (subjects leak across train/test — never a ranking metric). Flags: `--modality/-m`, `--device/-d`, `--batch-size`, `--output/-o` report JSON, `--json`. Requires the `[benchmark]` extra (scikit-learn).
 
+## `obrian leaderboard`
+
+Sweep models over your own labelled recordings into one cross-model leaderboard — same frozen-embedding probe, same splits, same data for every model:
+
+```bash
+obrian leaderboard --labels trials.csv --models biot-six-datasets,eegnetv4 --markdown board.md --output board.json
+obrian leaderboard --labels trials.csv --verified --modality eeg
+```
+
+`--models` takes a comma-separated list; `--verified` sweeps every inference-verified model matching `--modality`. The task id comes from the CSV filename. A model that fails to load or encode is a leaderboard row with the failure reason — never a silent omission. Ranking follows the board convention (cross-subject balanced accuracy headline, pooled-mixed never a ranking metric); `--output` writes the versioned `obrian-leaderboard/1` JSON and `--markdown` a paste-ready table. Requires the `[benchmark]` extra (scikit-learn).
+
 ## `obrian stream <id>`
 
 Encode a live LSL stream window by window:
@@ -115,7 +126,7 @@ Encode a live LSL stream window by window:
 obrian stream biot-six-datasets --name "BrainVision RDA" --window-s 4 --step-s 2 --output live.npz
 ```
 
-Exactly one stream must match `--name`/`--type` — multiple matches or none both fail, streaming never guesses. Windows cut fixed sample counts from the live buffer; overlapping strides retain data; if inference falls behind real time the backlog is dropped _explicitly_ and reported per window, never silently. Irregular-rate streams are refused — windowed inference needs a fixed-rate physiological stream. Runs until Ctrl-C unless `--max-windows` is given; `--output` writes stacked embeddings plus per-window LSL timestamps. Requires the `[lsl]` extra (pylsl).
+Exactly one stream must match `--name`/`--type` — multiple matches or none both fail, streaming never guesses. Windows cut fixed sample counts from the live buffer; overlapping strides retain data; if inference falls behind real time the backlog is dropped _explicitly_ and reported per window, never silently. Irregular-rate streams are refused — windowed inference needs a fixed-rate physiological stream. Runs until Ctrl-C unless `--max-windows` is given; `--output` writes stacked embeddings plus per-window LSL timestamps. `--outlet` publishes embeddings back onto the LSL network as an irregular-rate stream (`<model>-embeddings`, override with `--outlet-name`), each sample timestamped with its source window's end time so downstream consumers can align them with the raw stream; multi-dimensional embeddings flatten row-major and a mid-stream shape change is an error, never silent. Encode latency is measured per window and summarized at exit against the stride — falling behind real time is visible, never hidden. Requires the `[lsl]` extra (pylsl).
 
 ## `obrian serve`
 

@@ -446,3 +446,319 @@ def test_bench_merge_bad_input(tmp_path):
     result = runner.invoke(cli.app, ["bench-merge", str(bad)])
     assert result.exit_code == 1
     assert "Leaderboard merge failed" in result.output
+
+
+# -- obrian leaderboard --------------------------------------------------------
+
+
+def _labels_csv(tmp_path, n=6):
+    lines = ["path,label,subject"]
+    for i in range(n):
+        lines.append(f"rec{i}.npy,{i % 2},sub{i % 2}")
+    csv_path = tmp_path / "trials.csv"
+    csv_path.write_text("\n".join(lines))
+    return csv_path
+
+
+def _fake_sweep_board():
+    class FakeBoard:
+        def to_dict(self):
+            return {
+                "schema": "obrian-leaderboard/1",
+                "generated_at": "now",
+                "obrian_version": "test",
+                "device": "cpu",
+                "tasks": {"trials": {}},
+                "task_errors": {},
+                "models": {
+                    "m1": {"tasks": {"trials": {"splits": {}, "error": None}}},
+                    "m2": {"tasks": {"trials": {"splits": {}, "error": "boom"}}},
+                },
+                "rankings": {
+                    "overall": [
+                        {"model": "m1", "avg_rank": 1.0, "top5_count": 1, "n_tasks_ranked": 1}
+                    ],
+                    "tasks": {},
+                },
+            }
+
+    return FakeBoard()
+
+
+def test_leaderboard_sweeps_models_and_writes(monkeypatch, tmp_path):
+    import obrian.benchmark.sweep as sweep_mod
+
+    captured = {}
+    csv_path = _labels_csv(tmp_path)
+
+    def fake_sweep(runtime, rows, models, **kwargs):
+        captured["models"] = models
+        captured["task_id"] = kwargs.get("task_id")
+        captured["n_rows"] = len(rows)
+        return _fake_sweep_board()
+
+    monkeypatch.setattr(sweep_mod, "sweep_models", fake_sweep)
+    monkeypatch.setattr(cli, "_runtime", lambda: object())
+    out_json = tmp_path / "board.json"
+    out_md = tmp_path / "board.md"
+    result = runner.invoke(
+        cli.app,
+        [
+            "leaderboard",
+            "--labels",
+            str(csv_path),
+            "--models",
+            "m1,m2",
+            "--output",
+            str(out_json),
+            "--markdown",
+            str(out_md),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert captured["models"] == ["m1", "m2"]
+    assert captured["task_id"] == "trials"
+    assert captured["n_rows"] == 6
+    assert json.loads(out_json.read_text())["schema"] == "obrian-leaderboard/1"
+    assert "probe leaderboard" in out_md.read_text()
+    # failure rows print as warnings, never silently dropped
+    assert "failed" in result.output
+    assert "m2" in result.output
+
+
+def test_leaderboard_verified_resolves_registry(monkeypatch, tmp_path):
+    import obrian.benchmark.sweep as sweep_mod
+
+    captured = {}
+    csv_path = _labels_csv(tmp_path)
+
+    def fake_sweep(runtime, rows, models, **kwargs):
+        captured["models"] = models
+        return _fake_sweep_board()
+
+    monkeypatch.setattr(sweep_mod, "sweep_models", fake_sweep)
+    monkeypatch.setattr(cli, "_runtime", lambda: object())
+    monkeypatch.setattr(cli, "_verified_models_for", lambda modality: ["va", "vb"])
+    result = runner.invoke(
+        cli.app, ["leaderboard", "--labels", str(csv_path), "--verified", "--modality", "eeg"]
+    )
+    assert result.exit_code == 0, result.output
+    assert captured["models"] == ["va", "vb"]
+
+
+def test_leaderboard_bad_csv_fails_loudly(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli, "_runtime", lambda: object())
+    bad = tmp_path / "bad.csv"
+    bad.write_text("not,a,probe\ncsv")
+    result = runner.invoke(cli.app, ["leaderboard", "--labels", str(bad), "--models", "m1"])
+    assert result.exit_code != 0
+
+
+def test_verified_models_for_filters_modality():
+    class V:
+        def __init__(self, ok):
+            self.inference_verified = ok
+
+    class M:
+        def __init__(self, mid, ver):
+            self.id = mid
+            self.verification = ver
+
+    class FakeRegistry:
+        def search(self, q):
+            return [
+                M("eeg-ok", {"eeg": V(True)}),
+                M("fmri-only", {"fmri": V(True)}),
+                M("unverified", {"eeg": V(False)}),
+            ]
+
+    import obrian.cli.main as climod
+
+    orig = climod.Registry
+    climod.Registry = lambda: FakeRegistry()
+    try:
+        assert climod._verified_models_for("eeg") == ["eeg-ok"]
+        assert sorted(climod._verified_models_for(None)) == ["eeg-ok", "fmri-only"]
+    finally:
+        climod.Registry = orig
+
+
+class _StreamFakeRuntime(_FakeRuntime):
+    def load(self, model, device="auto"):
+        handle = super().load(model, device=device)
+
+        def encode(recording, **kwargs):
+            return {
+                "model": "fake-model",
+                "task": "encode",
+                "output": {"embeddings": np.zeros((2, 4), dtype=np.float32)},
+                "metadata": {"device": "cpu"},
+            }
+
+        handle.encode = encode
+        return handle
+
+
+# -- obrian stream (cli glue, LSL mocked at the reader boundary) ---------------
+
+
+class _FakeInletInfo:
+    def name(self):
+        return "fakeeeg"
+
+    def channel_count(self):
+        return 4
+
+    def nominal_srate(self):
+        return 100.0
+
+
+class _FakeInlet:
+    def info(self):
+        return _FakeInletInfo()
+
+
+class _FakeReader:
+    """Yields two windows then raises KeyboardInterrupt-shaped exhaustion."""
+
+    def __init__(self, n_windows=2):
+        import numpy as np
+
+        self.inlet = _FakeInlet()
+        self.channel_count = 4
+        self.sampling_rate = 100.0
+        self._remaining = n_windows
+        self._np = np
+
+    def next_window(self, timeout_s=30.0):
+        if self._remaining <= 0:
+            raise KeyboardInterrupt
+        self._remaining -= 1
+        idx = getattr(self, "_emitted", 0)
+        self._emitted = idx + 1
+        return BrainRecording(
+            data=self._np.zeros((4, 400), dtype=self._np.float32),
+            modality="eeg",
+            sampling_rate=100.0,
+            channel_names=["a", "b", "c", "d"],
+            metadata={
+                "window_index": idx,
+                "lsl_t0": 1000.0 + idx * 2.0,
+                "lsl_t1": 1002.0 + idx * 2.0,
+                "span_s": 4.0,
+            },
+        )
+
+
+def test_stream_encodes_windows_and_saves(monkeypatch, tmp_path):
+    import obrian.data.stream as stream_mod
+
+    monkeypatch.setattr(stream_mod, "open_lsl_reader", lambda **kw: _FakeReader(2))
+    monkeypatch.setattr(cli, "_runtime", lambda: _StreamFakeRuntime())
+    out = tmp_path / "live.npz"
+    result = runner.invoke(
+        cli.app,
+        ["stream", "fake-model", "--name", "fakeeeg", "--max-windows", "2", "-o", str(out)],
+    )
+    assert result.exit_code == 0, result.output
+    assert "window 1" in result.output
+    assert "window 2" in result.output
+    assert out.is_file()
+    payload = np.load(out)
+    assert payload["embeddings"].shape[0] == 2
+    assert payload["window_spans"].shape == (2, 2)
+    assert "encode latency" in result.output
+
+
+def test_stream_outlet_publishes(monkeypatch, tmp_path):
+    import obrian.data.stream as stream_mod
+
+    monkeypatch.setattr(stream_mod, "open_lsl_reader", lambda **kw: _FakeReader(1))
+    monkeypatch.setattr(cli, "_runtime", lambda: _StreamFakeRuntime())
+    pushed = []
+
+    class FakeOutlet:
+        def push_sample(self, sample, timestamp=None):
+            pushed.append((list(sample), timestamp))
+
+    monkeypatch.setattr(
+        stream_mod, "open_embedding_outlet", lambda **kw: (FakeOutlet(), "test-outlet")
+    )
+    result = runner.invoke(
+        cli.app, ["stream", "fake-model", "--name", "x", "--max-windows", "1", "--outlet"]
+    )
+    assert result.exit_code == 0, result.output
+    assert "outlet" in result.output
+    assert pushed, "embedding was never pushed to the outlet"
+    # timestamp is the source window's end time — the alignment contract
+    assert pushed[0][1] == pytest.approx(1002.0)
+
+
+def test_stream_resolve_failure_exits(monkeypatch):
+    import obrian.data.stream as stream_mod
+
+    def boom(**kw):
+        from obrian.core.exceptions import ValidationError
+
+        raise ValidationError("no streams visible")
+
+    monkeypatch.setattr(stream_mod, "open_lsl_reader", boom)
+    result = runner.invoke(cli.app, ["stream", "fake-model", "--name", "ghost"])
+    assert result.exit_code != 0
+
+
+# -- obrian probe (cli glue, probe mocked at the userprobe boundary) -----------
+
+
+def _fake_probe_report():
+    return {
+        "n_samples": 6,
+        "n_classes": 2,
+        "n_subjects": 2,
+        "embedding_dim": 4,
+        "splits": {
+            "cross-subject": {"accuracy": 0.9, "balanced_accuracy": 0.88, "n_splits": 2},
+            "pooled-mixed": {"accuracy": 0.95, "balanced_accuracy": 0.94, "n_splits": 5},
+        },
+    }
+
+
+def test_probe_runs_and_prints_splits(monkeypatch, tmp_path):
+    import obrian.benchmark.userprobe as up
+
+    monkeypatch.setattr(up, "run_probe", lambda *a, **kw: _fake_probe_report())
+    monkeypatch.setattr(cli, "_runtime", lambda: _FakeRuntime())
+    csv_path = _labels_csv(tmp_path)
+    result = runner.invoke(cli.app, ["probe", "fake-model", "--labels", str(csv_path)])
+    assert result.exit_code == 0, result.output
+    assert "cross-subject" in result.output
+    assert "0.880" in result.output
+    # pooled-mixed honesty note always surfaces
+    assert "leak" in result.output
+
+
+def test_probe_json_and_output_file(monkeypatch, tmp_path):
+    import obrian.benchmark.userprobe as up
+
+    monkeypatch.setattr(up, "run_probe", lambda *a, **kw: _fake_probe_report())
+    monkeypatch.setattr(cli, "_runtime", lambda: _FakeRuntime())
+    csv_path = _labels_csv(tmp_path)
+    out = tmp_path / "probe.json"
+    result = runner.invoke(
+        cli.app, ["probe", "fake-model", "--labels", str(csv_path), "-o", str(out)]
+    )
+    assert result.exit_code == 0, result.output
+    payload = json.loads(out.read_text())
+    assert payload["model"] == "fake-model"
+    assert payload["n_classes"] == 2
+    result = runner.invoke(cli.app, ["probe", "fake-model", "--labels", str(csv_path), "--json"])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output)["embedding_dim"] == 4
+
+
+def test_probe_bad_csv_exits(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli, "_runtime", lambda: _FakeRuntime())
+    bad = tmp_path / "bad.csv"
+    bad.write_text("x,y\n1,2")
+    result = runner.invoke(cli.app, ["probe", "fake-model", "--labels", str(bad)])
+    assert result.exit_code != 0
