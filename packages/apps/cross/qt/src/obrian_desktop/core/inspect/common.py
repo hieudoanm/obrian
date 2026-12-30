@@ -17,9 +17,54 @@ SUPPORTED_SUFFIXES = {
     ".snirf",
     ".nir",
     ".hdr",
+    ".set",
+    ".ds",
+    ".sqd",
+    ".con",
+    ".xdf",
+    ".nwb",
+    ".ns1",
+    ".ns2",
+    ".ns3",
+    ".ns4",
+    ".ns5",
+    ".ns6",
+    ".nev",
+    ".plx",
+    ".ncs",
 }
 
-MNE_SUFFIXES = SUPPORTED_SUFFIXES - {".npy", ".npz"}
+MNE_SUFFIXES = SUPPORTED_SUFFIXES - {
+    ".npy",
+    ".npz",
+    ".xdf",
+    ".nwb",
+    ".ns1",
+    ".ns2",
+    ".ns3",
+    ".ns4",
+    ".ns5",
+    ".ns6",
+    ".nev",
+    ".plx",
+    ".ncs",
+}
+
+#: Formats the SDK loads in memory (not MNE-backed) — windowed reads go
+#: through the SDK loader and slice the resulting array.
+SDK_MEMORY_SUFFIXES = {
+    ".xdf",
+    ".nwb",
+    ".ns1",
+    ".ns2",
+    ".ns3",
+    ".ns4",
+    ".ns5",
+    ".ns6",
+    ".nev",
+    ".plx",
+    ".ncs",
+}
 
 #: Neuroimaging formats we recognise but cannot ingest — same list the SDK
 #: rejects in ``load_recording``; mirrored so the UI can explain *why*.
@@ -27,6 +72,7 @@ MNE_SUFFIXES = SUPPORTED_SUFFIXES - {".npy", ".npz"}
 # ARE supported by the obrian ingestion layer (nifti extra).
 _UNSUPPORTED_NEUROIMAGING = {
     ".dscalar.nii": "CIFTI dense scalar",
+    ".dlabel.nii": "CIFTI dense label",
     ".gii": "GIFTI surface",
     ".mgz": "FreeSurfer volume",
 }

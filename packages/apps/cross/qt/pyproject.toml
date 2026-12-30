@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = [
-    "obrian[hf,models,bids,braindecode,universal-brain,brainof,brainlm]",
+    "obrian[hf,models,bids,braindecode,universal-brain,brainof,brainlm,xdf,neo,nwb]",
     "PySide6>=6.6",
     "pyqtgraph>=0.13",
     "nibabel>=5.0",

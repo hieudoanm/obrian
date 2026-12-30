@@ -121,6 +121,22 @@ class TestNeoIngestion:
         finally:
             nio.NeuralynxIO = monkeypatch_target
 
+    def test_no_segments_refused(self, fake_neo):
+        path = fake_neo(_block([]))
+        with pytest.raises(ValidationError, match="no data segments"):
+            load_recording(path)
+
+    def test_no_signals_refused(self, fake_neo):
+        path = fake_neo(_block([[]]))
+        with pytest.raises(ValidationError, match="no continuous signals"):
+            load_recording(path)
+
+    def test_fallback_channel_names(self, fake_neo):
+        sig = _signal(np.zeros((10, 3)), 1000.0)  # no array_annotations
+        path = fake_neo(_block([[sig]]))
+        rec = load_recording(path)
+        assert rec.channel_names == ["ch0", "ch1", "ch2"]
+
     def test_missing_neo_hint(self, monkeypatch, tmp_path):
         monkeypatch.setitem(sys.modules, "neo.io", None)
         monkeypatch.setitem(sys.modules, "neo", None)

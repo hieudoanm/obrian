@@ -9,6 +9,7 @@ from typing import Any
 from obrian_desktop.core.inspect.common import (
     CHANNEL_UNIT,
     MNE_SUFFIXES,
+    SDK_MEMORY_SUFFIXES,
     SUPPORTED_SUFFIXES,
     empty,
     guess_modality,
@@ -24,15 +25,17 @@ def inspect_file(path: str | Path) -> dict[str, Any]:
     reason = unsupported_reason(p)
     if reason:
         return empty(p, error=reason)
-    if not p.is_file():
+    if not p.is_file() and not (p.is_dir() and p.name.lower().endswith(".ds")):
         return empty(p, error=f"File not found: {p}")
     suffix = p.suffix.lower()
     name = p.name.lower()
     if suffix in (".npy", ".npz"):
         return _inspect_numpy(p)
+    if suffix in SDK_MEMORY_SUFFIXES:
+        return _inspect_sdk(p)
     if suffix in MNE_SUFFIXES:
         return _inspect_mne(p)
-    if suffix == ".nii" or name.endswith((".nii.gz", ".dtseries.nii")):
+    if suffix == ".nii" or name.endswith((".nii.gz", ".dtseries.nii", ".ptseries.nii")):
         return _inspect_nifti(p)
     supported = ", ".join(sorted(s.lstrip(".") for s in SUPPORTED_SUFFIXES))
     return empty(
@@ -51,8 +54,15 @@ def _inspect_nifti(path: Path) -> dict[str, Any]:
         import nibabel as nib
     except ImportError:
         return empty(path, error="Reading NIfTI/CIFTI files requires nibabel.")
-    is_cifti = path.name.lower().endswith(".dtseries.nii")
-    kind = "CIFTI dense series" if is_cifti else "NIfTI volume"
+    is_dtseries = path.name.lower().endswith(".dtseries.nii")
+    is_ptseries = path.name.lower().endswith(".ptseries.nii")
+    is_cifti = is_dtseries or is_ptseries
+    if is_ptseries:
+        kind = "CIFTI parcellated series"
+    elif is_dtseries:
+        kind = "CIFTI dense series"
+    else:
+        kind = "NIfTI volume"
     try:
         img = nib.load(str(path))
     except Exception as e:
@@ -212,3 +222,41 @@ def _inspect_mne(path: Path) -> dict[str, Any]:
         )
     finally:
         raw.close()
+
+
+def _inspect_sdk(path: Path) -> dict[str, Any]:
+    """Inspection for in-memory SDK formats (xdf/neo/nwb).
+
+    Unlike the MNE/nibabel paths these loaders materialise the signal —
+    the memory cost of one load is accepted because the formats have no
+    metadata-only reader.
+    """
+    try:
+        from obrian.data.formats import load_recording
+    except ImportError:
+        return empty(path, error="Recording inspection requires the obrian SDK.")
+    try:
+        rec = load_recording(path)
+    except Exception as e:
+        return empty(path, error=str(e))
+    import numpy as np
+
+    arr = np.asarray(rec.data)
+    n_ch, n_times = arr.shape[0], arr.shape[-1]
+    duration = None
+    if rec.sampling_rate:
+        duration = n_times / rec.sampling_rate
+    return empty(
+        path,
+        ok=True,
+        modality=rec.modality,
+        sfreq=rec.sampling_rate,
+        n_channels=int(n_ch),
+        n_samples=int(n_times),
+        duration_s=duration,
+        units=rec.units,
+        channel_names=list(rec.channel_names or []),
+        channel_units=list(rec.channel_units or []),
+        n_events=len((rec.metadata or {}).get("annotations", [])),
+        shape=[int(s) for s in arr.shape],
+    )

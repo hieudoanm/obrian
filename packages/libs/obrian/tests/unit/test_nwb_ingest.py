@@ -93,6 +93,66 @@ class TestNwbIngestion:
         rec = load_recording(path, modality="eeg")
         assert rec.modality == "eeg"
 
+    def test_no_electrical_series_refused(self, tmp_path):
+        from datetime import datetime
+
+        from pynwb import NWBHDF5IO, NWBFile
+        from pynwb.base import TimeSeries
+
+        nwb = NWBFile(
+            session_description="s",
+            identifier="t",
+            session_start_time=datetime(2024, 1, 1, tzinfo=UTC),
+        )
+        nwb.add_acquisition(TimeSeries(name="misc", data=[1.0, 2.0], unit="n/a", rate=1.0))
+        path = tmp_path / "plain.nwb"
+        with NWBHDF5IO(str(path), "w") as io:
+            io.write(nwb)
+        with pytest.raises(ValidationError, match="no ElectricalSeries"):
+            load_recording(path)
+
+    def test_conversion_factor_applied(self, tmp_path):
+        from datetime import datetime
+
+        from pynwb import NWBHDF5IO, NWBFile
+        from pynwb.ecephys import ElectricalSeries
+
+        nwb = NWBFile(
+            session_description="s",
+            identifier="t",
+            session_start_time=datetime(2024, 1, 1, tzinfo=UTC),
+        )
+        device = nwb.create_device(name="probe")
+        group = nwb.create_electrode_group(
+            name="g", description="d", location="cortex", device=device
+        )
+        nwb.add_electrode(
+            id=0,
+            x=0.0,
+            y=0.0,
+            z=0.0,
+            imp=1.0,
+            location="cortex",
+            filtering="none",
+            group=group,
+        )
+        region = nwb.create_electrode_table_region(region=[0], description="one")
+        data = np.ones((50, 1))
+        es = ElectricalSeries(
+            name="ecephys",
+            data=data,
+            electrodes=region,
+            rate=500.0,
+            starting_time=0.0,
+            conversion=2.5,
+        )
+        nwb.add_acquisition(es)
+        path = tmp_path / "conv.nwb"
+        with NWBHDF5IO(str(path), "w") as io:
+            io.write(nwb)
+        rec = load_recording(path)
+        assert np.allclose(np.asarray(rec.data), 2.5)
+
     def test_garbage_file_fails_loudly(self, tmp_path):
         path = tmp_path / "broken.nwb"
         path.write_bytes(b"not hdf5")

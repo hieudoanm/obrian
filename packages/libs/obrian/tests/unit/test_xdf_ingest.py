@@ -132,6 +132,30 @@ class TestXdfIngestion:
         with pytest.raises(ValidationError, match="no samples"):
             load_recording(path)
 
+    def test_fallback_channel_names_without_desc(self, fake_xdf):
+        install, path = fake_xdf
+        install([_stream("EEG", "amp", 250.0, np.zeros((10, 3)), np.arange(10) / 250.0)])
+        rec = load_recording(path)
+        assert rec.channel_names == ["ch0", "ch1", "ch2"]
+
+    def test_no_timestamps_falls_back_to_nominal_rate(self, fake_xdf):
+        install, path = fake_xdf
+        install([_stream("EEG", "amp", 128.0, np.zeros((10, 2)), np.array([]))])
+        rec = load_recording(path)
+        assert rec.sampling_rate == pytest.approx(128.0)
+
+    def test_unreadable_file_fails_loudly(self, monkeypatch, tmp_path):
+        import pyxdf
+
+        def boom(*a, **k):
+            raise ValueError("corrupt chunk")
+
+        monkeypatch.setattr(pyxdf, "load_xdf", boom)
+        path = tmp_path / "rec.xdf"
+        path.write_bytes(b"XDF:fake")
+        with pytest.raises(ValidationError, match="Cannot read"):
+            load_recording(path)
+
     def test_missing_pyxdf_hint(self, monkeypatch, tmp_path):
         import sys
 

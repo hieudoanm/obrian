@@ -5,9 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from obrian_desktop.core.inspect.common import MNE_SUFFIXES
+from obrian_desktop.core.inspect.common import MNE_SUFFIXES, SDK_MEMORY_SUFFIXES
 from obrian_desktop.core.inspect.window_mne import extract_mne, mne_window
 from obrian_desktop.core.inspect.window_numpy import extract_numpy, numpy_window
+from obrian_desktop.core.inspect.window_sdk import extract_sdk, sdk_window
 
 
 def read_window(
@@ -34,6 +35,8 @@ def read_window(
         return numpy_window(p, start_s, stop_s, channel_names, max_points)
     if suffix in MNE_SUFFIXES:
         return mne_window(p, start_s, stop_s, channel_names, max_points)
+    if suffix in SDK_MEMORY_SUFFIXES:
+        return sdk_window(p, start_s, stop_s, channel_names, max_points)
     raise ValueError(f"Cannot read signal data from '{p.suffix}' files.")
 
 
@@ -57,4 +60,6 @@ def extract_window(
         return extract_numpy(p, start_s, stop_s, channel_names)
     if suffix in MNE_SUFFIXES:
         return extract_mne(p, start_s, stop_s, channel_names)
+    if suffix in SDK_MEMORY_SUFFIXES:
+        return extract_sdk(p, start_s, stop_s, channel_names)
     raise ValueError(f"Cannot export '{p.suffix}' recordings as derived data.")

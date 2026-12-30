@@ -316,14 +316,26 @@ Verification is **per modality**, not per model:
 
 ## Input formats
 
-- `.fif .edf .bdf .vhdr .snirf .nir .hdr` via MNE.
+- `.fif .edf .bdf .vhdr .snirf .nir .hdr` via MNE, plus EEGLAB `.set`, CTF `.ds`
+  directories and KIT `.sqd`/`.con` through the same MNE layer.
 - `.npy/.npz` arrays with an optional `<file>.json` sidecar (`sampling_rate`,
   `modality`, `units`, `channel_names`, `channel_units`).
+- `.xdf`/`.xdf.gz` Lab Streaming Layer files via the `xdf` extra — exactly one
+  physiological stream per file, marker streams become annotations, jittered LSL
+  timestamps are reported never resampled.
+- Blackrock `.ns1`–`.ns6`/`.nev`, Plexon `.plx` and Neuralynx `.ncs` datasets
+  via the `neo` extra — one segment and one analog stream, honestly rescaled to
+  volts.
+- `.nwb` Neurodata Without Borders via the `nwb` extra — exactly one
+  ElectricalSeries in acquisition, electrode-table labels as channel names.
 - Neuroimaging via the `nifti` extra:
   - `.nii`/`.nii.gz` load as 4-D voxel recordings carrying the scanner affine
     and TR;
   - `.dtseries.nii` CIFTI dense series load transposed to `(n_grayordinates, T)`
-    with the brain-structure breakdown.
+    with the brain-structure breakdown;
+  - `.ptseries.nii` CIFTI parcellated series load transposed to `(parcels, T)`
+    with parcel names as channels — the format HCP distributes, feeding directly
+    into the ROI-series fMRI models.
 - The `parcellate` extra plus `obrian run --parcellate schaefer400` turn voxel
   volumes into ROI time series matching what fMRI models expect. Models whose
   parcellations volumetric relabelling cannot honestly produce (BrainLM: A424)

@@ -64,12 +64,18 @@ SUFFIXES: dict[str, dict[str, Any]] = {
     ".hdr": {"kind": "signal", "inspectable": True},
     ".npy": {"kind": "signal", "inspectable": True},
     ".npz": {"kind": "signal", "inspectable": True},
+    ".xdf": {"kind": "signal", "inspectable": True},  # Lab Streaming Layer
+    ".nwb": {"kind": "signal", "inspectable": True},  # Neurodata Without Borders
+    ".ns6": {"kind": "signal", "inspectable": True},  # Blackrock
+    ".nev": {"kind": "signal", "inspectable": True},
+    ".plx": {"kind": "signal", "inspectable": True},  # Plexon
+    ".ncs": {"kind": "signal", "inspectable": True},  # Neuralynx
     # recognised but not ingestible by the SDK
-    ".ds": {"kind": "signal", "inspectable": False},  # CTF/BTi directory marker
-    ".con": {"kind": "signal", "inspectable": False},
+    ".ds": {"kind": "signal", "inspectable": True},  # CTF MEG directory
+    ".con": {"kind": "signal", "inspectable": True},  # KIT
     ".raw": {"kind": "signal", "inspectable": False},
     ".elp": {"kind": "signal", "inspectable": False},
-    ".sqd": {"kind": "signal", "inspectable": False},  # KIT
+    ".sqd": {"kind": "signal", "inspectable": True},  # KIT
     ".pdf": {"kind": "signal", "inspectable": False},  # BTi/4D
     ".res": {"kind": "signal", "inspectable": False},
     ".mgr": {"kind": "signal", "inspectable": False},
@@ -80,6 +86,8 @@ SUFFIXES: dict[str, dict[str, Any]] = {
     # imaging
     ".nii": {"kind": "volume", "inspectable": True},
     ".nii.gz": {"kind": "volume", "inspectable": True},
+    ".dtseries.nii": {"kind": "volume", "inspectable": True},
+    ".ptseries.nii": {"kind": "volume", "inspectable": True},
     ".mgz": {"kind": "volume", "inspectable": True},
     # misc sidecars we surface but never "open"
     ".tsv": {"kind": "meta", "inspectable": False},
@@ -102,6 +110,9 @@ def file_suffix(name: str) -> str:
     lower = name.lower()
     if lower.endswith(".nii.gz"):
         return ".nii.gz"
+    for compound in (".dtseries.nii", ".ptseries.nii", ".dscalar.nii", ".dlabel.nii"):
+        if lower.endswith(compound):
+            return compound
     return Path(name).suffix.lower()
 
 
