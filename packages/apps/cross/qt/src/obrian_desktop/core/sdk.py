@@ -166,6 +166,99 @@ class DesktopSDK:
 
     # -- inference ------------------------------------------------------------------
 
+    # -- probing + leaderboard sweeps ------------------------------------------
+
+    @staticmethod
+    def read_probe_csv(path: str | Path) -> list[dict[str, Any]]:
+        from obrian.benchmark.userprobe import read_probe_csv
+
+        return read_probe_csv(path)
+
+    @staticmethod
+    def run_probe(
+        handle: Any,
+        rows: list[dict[str, Any]],
+        modality: str | None = None,
+        base_dir: str | Path | None = None,
+    ) -> dict[str, Any]:
+        """Frozen-embedding probe on user-labelled rows. Worker thread only."""
+        from pathlib import Path as _P
+
+        from obrian.benchmark.userprobe import run_probe
+
+        base = _P(base_dir) if base_dir else None
+        return run_probe(handle, rows, modality=modality, base_dir=base)
+
+    @staticmethod
+    def sweep_models(
+        runtime: Any,
+        rows: list[dict[str, Any]],
+        models: list[str],
+        task_id: str,
+        modality: str | None = None,
+        base_dir: str | Path | None = None,
+        on_progress: Any = None,
+    ) -> Any:
+        """Cross-model probe sweep → Leaderboard aggregate. Worker thread only."""
+        from pathlib import Path as _P
+
+        from obrian.benchmark.sweep import sweep_models
+
+        return sweep_models(
+            runtime,
+            rows,
+            models,
+            task_id=task_id,
+            modality=modality,
+            base_dir=_P(base_dir) if base_dir else None,
+            on_progress=on_progress,
+        )
+
+    @staticmethod
+    def leaderboard_save(board: Any, path: str | Path) -> Path:
+        from pathlib import Path as _P
+
+        board.save(_P(path))
+        return _P(path)
+
+    @staticmethod
+    def leaderboard_rankings(board_dict: dict[str, Any]) -> dict[str, Any]:
+        """Rankings + errored entries from a persisted ``obrian-leaderboard/1`` dict."""
+        from obrian.benchmark.leaderboard import merge_boards
+
+        merged = merge_boards([board_dict])  # recompute ranks over the stored tasks
+        return merged["rankings"]
+
+    # -- live streaming ----------------------------------------------------------
+
+    @staticmethod
+    def lsl_available() -> bool:
+        try:
+            import pylsl  # noqa: F401
+
+            return True
+        except ImportError:
+            return False
+
+    @staticmethod
+    def scan_lsl_streams(timeout: float = 2.0) -> list[dict[str, Any]]:
+        from obrian_desktop.core.live import scan_lsl_streams
+
+        return scan_lsl_streams(timeout=timeout)
+
+    @staticmethod
+    def open_lsl_reader(name: str, window_s: float, step_s: float) -> Any:
+        """Resolve one stream by name and cut fixed windows from its inlet.
+
+        Raises ValidationError with the install hint when pylsl is missing,
+        or a loud resolution failure — the lib layer owns those contracts.
+        """
+        from obrian.data.stream import open_lsl_reader
+
+        return open_lsl_reader(
+            name=name, type_=None, window_s=window_s, step_s=step_s, modality=None
+        )
+
     @staticmethod
     def encode(handle: Any, recording: Any, **kwargs: Any) -> Any:
         """Run inference on an already-loaded ModelHandle. Worker thread only."""

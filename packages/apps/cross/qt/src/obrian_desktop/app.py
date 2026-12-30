@@ -15,6 +15,7 @@ from obrian_desktop.controllers.app_controller import AppController
 from obrian_desktop.controllers.bench import BenchController
 from obrian_desktop.controllers.datasets import DatasetsController
 from obrian_desktop.controllers.experiments import ExperimentsController
+from obrian_desktop.controllers.live import LiveController
 from obrian_desktop.controllers.models import ModelsController
 from obrian_desktop.controllers.overview import OverviewController
 from obrian_desktop.controllers.projects import ProjectsController
@@ -54,6 +55,7 @@ def build_engine(ctx: DesktopContext) -> tuple[QQmlApplicationEngine, dict[str, 
         "datasetsCtl": DatasetsController(ctx),
         "workbenchCtl": WorkbenchController(ctx),
         "benchCtl": BenchController(ctx),
+        "liveCtl": LiveController(ctx),
         "studioCtl": StudioController(ctx),
         "projectsCtl": ProjectsController(ctx),
         "experimentsCtl": ExperimentsController(ctx),
@@ -70,6 +72,7 @@ def build_engine(ctx: DesktopContext) -> tuple[QQmlApplicationEngine, dict[str, 
     ctx.ctl_datasets = controllers["datasetsCtl"]  # type: ignore[attr-defined]
     ctx.ctl_workbench = controllers["workbenchCtl"]  # type: ignore[attr-defined]
     ctx.ctl_bench = controllers["benchCtl"]  # type: ignore[attr-defined]
+    ctx.ctl_live = controllers["liveCtl"]  # type: ignore[attr-defined]
     ctx.ctl_studio = controllers["studioCtl"]  # type: ignore[attr-defined]
     ctx.ctl_projects = controllers["projectsCtl"]  # type: ignore[attr-defined]
     ctx.ctl_experiments = controllers["experimentsCtl"]  # type: ignore[attr-defined]

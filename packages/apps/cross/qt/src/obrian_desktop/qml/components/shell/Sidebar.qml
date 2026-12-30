@@ -78,6 +78,7 @@ Rectangle {
                 { key: "recordings", icon: "recordings", label: "Recordings" },
                 { key: "datasets", icon: "datasets", label: "Datasets" },
                 { key: "workbench", icon: "workbench", label: "Workbench" },
+                { key: "live", icon: "recordings", label: "Live" },
                 { key: "bench", icon: "experiments", label: "Benchmark" },
                 { key: "studio", icon: "studio", label: "Studio" },
                 { key: "projects", icon: "projects", label: "Projects" },
