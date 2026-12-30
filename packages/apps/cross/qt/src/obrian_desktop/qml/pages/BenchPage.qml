@@ -53,6 +53,8 @@ Item {
 
                 CompareGrid {}
                 ResultsGrid { Layout.fillWidth: true; Layout.fillHeight: true }
+                ProbePanel {}
+                LeaderboardPanel {}
             }
         }
     }

@@ -7,12 +7,13 @@ from typing import Any
 from PySide6.QtCore import QObject
 
 from obrian_desktop.controllers.bench.history import HistoryMixin
+from obrian_desktop.controllers.bench.probe import ProbeMixin
 from obrian_desktop.controllers.bench.runner import RunnerMixin
 from obrian_desktop.controllers.bench.session import SessionMixin
 from obrian_desktop.core.context import DesktopContext
 
 
-class BenchController(SessionMixin, HistoryMixin, RunnerMixin, QObject):
+class BenchController(SessionMixin, HistoryMixin, RunnerMixin, ProbeMixin, QObject):
     """Context property ``benchCtl`` — one facade for the page."""
 
     def __init__(self, ctx: DesktopContext, parent: QObject | None = None) -> None:
@@ -33,3 +34,12 @@ class BenchController(SessionMixin, HistoryMixin, RunnerMixin, QObject):
         self._compare_ids: list[str] = []
         self._batch_id = ""
         self._wired = False
+        # probe/leaderboard state
+        self._probe_csv = ""
+        self._probe_rows: list[dict[str, Any]] = []
+        self._probe_busy = False
+        self._probe_error = ""
+        self._probe_task: int | None = None
+        self._lb_rows: list[dict[str, Any]] = []
+        self._lb_history: list[dict[str, Any]] = []
+        self._lb_meta = ""
