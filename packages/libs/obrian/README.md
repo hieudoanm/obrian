@@ -30,44 +30,44 @@ cd packages/libs/obrian && uv sync --extra dev --extra serve --extra sdk --extra
 
 ### Optional extras
 
-| extra             | installs                                | needed for                                                                         |
-| ----------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
-| `hf`              | `huggingface_hub`                       | `obrian pull` of Hugging Face checkpoints (most models)                            |
-| `models`          | `torch`, `mne`                          | `.fif/.edf/.set/...` inputs via MNE and real adapter inference                     |
-| `braindecode`     | `braindecode`                           | all braindecode-port adapters (BIOT, CBraMod, BENDR, …)                            |
-| `manas1`          | `transformers`, `torch`                 | `pratibha-1-small`, `pratibha-1-medium` (MANAS-1)                                  |
-| `legend`          | `torch`, `einops`                       | `legend`                                                                           |
-| `eegmamba`        | `torch`, `einops`                       | `eegmamba`                                                                         |
-| `singlem`         | `torch`                                 | `singlem`                                                                          |
-| `mantis`          | `torch`, `einops`                       | `mantis-8m`                                                                        |
-| `labram-at-scale` | `torch`, `timm`, `einops`               | `labram-at-scale-*`                                                                |
-| `hear`            | `torch`, `timm`, `einops`               | `hear-*`                                                                           |
-| `brainmass`       | `torch`                                 | `brainmass`                                                                        |
-| `braincodes`      | `torch`, `mne`, `einops`                | `braincodes`                                                                       |
-| `brainsymphony`   | `torch`                                 | `brainsymphony`                                                                    |
-| `swift`           | `torch`, `einops`, `monai`              | `swift`                                                                            |
-| `neuromamba`      | `torch`, `einops`                       | `neuromamba-*`                                                                     |
-| `physiowave-t`    | `torch`, `PyWavelets`                   | `physiowave-t`                                                                     |
-| `tfm-tokenizer`   | `braindecode`                           | `tfm-tokenizer`                                                                    |
-| `leaf`            | `torch`, `transformers`, `einops`       | `leaf`                                                                             |
-| `lingsante-pulse` | `torch`, `safetensors`                  | `lingsante-pulse`                                                                  |
-| `omni-eeg`        | `torch`, `safetensors`                  | `omni-eeg`                                                                         |
-| `universal-brain` | upstream `universal-brain` git package  | `universal-brain-*` models                                                         |
-| `brainlm`         | `transformers`, `torch`                 | `brainlm` (fMRI parcellated)                                                       |
-| `cortexmae`       | `cortex_mae`, `torch`                   | `cortexmae` (fMRI parcellated)                                                     |
-| `braingfm`        | `torch`                                 | `braingfm` (fMRI connectivity)                                                     |
-| `brainsemantoks`  | `einops`, `pyyaml`, `torch`             | `brainsemantoks`, `fmri-lm` (fMRI parcellated), `spera-eeg`, `neuralace-eeg` (EEG) |
-| `brainof`         | `torch`, `timm`, `einops`               | `brainof`                                                                          |
-| `nifti`           | `nibabel`                               | NIfTI/CIFTI fMRI ingestion (`.nii`, `.nii.gz`, `.dtseries.nii`, `.ptseries.nii`)   |
-| `xdf`             | `pyxdf`                                 | `.xdf` Lab Streaming Layer ingestion                                               |
-| `neo`             | `neo`                                   | Blackrock `.ns1`–`.ns6`/`.nev`, Plexon `.plx`, Neuralynx `.ncs` ingestion          |
-| `nwb`             | `pynwb`                                 | `.nwb` Neurodata Without Borders ingestion                                         |
-| `parcellate`      | `nibabel`, `nilearn`                    | atlas parcellation of voxel fMRI (`--parcellate`, Schaefer-100/400/1000)           |
-| `bids`            | `mne-bids`, `mne`                       | `BrainDataset.from_bids`                                                           |
-| `benchmark`       | `matplotlib`, `pandas`, `scikit-learn`  | `obrian.benchmark` plots, summary frames, PCA/UMAP embedding views                 |
-| `serve`           | `fastapi`, `uvicorn`                    | `obrian serve` REST API                                                            |
-| `sdk`             | `httpx`                                 | `BrainClient` / `AsyncBrainClient`                                                 |
-| `dev`             | `pytest`, `pytest-mock`, `ruff`, `mypy` | running the test suite                                                             |
+| extra             | installs                                | needed for                                                                                     |
+| ----------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `hf`              | `huggingface_hub`                       | `obrian pull` of Hugging Face checkpoints (most models)                                        |
+| `models`          | `torch`, `mne`                          | `.fif/.edf/.set/...` inputs via MNE and real adapter inference                                 |
+| `braindecode`     | `braindecode`                           | all braindecode-port adapters (BIOT, CBraMod, BENDR, …)                                        |
+| `manas1`          | `transformers`, `torch`                 | `pratibha-1-small`, `pratibha-1-medium` (MANAS-1)                                              |
+| `legend`          | `torch`, `einops`                       | `legend`                                                                                       |
+| `eegmamba`        | `torch`, `einops`                       | `eegmamba`                                                                                     |
+| `singlem`         | `torch`                                 | `singlem`                                                                                      |
+| `mantis`          | `torch`, `einops`                       | `mantis-8m`                                                                                    |
+| `labram-at-scale` | `torch`, `timm`, `einops`               | `labram-at-scale-*`                                                                            |
+| `hear`            | `torch`, `timm`, `einops`               | `hear-*`                                                                                       |
+| `brainmass`       | `torch`                                 | `brainmass`                                                                                    |
+| `braincodes`      | `torch`, `mne`, `einops`                | `braincodes`                                                                                   |
+| `brainsymphony`   | `torch`                                 | `brainsymphony`                                                                                |
+| `swift`           | `torch`, `einops`, `monai`              | `swift`                                                                                        |
+| `neuromamba`      | `torch`, `einops`                       | `neuromamba-*`                                                                                 |
+| `physiowave-t`    | `torch`, `PyWavelets`                   | `physiowave-t`                                                                                 |
+| `tfm-tokenizer`   | `braindecode`                           | `tfm-tokenizer`                                                                                |
+| `leaf`            | `torch`, `transformers`, `einops`       | `leaf`                                                                                         |
+| `lingsante-pulse` | `torch`, `safetensors`                  | `lingsante-pulse`                                                                              |
+| `omni-eeg`        | `torch`, `safetensors`                  | `omni-eeg`                                                                                     |
+| `universal-brain` | upstream `universal-brain` git package  | `universal-brain-*` models                                                                     |
+| `brainlm`         | `transformers`, `torch`                 | `brainlm` (fMRI parcellated)                                                                   |
+| `cortexmae`       | `cortex_mae`, `torch`                   | `cortexmae` (fMRI parcellated)                                                                 |
+| `braingfm`        | `torch`                                 | `braingfm` (fMRI connectivity)                                                                 |
+| `brainsemantoks`  | `einops`, `pyyaml`, `torch`             | `brainsemantoks`, `fmri-lm` (fMRI parcellated), `spera-eeg`, `neuralace-eeg` (EEG)             |
+| `brainof`         | `torch`, `timm`, `einops`               | `brainof`                                                                                      |
+| `nifti`           | `nibabel`                               | NIfTI/CIFTI/GIFTI ingestion (`.nii`, `.nii.gz`, `.dtseries.nii`, `.ptseries.nii`, `.func.gii`) |
+| `xdf`             | `pyxdf`                                 | `.xdf` Lab Streaming Layer ingestion                                                           |
+| `neo`             | `neo`                                   | Blackrock `.ns1`–`.ns6`/`.nev`, Plexon `.plx`, Neuralynx `.ncs` ingestion                      |
+| `nwb`             | `pynwb`                                 | `.nwb` Neurodata Without Borders ingestion                                                     |
+| `parcellate`      | `nibabel`, `nilearn`                    | atlas parcellation of voxel fMRI (`--parcellate`, Schaefer-100/400/1000)                       |
+| `bids`            | `mne-bids`, `mne`                       | `BrainDataset.from_bids`                                                                       |
+| `benchmark`       | `matplotlib`, `pandas`, `scikit-learn`  | `obrian.benchmark` plots, summary frames, PCA/UMAP embedding views                             |
+| `serve`           | `fastapi`, `uvicorn`                    | `obrian serve` REST API                                                                        |
+| `sdk`             | `httpx`                                 | `BrainClient` / `AsyncBrainClient`                                                             |
+| `dev`             | `pytest`, `pytest-mock`, `ruff`, `mypy` | running the test suite                                                                         |
 
 Model-specific extras (`universal-brain`, `brainlm`, `cortexmae`, `braingfm`,
 `brainsemantoks`, `fmri-lm`, `spera-eeg`, `neuralace-eeg`, `brainof`,
@@ -108,8 +108,9 @@ obrian run biot-six-datasets -i sub-01.edf -m eeg -d auto \
 ```
 
 - `-i/--input` recording file
-  (`.fif .edf .bdf .vhdr .snirf .nir .hdr .set .sqd .con .npy .npz` plus `.xdf`,
-  `.nwb`, Blackrock/Plexon/Neuralynx and NIfTI/CIFTI with the matching extras)
+  (`.fif .edf .bdf .vhdr .snirf .nir .hdr .set .sqd .con .cnt .mff .lay .gdf .npy .npz`
+  plus `.xdf`, `.nwb`, Blackrock/Plexon/Neuralynx and NIfTI/CIFTI/GIFTI with the
+  matching extras)
 - `-m/--modality` override (`eeg|meg|ieeg|fnirs|fmri`)
 - `-d/--device` `cpu | mps | cuda[:N] | auto`
 - `-c/--channels` comma-separated subset (recordings whose channel count differs

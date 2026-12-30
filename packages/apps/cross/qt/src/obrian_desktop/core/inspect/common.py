@@ -21,6 +21,10 @@ SUPPORTED_SUFFIXES = {
     ".ds",
     ".sqd",
     ".con",
+    ".cnt",
+    ".mff",
+    ".lay",
+    ".gdf",
     ".xdf",
     ".nwb",
     ".ns1",
@@ -73,7 +77,8 @@ SDK_MEMORY_SUFFIXES = {
 _UNSUPPORTED_NEUROIMAGING = {
     ".dscalar.nii": "CIFTI dense scalar",
     ".dlabel.nii": "CIFTI dense label",
-    ".gii": "GIFTI surface",
+    ".surf.gii": "GIFTI surface geometry",
+    ".label.gii": "GIFTI label atlas",
     ".mgz": "FreeSurfer volume",
 }
 
@@ -145,9 +150,10 @@ def unsupported_reason(path: Path) -> str | None:
         if name.endswith(ext):
             return (
                 f"{kind} input is not supported. Supported neuroimaging "
-                "inputs: NIfTI volumes (.nii/.nii.gz) and CIFTI dense time "
-                "series (.dtseries.nii); voxel volumes can be atlas-"
-                "parcellated into ROI series."
+                "inputs: NIfTI volumes (.nii/.nii.gz), CIFTI dense and "
+                "parcellated series (.dtseries.nii/.ptseries.nii) and "
+                "GIFTI surface series (.func.gii); voxel volumes can be "
+                "atlas-parcellated into ROI series."
             )
     return None
 

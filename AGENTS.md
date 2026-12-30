@@ -78,11 +78,13 @@ pnpm --filter @obrian/landing run build   # → packages/landing/out/
   NIfTI/CIFTI ingestion IS implemented (`nifti` extra): `.nii`/`.nii.gz` load as
   4-D voxel recordings carrying affine+TR, `.dtseries.nii` load transposed to
   `(n_grayordinates, T)` with structure breakdown, `.ptseries.nii` load as
-  parcel series with parcel names as channels; MNE-dispatched formats include
-  EEGLAB `.set`, CTF `.ds` and KIT `.sqd`/`.con`; `xdf`/`neo`/`nwb` extras add
-  Lab Streaming Layer, Blackrock/Neuralynx/Plexon and NWB ingestion — all
-  in-memory loaders with honest stream/segment selection (never merged) and
-  jitter reporting instead of resampling; `parcellate` extra +
+  parcel series with parcel names as channels, `.func.gii` GIFTI surface series
+  load as (vertices, T) with geometry/label files rejected; MNE-dispatched
+  formats include EEGLAB `.set`, CTF `.ds`, KIT `.sqd`/`.con`, Neuroscan `.cnt`,
+  EGI `.mff`, Persyst `.lay` and GDF `.gdf`; `xdf`/`neo`/`nwb` extras add Lab
+  Streaming Layer, Blackrock/Neuralynx/Plexon and NWB ingestion — all in-memory
+  loaders with honest stream/segment selection (never merged) and jitter
+  reporting instead of resampling; `parcellate` extra +
   `obrian run --parcellate` turn voxel volumes into Schaefer-100/400/1000 ROI
   series via nilearn. fNIRS input goes through MNE/SNIRF.
   `reve*`/`luna`/`barista-coords` require MNE files (electrode positions from

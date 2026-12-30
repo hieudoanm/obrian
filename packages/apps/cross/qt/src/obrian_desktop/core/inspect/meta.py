@@ -25,7 +25,7 @@ def inspect_file(path: str | Path) -> dict[str, Any]:
     reason = unsupported_reason(p)
     if reason:
         return empty(p, error=reason)
-    if not p.is_file() and not (p.is_dir() and p.name.lower().endswith(".ds")):
+    if not p.is_file() and not (p.is_dir() and p.name.lower().endswith((".ds", ".mff"))):
         return empty(p, error=f"File not found: {p}")
     suffix = p.suffix.lower()
     name = p.name.lower()
@@ -37,6 +37,8 @@ def inspect_file(path: str | Path) -> dict[str, Any]:
         return _inspect_mne(p)
     if suffix == ".nii" or name.endswith((".nii.gz", ".dtseries.nii", ".ptseries.nii")):
         return _inspect_nifti(p)
+    if suffix == ".gii":
+        return _inspect_gifti(p)
     supported = ", ".join(sorted(s.lstrip(".") for s in SUPPORTED_SUFFIXES))
     return empty(
         p,
@@ -259,4 +261,40 @@ def _inspect_sdk(path: Path) -> dict[str, Any]:
         channel_units=list(rec.channel_units or []),
         n_events=len((rec.metadata or {}).get("annotations", [])),
         shape=[int(s) for s in arr.shape],
+    )
+
+
+def _inspect_gifti(path: Path) -> dict[str, Any]:
+    """Metadata-only GIFTI inspection — surface geometry/labels fail loudly."""
+    try:
+        import nibabel as nib
+    except ImportError:
+        return empty(path, error="Reading GIFTI files requires nibabel.")
+    try:
+        img = nib.load(str(path))
+    except Exception as e:
+        return empty(path, error=f"Cannot read GIFTI: {e}")
+    intents = {int(a.intent) for a in img.darrays}
+    if intents & {1008, 1009}:
+        return empty(
+            path,
+            error=(
+                "Surface geometry file (mesh coordinates/triangles) — "
+                "not a recording. Surface data series (.func.gii) are supported."
+            ),
+        )
+    if intents == {1002}:
+        return empty(path, error="GIFTI label file (a parcellation atlas), not a recording.")
+    data_arrays = [a for a in img.darrays if int(a.intent) not in {1002, 1008, 1009}]
+    n_frames = len(data_arrays)
+    n_vertices = int(data_arrays[0].data.reshape(-1).shape[0]) if data_arrays else None
+    if n_frames < 2:
+        return empty(path, error="Single spatial map, not a time series.")
+    return empty(
+        path,
+        ok=True,
+        modality="fmri",
+        n_channels=n_vertices,
+        n_samples=n_frames,
+        sfreq=None,
     )

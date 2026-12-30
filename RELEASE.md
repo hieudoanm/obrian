@@ -256,10 +256,11 @@ obrian ps
 Input formats:
 
 - MNE-readable files — `.fif`, `.edf`, `.bdf`, `.vhdr`, `.snirf`, `.nir`,
-  `.hdr`, plus EEGLAB `.set`, CTF `.ds` and KIT `.sqd`/`.con`.
-- Neuroimaging — `.nii`, `.nii.gz`, `.dtseries.nii`, `.ptseries.nii` with the
-  `nifti` extra; atlas parcellation via `--parcellate` with the `parcellate`
-  extra.
+  `.hdr`, plus EEGLAB `.set`, CTF `.ds`, KIT `.sqd`/`.con`, Neuroscan `.cnt`,
+  EGI `.mff`, Persyst `.lay` and GDF `.gdf`.
+- Neuroimaging — `.nii`, `.nii.gz`, `.dtseries.nii`, `.ptseries.nii`,
+  `.func.gii` with the `nifti` extra; atlas parcellation via `--parcellate` with
+  the `parcellate` extra.
 - `.xdf` Lab Streaming Layer with the `xdf` extra.
 - Blackrock/Neuralynx/Plexon acquisition files with the `neo` extra; `.nwb` with
   the `nwb` extra.

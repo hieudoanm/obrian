@@ -64,6 +64,10 @@ SUFFIXES: dict[str, dict[str, Any]] = {
     ".hdr": {"kind": "signal", "inspectable": True},
     ".npy": {"kind": "signal", "inspectable": True},
     ".npz": {"kind": "signal", "inspectable": True},
+    ".cnt": {"kind": "signal", "inspectable": True},  # Neuroscan/ANT
+    ".mff": {"kind": "signal", "inspectable": True},  # EGI/Philips directory
+    ".lay": {"kind": "signal", "inspectable": True},  # Persyst (+ .dat alongside)
+    ".gdf": {"kind": "signal", "inspectable": True},  # GDF (BCI archives)
     ".xdf": {"kind": "signal", "inspectable": True},  # Lab Streaming Layer
     ".nwb": {"kind": "signal", "inspectable": True},  # Neurodata Without Borders
     ".ns6": {"kind": "signal", "inspectable": True},  # Blackrock
@@ -88,6 +92,7 @@ SUFFIXES: dict[str, dict[str, Any]] = {
     ".nii.gz": {"kind": "volume", "inspectable": True},
     ".dtseries.nii": {"kind": "volume", "inspectable": True},
     ".ptseries.nii": {"kind": "volume", "inspectable": True},
+    ".gii": {"kind": "surface", "inspectable": True},  # GIFTI surface series
     ".mgz": {"kind": "volume", "inspectable": True},
     # misc sidecars we surface but never "open"
     ".tsv": {"kind": "meta", "inspectable": False},
@@ -110,7 +115,16 @@ def file_suffix(name: str) -> str:
     lower = name.lower()
     if lower.endswith(".nii.gz"):
         return ".nii.gz"
-    for compound in (".dtseries.nii", ".ptseries.nii", ".dscalar.nii", ".dlabel.nii"):
+    for compound in (
+        ".dtseries.nii",
+        ".ptseries.nii",
+        ".dscalar.nii",
+        ".dlabel.nii",
+        ".surf.gii",
+        ".func.gii",
+        ".label.gii",
+        ".shape.gii",
+    ):
         if lower.endswith(compound):
             return compound
     return Path(name).suffix.lower()

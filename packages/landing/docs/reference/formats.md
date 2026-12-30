@@ -8,14 +8,16 @@
 | `.fif`, `.edf`, `.bdf`, `.vhdr`, `.snirf`, `.nir`, `.hdr` | `mne.io.read_raw` (auto-detect) | `[models]` extra (mne) |
 | `.set` | EEGLAB — same MNE dispatch | `[models]` extra (mne) |
 | `.ds` (CTF directory), `.sqd`, `.con` (KIT) | MEG — same MNE dispatch | `[models]` extra (mne) |
+| `.cnt` (Neuroscan/ANT), `.mff` (EGI), `.lay` (Persyst), `.gdf` | same MNE dispatch | `[models]` extra (mne) |
 | `.nii`, `.nii.gz` | nibabel — 3-D/4-D volumes | `[nifti]` extra |
 | `.dtseries.nii` | nibabel — CIFTI-2 dense time series | `[nifti]` extra |
 | `.ptseries.nii` | nibabel — CIFTI-2 parcellated series | `[nifti]` extra |
+| `.func.gii` | nibabel — GIFTI surface data series | `[nifti]` extra |
 | `.xdf`, `.xdf.gz` | pyxdf — Lab Streaming Layer | `[xdf]` extra |
 | `.ns1`–`.ns6`, `.nev` (Blackrock), `.plx` (Plexon), `.ncs` (Neuralynx) | python-neo | `[neo]` extra |
 | `.nwb` | pynwb — Neurodata Without Borders | `[nwb]` extra |
 
-Anything else raises `ValidationError` listing the supported set. GIFTI surfaces (`.gii`), FreeSurfer volumes (`.mgz`) and CIFTI dense scalars/labels (`.dscalar.nii`/`.dlabel.nii`) are recognised but rejected with an explanation. Missing deps raise `ValidationError` naming the extra to install.
+Anything else raises `ValidationError` listing the supported set. GIFTI geometry/label files (`.surf.gii`/`.label.gii`), FreeSurfer volumes (`.mgz`) and CIFTI dense scalars/labels (`.dscalar.nii`/`.dlabel.nii`) are recognised but rejected with an explanation. Missing deps raise `ValidationError` naming the extra to install.
 
 ## NumPy (.npy / .npz)
 
@@ -49,6 +51,13 @@ Anything else raises `ValidationError` listing the supported set. GIFTI surfaces
 
 - The format HCP distributes parcellated time series in — exactly what the ROI-series fMRI models (BrainLM, CortexMAE family) consume.
 - The matrix `(T, parcels)` transposes to `(parcels, T)`; parcel names become channel names and TR comes from the series axis.
+- Modality is `fmri`; anything else is rejected.
+
+## GIFTI surface series (.func.gii)
+
+- One data array per timepoint over surface vertices — stacks to `(vertices, T)` with vertex indices as channel names.
+- GIFTI carries no standardised TR, so `sampling_rate` stays None rather than being guessed.
+- Geometry meshes (pointset/triangle intents) and label atlases are rejected with explanations — neither is a recording; single-frame statistical maps are outside ingestion.
 - Modality is `fmri`; anything else is rejected.
 
 ## XDF / Lab Streaming Layer (.xdf, .xdf.gz)

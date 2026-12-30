@@ -317,7 +317,9 @@ Verification is **per modality**, not per model:
 ## Input formats
 
 - `.fif .edf .bdf .vhdr .snirf .nir .hdr` via MNE, plus EEGLAB `.set`, CTF `.ds`
-  directories and KIT `.sqd`/`.con` through the same MNE layer.
+  directories, KIT `.sqd`/`.con`, Neuroscan/ANT `.cnt`, EGI `.mff`, Persyst
+  `.lay` (the `.dat` companion rides alongside) and GDF `.gdf` through the same
+  MNE layer.
 - `.npy/.npz` arrays with an optional `<file>.json` sidecar (`sampling_rate`,
   `modality`, `units`, `channel_names`, `channel_units`).
 - `.xdf`/`.xdf.gz` Lab Streaming Layer files via the `xdf` extra — exactly one
@@ -335,7 +337,10 @@ Verification is **per modality**, not per model:
     with the brain-structure breakdown;
   - `.ptseries.nii` CIFTI parcellated series load transposed to `(parcels, T)`
     with parcel names as channels — the format HCP distributes, feeding directly
-    into the ROI-series fMRI models.
+    into the ROI-series fMRI models;
+  - `.func.gii` GIFTI surface series load as `(vertices, T)` recordings.
+    Geometry meshes (`.surf.gii`) and label atlases (`.label.gii`) are rejected
+    with explanations — neither is a recording.
 - The `parcellate` extra plus `obrian run --parcellate schaefer400` turn voxel
   volumes into ROI time series matching what fMRI models expect. Models whose
   parcellations volumetric relabelling cannot honestly produce (BrainLM: A424)
