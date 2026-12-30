@@ -179,3 +179,64 @@ class TestNwbIngestion:
         path.write_bytes(b"not hdf5")
         with pytest.raises(ValidationError, match="Cannot read"):
             load_recording(path)
+
+
+class TestNwbFileMetadata:
+    def test_file_level_fields_ride_into_metadata(self, tmp_path):
+        path = tmp_path / "rich.nwb"
+        _write_nwb(path, [("es", np.zeros((100, 2), dtype=np.float32))])
+        rec = load_recording(path)
+        meta = rec.metadata
+        assert meta["nwb_session_description"] == "synthetic"
+        assert meta["nwb_session_start_time"]
+        assert meta["nwb_n_electrodes"] == 2
+        assert meta["nwb_series_name"] == "es"
+
+    def test_absent_fields_stay_absent(self, tmp_path):
+        path = tmp_path / "plain.nwb"
+        _write_nwb(path, [("es", np.zeros((100, 2), dtype=np.float32))])
+        rec = load_recording(path)
+        # the synthetic writer sets no subject/institution — they must not
+        # appear at all, never as empty strings or guesses
+        assert "nwb_subject_id" not in rec.metadata
+        assert "nwb_institution" not in rec.metadata
+
+    def test_subject_fields_ride_into_metadata(self, tmp_path):
+        from datetime import datetime
+
+        from pynwb import NWBHDF5IO, NWBFile
+        from pynwb.ecephys import ElectricalSeries
+        from pynwb.file import Subject
+
+        nwb = NWBFile(
+            session_description="with subject",
+            identifier="t",
+            session_start_time=datetime(2024, 1, 1, tzinfo=UTC),
+        )
+        nwb.subject = Subject(subject_id="sub-01", species="Homo sapiens", sex="M")
+        device = nwb.create_device(name="probe")
+        group = nwb.create_electrode_group(
+            name="grid", description="d", location="cortex", device=device
+        )
+        nwb.add_electrode(
+            id=0,
+            x=0.0,
+            y=0.0,
+            z=0.0,
+            imp=1.0,
+            location="cortex",
+            filtering="none",
+            group=group,
+        )
+        region = nwb.create_electrode_table_region(region=[0], description="one")
+        series = ElectricalSeries(
+            name="es", data=np.zeros((50, 1), dtype=np.float32), electrodes=region, rate=100.0
+        )
+        nwb.add_acquisition(series)
+        path = tmp_path / "subj.nwb"
+        with NWBHDF5IO(str(path), "w") as io:
+            io.write(nwb)
+        rec = load_recording(path)
+        assert rec.metadata["nwb_subject_id"] == "sub-01"
+        assert rec.metadata["nwb_species"] == "Homo sapiens"
+        assert rec.metadata["nwb_sex"] == "M"

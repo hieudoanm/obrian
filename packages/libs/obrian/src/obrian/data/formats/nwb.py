@@ -30,7 +30,7 @@ def load_nwb(path: Path, modality: str | None) -> BrainRecording:
         with NWBHDF5IO(str(path), "r", load_namespaces=True) as io:
             nwb = io.read()
             series = _find_electrical_series(nwb, path.name)
-            return _build_recording(series, path, modality, np)
+            return _build_recording(series, path, modality, np, nwb=nwb)
     except ValidationError:
         raise
     except Exception as e:
@@ -60,7 +60,7 @@ def _find_electrical_series(nwb, filename: str):
     return found[0][1]
 
 
-def _build_recording(series, path: Path, modality: str | None, np) -> BrainRecording:
+def _build_recording(series, path: Path, modality: str | None, np, nwb=None) -> BrainRecording:
     data = np.asarray(series.data[:], dtype=float)
     if data.ndim == 1:
         data = data[:, None]
@@ -80,6 +80,33 @@ def _build_recording(series, path: Path, modality: str | None, np) -> BrainRecor
         "n_times": int(arr.shape[1]),
         "nwb_native_unit": str(getattr(series, "unit", "") or ""),
     }
+    if nwb is not None:
+        # file-level context — free to read, no extra IO. Only honest
+        # non-empty values land in metadata; absent fields stay absent.
+        file_fields = {
+            "nwb_session_description": getattr(nwb, "session_description", None),
+            "nwb_session_start_time": str(getattr(nwb, "session_start_time", "") or ""),
+            "nwb_institution": getattr(nwb, "institution", None),
+            "nwb_lab": getattr(nwb, "lab", None),
+            "nwb_experimenter": (
+                ", ".join(nwb.experimenter) if getattr(nwb, "experimenter", None) else None
+            ),
+            "nwb_session_id": getattr(nwb, "session_id", None),
+        }
+        subject = getattr(nwb, "subject", None)
+        if subject is not None:
+            file_fields["nwb_subject_id"] = getattr(subject, "subject_id", None)
+            file_fields["nwb_species"] = getattr(subject, "species", None)
+            file_fields["nwb_sex"] = getattr(subject, "sex", None)
+            file_fields["nwb_age"] = str(getattr(subject, "age", "") or "")
+        for key, value in file_fields.items():
+            if value:
+                metadata[key] = value
+        try:
+            if nwb.electrodes is not None:
+                metadata["nwb_n_electrodes"] = int(len(nwb.electrodes))
+        except Exception:
+            pass  # electrode tables are optional in NWB — absent stays absent
     rate = getattr(series, "rate", None)
     if rate is not None and float(rate) > 0:
         sampling_rate = float(rate)
