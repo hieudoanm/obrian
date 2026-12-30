@@ -3242,6 +3242,7 @@ requires-dist = [
     { name = "omegaconf", marker = "extra == 'fmri-lm'", specifier = ">=2.3" },
     { name = "pandas", marker = "extra == 'benchmark'", specifier = ">=2.0" },
     { name = "pydantic", specifier = ">=2" },
+    { name = "pylsl", marker = "extra == 'lsl'", specifier = ">=1.16" },
     { name = "pynwb", marker = "extra == 'nwb'", specifier = ">=2.8" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
     { name = "pytest-mock", marker = "extra == 'dev'", specifier = ">=3" },
@@ -3358,7 +3359,7 @@ requires-dist = [
     { name = "universal-brain", marker = "extra == 'universal-brain'", specifier = ">=0.1.1" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.29" },
 ]
-provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "lumamba", "scerebro", "tablet", "nifti", "xdf", "neo", "nwb", "parcellate", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "brainharmony", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "denolem", "mind-eeg", "lead", "eegdm", "mnemodyn", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
+provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "lumamba", "scerebro", "tablet", "nifti", "xdf", "neo", "nwb", "lsl", "parcellate", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "brainharmony", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "denolem", "mind-eeg", "lead", "eegdm", "mnemodyn", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest-cov", specifier = ">=7.1.0" }]

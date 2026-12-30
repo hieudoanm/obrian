@@ -82,7 +82,8 @@ const Downloads: FC = () => (
         fMRI ingestion · <code>[parcellate]</code> atlas parcellation ·{' '}
         <code>[xdf]</code> Lab Streaming Layer · <code>[neo]</code>{' '}
         Blackrock/Neuralynx/Plexon · <code>[nwb]</code> Neurodata Without
-        Borders · <code>[benchmark]</code> the Benchmark Lab ·{' '}
+        Borders · <code>[lsl]</code> live stream inference ·{' '}
+        <code>[benchmark]</code> the Benchmark Lab and downstream probes ·{' '}
         <code>[braindecode]</code> the braindecode-family adapters ·{' '}
         <code>[universal-brain]</code>, <code>[brainof]</code> and{' '}
         <code>[brainlm]</code> model-family extras — every model family ships

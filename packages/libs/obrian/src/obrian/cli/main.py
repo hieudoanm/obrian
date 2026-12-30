@@ -539,6 +539,12 @@ def probe(
     subjects are given, per-subject within-subject where feasible, and
     pooled-mixed for reference only (subjects leak across train/test).
     """
+    try:
+        import sklearn  # noqa: F401
+    except ImportError:
+        from obrian.core.release import install_hint
+
+        _fail(OpenBrainError(f"Probing requires scikit-learn. {install_hint('benchmark')}"))
     from obrian.benchmark.userprobe import read_probe_csv, run_probe
 
     try:
