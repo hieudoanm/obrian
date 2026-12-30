@@ -27,6 +27,10 @@ _FORMATS = {
     ".ds": "mne",  # CTF MEG (a directory, not a file)
     ".sqd": "mne",  # KIT/Yokogawa MEG
     ".con": "mne",  # KIT/Yokogawa MEG
+    ".mff": "mne",  # EGI/Philips (a directory, like CTF .ds)
+    ".lay": "mne",  # Persyst — the .dat companion must sit alongside
+    ".gdf": "mne",  # GDF — common in BCI competition archives
+    ".cnt": "mne",  # Neuroscan/ANT
     ".xdf": "xdf",  # Lab Streaming Layer
     ".ns1": "neo",  # Blackrock
     ".ns2": "neo",
@@ -48,12 +52,12 @@ _FNMIRS_TYPES = {"fnirs_cw_amplitude", "fnirs_od", "hbo", "hbr"}
 _UNSUPPORTED_NEUROIMAGING = {
     ".dscalar.nii": "CIFTI dense scalar (no time dimension)",
     ".dlabel.nii": "CIFTI dense label (a parcellation atlas, not a recording)",
-    ".gii": "GIFTI surface",
     ".mgz": "FreeSurfer volume",
 }
 
 #: Compound extensions checked before plain suffixes.
 _COMPOUND_FORMATS = {
+    ".gii": "gifti",
     ".nii.gz": "nifti",
     ".dtseries.nii": "cifti",
     ".ptseries.nii": "ptseries",
@@ -69,9 +73,10 @@ def load_recording(path: str | Path, modality: str | None = None) -> BrainRecord
         if suffix.endswith(ext):
             raise ValidationError(
                 f"{kind} input ({path.name}) is not supported. "
-                "Supported neuroimaging inputs: NIfTI volumes (.nii/.nii.gz) "
-                "and CIFTI time series (.dtseries.nii/.ptseries.nii); voxel "
-                "volumes can be atlas-parcellated via the 'parcellate' extra."
+                "Supported neuroimaging inputs: NIfTI volumes (.nii/.nii.gz), "
+                "CIFTI time series (.dtseries.nii/.ptseries.nii) and GIFTI "
+                "surface series (.func.gii); voxel volumes can be "
+                "atlas-parcellated via the 'parcellate' extra."
             )
     fmt = None
     for ext, kind in _COMPOUND_FORMATS.items():
@@ -110,6 +115,10 @@ def load_recording(path: str | Path, modality: str | None = None) -> BrainRecord
         from obrian.data.formats.nwb import load_nwb
 
         return load_nwb(path, modality)
+    if fmt == "gifti":
+        from obrian.data.formats.gifti import load_gifti
+
+        return load_gifti(path, modality)
     loader = {"numpy": _load_numpy, "mne": _load_mne}[fmt]
     return loader(path, modality)
 
