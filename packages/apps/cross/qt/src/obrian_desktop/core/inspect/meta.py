@@ -248,6 +248,13 @@ def _inspect_sdk(path: Path) -> dict[str, Any]:
     duration = None
     if rec.sampling_rate:
         duration = n_times / rec.sampling_rate
+    # format-specific metadata (nwb_*, xdf effective rate/jitter, neo units)
+    # rides into the detail view — the Inspection section renders it verbatim
+    details = {
+        k: v
+        for k, v in (rec.metadata or {}).items()
+        if isinstance(v, (str, int, float, bool)) and k != "annotations"
+    }
     return empty(
         path,
         ok=True,
@@ -260,7 +267,10 @@ def _inspect_sdk(path: Path) -> dict[str, Any]:
         channel_names=list(rec.channel_names or []),
         channel_units=list(rec.channel_units or []),
         n_events=len((rec.metadata or {}).get("annotations", [])),
+        subject=details.get("nwb_subject_id"),
+        session=details.get("nwb_session_id"),
         shape=[int(s) for s in arr.shape],
+        **details,
     )
 
 
@@ -290,6 +300,7 @@ def _inspect_gifti(path: Path) -> dict[str, Any]:
     n_vertices = int(data_arrays[0].data.reshape(-1).shape[0]) if data_arrays else None
     if n_frames < 2:
         return empty(path, error="Single spatial map, not a time series.")
+    dtypes = sorted({str(a.datatype) for a in data_arrays})
     return empty(
         path,
         ok=True,
@@ -297,4 +308,9 @@ def _inspect_gifti(path: Path) -> dict[str, Any]:
         n_channels=n_vertices,
         n_samples=n_frames,
         sfreq=None,
+        shape=[n_vertices, n_frames],
+        dtype=dtypes[0] if len(dtypes) == 1 else ",".join(dtypes),
+        gifti_intents=sorted(intents),
+        gifti_frames=n_frames,
+        gifti_vertices=n_vertices,
     )

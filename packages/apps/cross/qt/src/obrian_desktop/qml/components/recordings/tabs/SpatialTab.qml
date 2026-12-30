@@ -19,10 +19,76 @@ Card {
             font.pixelSize: 13
             wrapMode: Text.WordWrap
         }
+        // surface vertex heatmap — GIFTI series have no sensor positions,
+        // but per-vertex intensity is honest spatial structure
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            visible: recordingsSpatial.spatialAvailable
+            visible: !recordingsSpatial.positionsAvailable && recordingsSpatial.surfaceAvailable
+            Rectangle {
+                anchors.fill: parent
+                radius: 8
+                color: theme.bg
+                border.color: theme.line
+                Canvas {
+                    id: surfCanvas
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.reset()
+                        var heat = recordingsSpatial.surfaceHeatmap
+                        if (recordingsSpatial.surfaceLoading) {
+                            ctx.fillStyle = theme.text_muted
+                            ctx.font = "12px sans-serif"
+                            ctx.fillText("Computing vertex heatmap…", 16, 26)
+                            return
+                        }
+                        if (!heat || heat.length === 0) {
+                            ctx.fillStyle = theme.text_muted
+                            ctx.font = "12px sans-serif"
+                            ctx.fillText("No surface intensities available.", 16, 26)
+                            return
+                        }
+                        // vertex-index grid — ordering along the surface, not anatomy:
+                        // vertices have no coordinates in a .func.gii, so this strip
+                        // is the honest spatial rendering (no fake brain shape)
+                        var n = heat.length
+                        var mx = 1e-12
+                        for (var i = 0; i < n; i++) { if (heat[i] > mx) mx = heat[i] }
+                        var cols = Math.max(1, Math.floor(Math.sqrt(n * width / height)))
+                        var rows = Math.ceil(n / cols)
+                        var cw = width / cols
+                        var ch = height / rows
+                        for (var v = 0; v < n; v++) {
+                            var inten = heat[v] / mx
+                            ctx.fillStyle = "rgba(" + Math.round(40 + 200 * inten) + ","
+                                + Math.round(60 + 120 * inten) + "," + Math.round(200 - 120 * inten) + ",1)"
+                            var gx = v % cols, gy = Math.floor(v / cols)
+                            ctx.fillRect(gx * cw, gy * ch, Math.max(1, cw - 0.5), Math.max(1, ch - 0.5))
+                        }
+                    }
+                }
+                Connections {
+                    target: recordingsSpatial
+                    function onSpatialChanged() { surfCanvas.requestPaint() }
+                }
+                Text {
+                    anchors.left: parent.left
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 8
+                    text: "vertex × mean-abs intensity — " + recordingsSpatial.surfaceVertices
+                          + " vertices, index order (no anatomical coordinates in surface series)"
+                    color: theme.text_muted
+                    font.pixelSize: 10
+                }
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: recordingsSpatial.positionsAvailable
             Rectangle {
                 anchors.fill: parent
                 radius: 8
