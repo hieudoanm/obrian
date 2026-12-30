@@ -17,6 +17,10 @@ resolution-markers = [
 ]
 
 [manifest]
+overrides = [
+    { name = "docutils", specifier = ">=0.23.1" },
+    { name = "lightning", specifier = ">=2.6.6" },
+]
 excludes = ["orjson"]
 
 [[package]]
@@ -1140,11 +1144,11 @@ wheels = [
 
 [[package]]
 name = "docutils"
-version = "0.19"
+version = "0.23.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6b/5c/330ea8d383eb2ce973df34d1239b3b21e91cd8c865d21ff82902d952f91f/docutils-0.19.tar.gz", hash = "sha256:33995a6753c30b7f577febfc2c50411fec6aac7f7ffeb7c4cfe5991072dcf9e6", size = 2056383, upload-time = "2022-07-05T20:17:31.045Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/23/ea3a45c92502f5ce03735e02bbd9ce2f140817a0768f728cfa7307f7acc5/docutils-0.23.2.tar.gz", hash = "sha256:fec9e0c783ddf63dd47727924e28382f5ba2ceae089eb68f150781cd8c4a8bee", size = 2305517, upload-time = "2026-12-17T21:28:22.487Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/93/69/e391bd51bc08ed9141ecd899a0ddb61ab6465309f1eb470905c0c8868081/docutils-0.19-py3-none-any.whl", hash = "sha256:5e1de4d849fee02c63b040a4a3fd567f4ab104defd8a5511fbbc24a8a017efbc", size = 570472, upload-time = "2022-07-05T20:17:26.388Z" },
+    { url = "https://files.pythonhosted.org/packages/47/c2/147f3302953496a8cd6e4ae53f51b8d1633e684f3bf2f298507a7e9cf5eb/docutils-0.23.2-py3-none-any.whl", hash = "sha256:6a1fd7a2f948c0f79c004e7667a1e33a7bd201c3eacdcdede797bf5d5ac23d57", size = 635073, upload-time = "2026-12-17T21:28:13.77Z" },
 ]
 
 [[package]]
@@ -2297,7 +2301,7 @@ wheels = [
 
 [[package]]
 name = "lightning"
-version = "2.6.1"
+version = "2.6.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fsspec", extra = ["http"] },
@@ -2310,9 +2314,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/15/ad/a1c91a795521be252209d45fb080f28a4f1e7244d3b37121fcc6e3e43034/lightning-2.6.1.tar.gz", hash = "sha256:859104b98c61add6fe60d0c623abf749baf25f2950a66ebdfb4bd18aa7decba9", size = 663175, upload-time = "2026-01-30T14:59:13.92Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/39/b8/fbf1469d917c3ed3b22e00ab3a852fb9a5f85b9dc7f7060eedc3449098e7/lightning-2.6.6.tar.gz", hash = "sha256:1c6329e241f8a85f29fedead89c1ee138b36caa08de60c260c6a7eaee81c8295", size = 659902, upload-time = "2026-09-10T09:41:03.009Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4a/6d/42640e15a8c34b57dc7ea922152440c0c6692214a08d5282b6e3eb46ddf4/lightning-2.6.1-py3-none-any.whl", hash = "sha256:30e1adac23004c713663928541bd72ecb1371b7abc9aff9f46b7fd2644988d30", size = 853631, upload-time = "2026-01-30T14:59:11.687Z" },
+    { url = "https://files.pythonhosted.org/packages/12/43/7da7fe42f254ce57777d1a86eece3f86d1b3329fc568d48e2bc16c8b7ebc/lightning-2.6.6-py3-none-any.whl", hash = "sha256:2bcbd6ee840071cd076c7dc9953d7ac1040df92f1c5fa76583aae644f037ab85", size = 849265, upload-time = "2026-09-10T09:41:00.882Z" },
 ]
 
 [[package]]
@@ -3441,7 +3445,7 @@ wheels = [
 
 [[package]]
 name = "obrian"
-version = "0.0.1"
+version = "0.0.2"
 source = { editable = "../../packages/libs/obrian" }
 dependencies = [
     { name = "numpy" },
@@ -3496,20 +3500,31 @@ requires-dist = [
     { name = "braindecode", marker = "extra == 'tfm-tokenizer'", specifier = ">=2.0" },
     { name = "cortex-mae", marker = "extra == 'cortexmae'", specifier = ">=0.1" },
     { name = "defusedxml", marker = "extra == 'leaf'", specifier = ">=0.7" },
+    { name = "diffusers", marker = "extra == 'tablet'", specifier = ">=0.32" },
+    { name = "einops", marker = "extra == 'braincodes'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'brainof'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'brainsemantoks'", specifier = ">=0.8" },
+    { name = "einops", marker = "extra == 'eegdm'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'eegmamba'", specifier = ">=0.7" },
     { name = "einops", marker = "extra == 'fmri-lm'", specifier = ">=0.8" },
+    { name = "einops", marker = "extra == 'hear'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'labram-at-scale'", specifier = ">=0.8" },
+    { name = "einops", marker = "extra == 'lead'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'leaf'", specifier = ">=0.7" },
     { name = "einops", marker = "extra == 'legend'", specifier = ">=0.7" },
+    { name = "einops", marker = "extra == 'lumamba'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'mantis'", specifier = ">=0.8" },
+    { name = "einops", marker = "extra == 'mind-eeg'", specifier = ">=0.8" },
+    { name = "einops", marker = "extra == 'mnemodyn'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'neuro-gpt'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'neurolm'", specifier = ">=0.8" },
+    { name = "einops", marker = "extra == 'neuromamba'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'neurostorm'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'omnifmri'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'panluna'", specifier = ">=0.8" },
+    { name = "einops", marker = "extra == 'scerebro'", specifier = ">=0.8" },
     { name = "einops", marker = "extra == 'spotr'", specifier = ">=0.8" },
+    { name = "einops", marker = "extra == 'swift'", specifier = ">=0.8" },
     { name = "fastapi", marker = "extra == 'serve'", specifier = ">=0.164" },
     { name = "httpx", marker = "extra == 'sdk'", specifier = ">=0.27" },
     { name = "huggingface-hub", marker = "extra == 'hf'", specifier = ">=0.26" },
@@ -3519,12 +3534,17 @@ requires-dist = [
     { name = "matplotlib", marker = "extra == 'benchmark'", specifier = ">=3.8" },
     { name = "meteorjson", extras = ["orjson"], marker = "extra == 'universal-brain'", specifier = ">=3.13" },
     { name = "mne", marker = "extra == 'bids'", specifier = ">=1.8" },
+    { name = "mne", marker = "extra == 'braincodes'", specifier = ">=1.8" },
+    { name = "mne", marker = "extra == 'denolem'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'eeg-vjepa'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'eegmamba'", specifier = ">=1.8" },
+    { name = "mne", marker = "extra == 'hear'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'labram-at-scale'", specifier = ">=1.8" },
+    { name = "mne", marker = "extra == 'lead'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'leaf'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'legend'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'lingsante-pulse'", specifier = ">=1.8" },
+    { name = "mne", marker = "extra == 'lumamba'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'manas1'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'mantis'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'models'", specifier = ">=1.8" },
@@ -3534,47 +3554,69 @@ requires-dist = [
     { name = "mne", marker = "extra == 'omni-eeg'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'panluna'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'physiowave-t'", specifier = ">=1.8" },
+    { name = "mne", marker = "extra == 'scerebro'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'singlem'", specifier = ">=1.8" },
     { name = "mne", marker = "extra == 'spera-eeg'", specifier = ">=1.8" },
     { name = "mne-bids", marker = "extra == 'bids'", specifier = ">=0.13" },
     { name = "monai", marker = "extra == 'neurostorm'", specifier = ">=1.4" },
+    { name = "monai", marker = "extra == 'swift'", specifier = ">=1.4" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.11" },
+    { name = "nibabel", marker = "extra == 'nifti'", specifier = ">=5.0" },
+    { name = "nibabel", marker = "extra == 'parcellate'", specifier = ">=5.0" },
+    { name = "nilearn", marker = "extra == 'parcellate'", specifier = ">=0.10" },
     { name = "numpy", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'braincodes'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'braindit'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'braingfm'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'brainharmony'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'brainjepa'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'brainlm'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'brainmass'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'brainof'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'brainsemantoks'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'brainsymphony'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'cortexmae'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'denolem'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'eeg-vjepa'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'eegdm'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'eegmamba'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'fbert'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'fmri-lm'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'hear'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'labram-at-scale'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'lead'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'leaf'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'legend'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'lingsante-pulse'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'lumamba'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'manas1'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'mantis'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'mendr'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'mind-eeg'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'mnemodyn'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'models'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'neuralace-eeg'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'neuro-gpt'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'neurolm'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'neuromamba'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'neurostorm'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'omni-eeg'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'omnifmri'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'panluna'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'physiowave-t'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'scerebro'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'singlem'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'spera-eeg'", specifier = ">=1.26" },
     { name = "numpy", marker = "extra == 'spotr'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'swift'", specifier = ">=1.26" },
+    { name = "numpy", marker = "extra == 'tablet'", specifier = ">=1.26" },
     { name = "omegaconf", marker = "extra == 'fmri-lm'", specifier = ">=2.3" },
     { name = "pandas", marker = "extra == 'benchmark'", specifier = ">=2.0" },
     { name = "pydantic", specifier = ">=2" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
     { name = "pytest-mock", marker = "extra == 'dev'", specifier = ">=3" },
+    { name = "pytorch-wavelets", marker = "extra == 'mnemodyn'", specifier = ">=1.3" },
+    { name = "pywavelets", marker = "extra == 'mnemodyn'", specifier = ">=1.4" },
     { name = "pywavelets", marker = "extra == 'physiowave-t'", specifier = ">=1.8" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "pyyaml", marker = "extra == 'brainsemantoks'", specifier = ">=6" },
@@ -3582,70 +3624,100 @@ requires-dist = [
     { name = "rotary-embedding-torch", marker = "extra == 'panluna'", specifier = ">=0.8" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
     { name = "safetensors", marker = "extra == 'braindecode'", specifier = ">=0.4" },
+    { name = "safetensors", marker = "extra == 'brainharmony'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'brainjepa'", specifier = ">=0.4" },
+    { name = "safetensors", marker = "extra == 'denolem'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'labram-at-scale'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'lingsante-pulse'", specifier = ">=0.4" },
+    { name = "safetensors", marker = "extra == 'lumamba'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'manas1'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'mantis'", specifier = ">=0.4" },
+    { name = "safetensors", marker = "extra == 'mind-eeg'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'neuralace-eeg'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'omni-eeg'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'panluna'", specifier = ">=0.4" },
+    { name = "safetensors", marker = "extra == 'scerebro'", specifier = ">=0.4" },
     { name = "safetensors", marker = "extra == 'spera-eeg'", specifier = ">=0.4" },
     { name = "scikit-learn", marker = "extra == 'benchmark'", specifier = ">=1.4" },
     { name = "scipy", specifier = ">=1.11" },
+    { name = "scipy", marker = "extra == 'braincodes'", specifier = ">=1.11" },
+    { name = "scipy", marker = "extra == 'denolem'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'eeg-vjepa'", specifier = ">=1.11" },
+    { name = "scipy", marker = "extra == 'eegdm'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'eegmamba'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'fbert'", specifier = ">=1.11" },
+    { name = "scipy", marker = "extra == 'hear'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'labram-at-scale'", specifier = ">=1.11" },
+    { name = "scipy", marker = "extra == 'lead'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'leaf'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'legend'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'lingsante-pulse'", specifier = ">=1.11" },
+    { name = "scipy", marker = "extra == 'lumamba'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'manas1'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'mantis'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'mendr'", specifier = ">=1.11" },
+    { name = "scipy", marker = "extra == 'mind-eeg'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'neuralace-eeg'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'neuro-gpt'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'neurolm'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'omni-eeg'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'panluna'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'physiowave-t'", specifier = ">=1.11" },
+    { name = "scipy", marker = "extra == 'scerebro'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'singlem'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'spera-eeg'", specifier = ">=1.11" },
     { name = "scipy", marker = "extra == 'spotr'", specifier = ">=1.11" },
     { name = "timm", marker = "extra == 'brainof'", specifier = ">=1.0" },
+    { name = "timm", marker = "extra == 'hear'", specifier = ">=1.0" },
     { name = "timm", marker = "extra == 'labram-at-scale'", specifier = ">=1.0" },
     { name = "timm", marker = "extra == 'omnifmri'", specifier = ">=1.0" },
     { name = "timm", marker = "extra == 'panluna'", specifier = ">=1.0" },
+    { name = "torch", marker = "extra == 'braincodes'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'braindit'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'braingfm'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'brainharmony'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'brainjepa'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'brainlm'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'brainmass'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'brainof'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'brainsemantoks'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'brainsymphony'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'cortexmae'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'denolem'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'eeg-vjepa'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'eegdm'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'eegmamba'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'fbert'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'fmri-lm'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'hear'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'labram-at-scale'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'lead'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'leaf'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'legend'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'lingsante-pulse'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'lumamba'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'manas1'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'mantis'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'mendr'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'mind-eeg'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'mnemodyn'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'models'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'neuralace-eeg'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'neuro-gpt'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'neurolm'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'neuromamba'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'neurostorm'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'omni-eeg'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'omnifmri'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'panluna'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'physiowave-t'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'scerebro'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'singlem'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'spera-eeg'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'spotr'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'swift'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'tablet'", specifier = ">=2.4" },
+    { name = "torchcde", marker = "extra == 'mnemodyn'", specifier = ">=0.2" },
     { name = "transformers", marker = "extra == 'brainlm'", specifier = ">=4.40" },
     { name = "transformers", marker = "extra == 'leaf'", specifier = ">=4.40" },
     { name = "transformers", marker = "extra == 'manas1'", specifier = ">=4.57" },
@@ -3655,7 +3727,7 @@ requires-dist = [
     { name = "universal-brain", marker = "extra == 'universal-brain'", specifier = ">=0.1.1" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.29" },
 ]
-provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "hf", "bids", "benchmark", "dev", "leaf"]
+provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "lumamba", "scerebro", "tablet", "nifti", "parcellate", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "brainharmony", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "denolem", "mind-eeg", "lead", "eegdm", "mnemodyn", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest-cov", specifier = ">=7.1.0" }]

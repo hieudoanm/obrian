@@ -23,3 +23,7 @@ extend-exclude = ["single", "*.ipynb"]  # single/ = per-model scripts; notebooks
 # minor version — keep the matched 2.11 pair or libtorchaudio.so won't load.
 constraint-dependencies = ["torch<2.12", "torchaudio==2.11.0"]
 exclude-dependencies = ["orjson"]
+# awscli (transitively via neuralfetch[quickstart]) pins docutils<=0.19, which
+# carries CVE-2026-144963/-144966; nothing here invokes awscli at runtime, so
+# the pin is overridden. lightning needs >=2.6.6 for CVE-2026-58659.
+override-dependencies = ["docutils>=0.23.1", "lightning>=2.6.6"]

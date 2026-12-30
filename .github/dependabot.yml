@@ -1,9 +1,10 @@
 version: 2
 updates:
-  # uv projects — examples/models is intentionally excluded: its dependency
-  # tree (obrian[universal-brain] -> neuralbench -> neuralfetch -> awscli
-  # 0.8.0) cannot resolve on Python 3.12+, which makes every Dependabot
-  # security job for that directory fail.
+  # uv projects. examples/models historically could not resolve (the
+  # neuralfetch[quickstart] -> awscli chain backtracked to awscli 0.8.0,
+  # which does not build on Python 3.12+); the docutils/lightning
+  # override-dependencies in each pyproject keep resolution on modern
+  # awscli, so all four projects are covered.
   - package-ecosystem: 'uv'
     directory: '/packages/libs/obrian'
     schedule:
@@ -14,6 +15,10 @@ updates:
       interval: 'weekly'
   - package-ecosystem: 'uv'
     directory: '/examples/benchmark'
+    schedule:
+      interval: 'weekly'
+  - package-ecosystem: 'uv'
+    directory: '/examples/models'
     schedule:
       interval: 'weekly'
   - package-ecosystem: 'npm'

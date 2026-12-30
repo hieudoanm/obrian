@@ -120,3 +120,9 @@ dev = [
 # the 2.11 line so torchaudio 2.11.x (latest) stays ABI-compatible.
 constraint-dependencies = ["torch<2.12", "torchaudio==2.11.0"]
 exclude-dependencies = ["orjson"]
+# awscli (pulled transitively by neuralfetch[quickstart] <- neuralbench <-
+# universal-brain) pins docutils<=0.19, which carries CVE-2026-144963/-144966.
+# awscli is a dataset-download CLI nothing in this tree invokes at runtime, so
+# its pin is overridden to ship patched docutils. lightning needs >=2.6.6 for
+# CVE-2026-58659.
+override-dependencies = ["docutils>=0.23.1", "lightning>=2.6.6"]
