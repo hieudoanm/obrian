@@ -28,6 +28,15 @@ _FORMATS = {
     ".sqd": "mne",  # KIT/Yokogawa MEG
     ".con": "mne",  # KIT/Yokogawa MEG
     ".xdf": "xdf",  # Lab Streaming Layer
+    ".ns1": "neo",  # Blackrock
+    ".ns2": "neo",
+    ".ns3": "neo",
+    ".ns4": "neo",
+    ".ns5": "neo",
+    ".ns6": "neo",
+    ".nev": "neo",
+    ".plx": "neo",  # Plexon
+    ".ncs": "neo",  # Neuralynx (reads the whole dataset directory)
 }
 
 
@@ -92,6 +101,10 @@ def load_recording(path: str | Path, modality: str | None = None) -> BrainRecord
         from obrian.data.formats.xdf import load_xdf
 
         return load_xdf(path, modality)
+    if fmt == "neo":
+        from obrian.data.formats.neo import load_neo
+
+        return load_neo(path, modality)
     loader = {"numpy": _load_numpy, "mne": _load_mne}[fmt]
     return loader(path, modality)
 

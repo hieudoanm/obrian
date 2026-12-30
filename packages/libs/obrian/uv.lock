@@ -3373,6 +3373,20 @@ wheels = [
 ]
 
 [[package]]
+name = "neo"
+version = "0.14.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "packaging" },
+    { name = "quantities" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/22/72/f27c73f20b77890d8121899e802031dc7961b7420cc4724aa4ea73e0411e/neo-0.14.6.tar.gz", hash = "sha256:450ee8704c61929ca85ce0e62c338c3c461c2325318703627d8a573f23779ab6", size = 5119508, upload-time = "2026-10-15T14:16:03.841Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0e/38/6fc6390e5f3a6478ab0ccb21e00aaa3a12ac22a41a988a1e0fcea9adad3c/neo-0.14.6-py3-none-any.whl", hash = "sha256:96b79fb4a58885c21047cb1d7f31cccf388b6c1f293d8b146ade9bc5b371c4b8", size = 729833, upload-time = "2026-10-15T14:16:01.968Z" },
+]
+
+[[package]]
 name = "nest-asyncio"
 version = "1.6.0"
 source = { registry = "https://pypi.org/simple" }
@@ -4128,6 +4142,9 @@ models = [
     { name = "numpy" },
     { name = "torch" },
 ]
+neo = [
+    { name = "neo" },
+]
 neuralace-eeg = [
     { name = "mne" },
     { name = "numpy" },
@@ -4329,6 +4346,7 @@ requires-dist = [
     { name = "monai", marker = "extra == 'neurostorm'", specifier = ">=1.4" },
     { name = "monai", marker = "extra == 'swift'", specifier = ">=1.4" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.11" },
+    { name = "neo", marker = "extra == 'neo'", specifier = ">=0.13" },
     { name = "nibabel", marker = "extra == 'nifti'", specifier = ">=5.0" },
     { name = "nibabel", marker = "extra == 'parcellate'", specifier = ">=5.0" },
     { name = "nilearn", marker = "extra == 'parcellate'", specifier = ">=0.10" },
@@ -4496,7 +4514,7 @@ requires-dist = [
     { name = "universal-brain", marker = "extra == 'universal-brain'", specifier = ">=0.1.1" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.29" },
 ]
-provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "lumamba", "scerebro", "tablet", "nifti", "xdf", "parcellate", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "brainharmony", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "denolem", "mind-eeg", "lead", "eegdm", "mnemodyn", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
+provides-extras = ["serve", "sdk", "models", "universal-brain", "labram-at-scale", "manas1", "legend", "eegmamba", "singlem", "mantis", "braindecode", "brainlm", "cortexmae", "braingfm", "brainsemantoks", "fmri-lm", "spera-eeg", "neuralace-eeg", "spotr", "mendr", "eeg-vjepa", "neuro-gpt", "neurolm", "fbert", "brainof", "lumamba", "scerebro", "tablet", "nifti", "xdf", "neo", "parcellate", "panluna", "neurostorm", "braindit", "omnifmri", "brainjepa", "brainharmony", "physiowave-t", "tfm-tokenizer", "lingsante-pulse", "omni-eeg", "denolem", "mind-eeg", "lead", "eegdm", "mnemodyn", "hf", "bids", "benchmark", "dev", "leaf", "hear", "brainmass", "braincodes", "brainsymphony", "swift", "neuromamba"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest-cov", specifier = ">=7.1.0" }]
@@ -5874,6 +5892,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/b4/66/5df8eb3e6593dbc3dacd0ce54eccf64f258298c8671e922ab25a5b07a6a2/qh3-2.1.0-cp37-abi3-win32.whl", hash = "sha256:19d1b93d669177215675bd21a303763d2222bc9ba1c9c3850e1e9a5bdfe868aa", size = 2033904, upload-time = "2026-10-25T18:32:43.69Z" },
     { url = "https://files.pythonhosted.org/packages/a8/19/8e4e9ac60b5e3f83a4f702b0094533de8c86d8d6baa77cb3ba6f7ef4d8a9/qh3-2.1.0-cp37-abi3-win_amd64.whl", hash = "sha256:85be2ef6a536a687d12c018f4605a5517b151d02ea7d42a3d9f4386985c735a5", size = 2299731, upload-time = "2026-10-25T18:32:45.316Z" },
     { url = "https://files.pythonhosted.org/packages/71/d2/922f63131bf1f72848198d0ded9dde9dbd7245a59c14c18dda07ba4d153f/qh3-2.1.0-cp37-abi3-win_arm64.whl", hash = "sha256:0c257cef34cf990da943ffbf12c4ee2ab44d131f4b4024383edae84d19428056", size = 2117482, upload-time = "2026-10-25T18:32:47.004Z" },
+]
+
+[[package]]
+name = "quantities"
+version = "0.17.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c6/65/69619c6434d16cdc6384fae7110b5b2fdede3dabd32bb481084c019aad22/quantities-0.17.0.tar.gz", hash = "sha256:69fd1c5236b416cc524c2d512847bed509d1e78f1fcca59304bfe60f1f1d759e", size = 118299, upload-time = "2026-11-19T10:49:27.94Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0d/34/8e82a038fc6461e48a0ac5f47f0921491e2af40322c8b7cd19532c6a5814/quantities-0.17.0-py3-none-any.whl", hash = "sha256:6894d0dcdcd7d83d2a894f1775579d699ffb11bf2815bd2b47373c397ca17223", size = 110369, upload-time = "2026-11-19T10:49:26.756Z" },
 ]
 
 [[package]]
