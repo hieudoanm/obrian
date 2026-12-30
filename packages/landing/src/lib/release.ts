@@ -10,7 +10,7 @@
  */
 export const GITHUB = 'https://github.com/hieudoanm/obrian';
 export const PYPI = 'https://pypi.org/project/obrian';
-export const RELEASE_VERSION = '0.0.1';
+export const RELEASE_VERSION = '0.0.2';
 export const RELEASE_LATEST = `${GITHUB}/releases/latest`;
 
 export const RECOMMENDED_EXTRAS = '[hf,models,braindecode]';
