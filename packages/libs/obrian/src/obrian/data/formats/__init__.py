@@ -37,6 +37,7 @@ _FORMATS = {
     ".nev": "neo",
     ".plx": "neo",  # Plexon
     ".ncs": "neo",  # Neuralynx (reads the whole dataset directory)
+    ".nwb": "nwb",  # Neurodata Without Borders
 }
 
 
@@ -105,6 +106,10 @@ def load_recording(path: str | Path, modality: str | None = None) -> BrainRecord
         from obrian.data.formats.neo import load_neo
 
         return load_neo(path, modality)
+    if fmt == "nwb":
+        from obrian.data.formats.nwb import load_nwb
+
+        return load_nwb(path, modality)
     loader = {"numpy": _load_numpy, "mne": _load_mne}[fmt]
     return loader(path, modality)
 

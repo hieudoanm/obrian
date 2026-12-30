@@ -1,0 +1,100 @@
+"""NWB ingestion — real round-trip files written with pynwb itself."""
+
+from datetime import UTC
+
+import numpy as np
+import pytest
+
+from obrian.core.exceptions import ValidationError
+from obrian.data.formats import load_recording
+
+pytest.importorskip("pynwb")
+
+
+def _write_nwb(path, series_list, rate=1000.0, irregular=False):
+    from datetime import datetime
+
+    from pynwb import NWBHDF5IO, NWBFile
+    from pynwb.ecephys import ElectricalSeries
+
+    nwb = NWBFile(
+        session_description="synthetic",
+        identifier="test",
+        session_start_time=datetime(2024, 1, 1, tzinfo=UTC),
+    )
+    device = nwb.create_device(name="probe")
+    group = nwb.create_electrode_group(
+        name="grid", description="d", location="cortex", device=device
+    )
+    n_ch = series_list[0][1].shape[1]
+    for i in range(n_ch):
+        nwb.add_electrode(
+            id=i,
+            x=0.0,
+            y=0.0,
+            z=0.0,
+            imp=1.0,
+            location="cortex",
+            filtering="none",
+            group=group,
+        )
+    table_region = nwb.create_electrode_table_region(region=list(range(n_ch)), description="all")
+    for name, data in series_list:
+        kwargs = dict(
+            name=name,
+            data=data,
+            electrodes=table_region,
+        )
+        if irregular:
+            n_t = data.shape[0]
+            ts = np.arange(n_t) / rate
+            ts[n_t // 2] += 0.002  # jitter
+            kwargs["timestamps"] = ts
+        else:
+            kwargs["rate"] = rate
+            kwargs["starting_time"] = 0.0
+        es = ElectricalSeries(**kwargs)
+        nwb.add_acquisition(es)
+    with NWBHDF5IO(str(path), "w") as io:
+        io.write(nwb)
+    return path
+
+
+class TestNwbIngestion:
+    def test_roundtrip_transposed_with_rate(self, tmp_path):
+        rng = np.random.default_rng(0)
+        data = rng.standard_normal((500, 3)) * 1e-6  # volts, (time, ch)
+        path = _write_nwb(tmp_path / "rec.nwb", [("ecephys", data)])
+        rec = load_recording(path)
+        arr = np.asarray(rec.data)
+        assert arr.shape == (3, 500)
+        assert np.allclose(arr, data.T, atol=1e-9)
+        assert rec.modality == "ieeg"
+        assert rec.source_format == "nwb"
+        assert rec.sampling_rate == pytest.approx(1000.0)
+        assert rec.metadata["nwb_series_name"] == "ecephys"
+
+    def test_irregular_timestamps_reported_not_resampled(self, tmp_path):
+        data = np.zeros((200, 2))
+        path = _write_nwb(tmp_path / "rec.nwb", [("ecephys", data)], irregular=True)
+        rec = load_recording(path)
+        assert rec.metadata.get("nwb_max_jitter_s", 0) > 0.001
+        assert rec.sampling_rate == pytest.approx(1000.0, rel=0.01)
+
+    def test_multiple_series_refused_with_names(self, tmp_path):
+        data = np.zeros((100, 2))
+        path = _write_nwb(tmp_path / "rec.nwb", [("a", data), ("b", data)])
+        with pytest.raises(ValidationError, match="multiple ElectricalSeries"):
+            load_recording(path)
+
+    def test_modality_override_accepted(self, tmp_path):
+        data = np.zeros((100, 2))
+        path = _write_nwb(tmp_path / "rec.nwb", [("ecephys", data)])
+        rec = load_recording(path, modality="eeg")
+        assert rec.modality == "eeg"
+
+    def test_garbage_file_fails_loudly(self, tmp_path):
+        path = tmp_path / "broken.nwb"
+        path.write_bytes(b"not hdf5")
+        with pytest.raises(ValidationError, match="Cannot read"):
+            load_recording(path)
