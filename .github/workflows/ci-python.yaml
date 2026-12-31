@@ -55,14 +55,6 @@ jobs:
         run:
           uv run pytest --cov=obrian --cov-report=term-missing --cov-report=xml
           --cov-fail-under=90
-
-      - name: Upload Python coverage to Codecov
-        if: matrix.python == '3.12'
-        uses: codecov/codecov-action@v7
-        with:
-          files: packages/libs/obrian/coverage.xml
-          flags: python
-          fail_ci_if_error: false
   python-dist:
     name: Python / Dist
     runs-on: ubuntu-latest

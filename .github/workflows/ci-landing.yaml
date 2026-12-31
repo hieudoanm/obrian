@@ -62,14 +62,6 @@ jobs:
       - name: Test landing
         working-directory: packages/landing
         run: pnpm run test:coverage
-
-      - name: Upload landing coverage to Codecov
-        uses: codecov/codecov-action@v7
-        with:
-          files: packages/landing/coverage/cobertura-coverage.xml
-          flags: landing
-          fail_ci_if_error: false
-
       - name: Fetch latest leaderboard results
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

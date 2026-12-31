@@ -56,14 +56,6 @@ jobs:
         run: >
           QT_QPA_PLATFORM=offscreen uv run pytest -q --cov=obrian_desktop
           --cov-report=term-missing --cov-report=xml --cov-fail-under=80
-
-      - name: Upload desktop coverage to Codecov
-        uses: codecov/codecov-action@v7
-        with:
-          files: packages/apps/cross/qt/coverage.xml
-          flags: desktop
-          fail_ci_if_error: false
-
       - name: Build distributions
         working-directory: packages/apps/cross/qt
         run: uv build --out-dir ../../../../dist
