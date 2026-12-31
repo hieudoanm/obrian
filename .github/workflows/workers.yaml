@@ -830,7 +830,7 @@ jobs:
 
       - name: Upload leaderboard part
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name:
             leaderboard-part-${{ matrix.leg }}${{ matrix.ns > 1 &&
@@ -862,7 +862,7 @@ jobs:
         run: uv sync --frozen --extra benchmark
 
       - name: Download leaderboard parts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           pattern: leaderboard-part-*-${{ github.run_id }}
           path: /tmp/leaderboard-parts
@@ -880,7 +880,7 @@ jobs:
 
       - name: Upload leaderboard
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: leaderboard-${{ github.run_id }}
           path: packages/libs/obrian/leaderboard.json
@@ -1036,7 +1036,7 @@ jobs:
 
       - name: Upload notebook outputs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: model-outputs-${{ matrix.device }}-shard${{ matrix.shard }}
           path: |
