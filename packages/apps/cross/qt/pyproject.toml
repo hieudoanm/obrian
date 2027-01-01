@@ -9,7 +9,7 @@ dependencies = [
     "obrian[hf,models,bids,braindecode,universal-brain,brainof,brainlm,xdf,neo,nwb]",
     "PySide6>=6.6",
     "pyqtgraph>=0.13",
-    "nibabel>=5.0,<5.5",
+    "nibabel>=5.5,<5.6",
     "edfio>=0.1",
     "pillow>=10.0",
     "pyvista>=0.49.3",
